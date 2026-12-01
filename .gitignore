@@ -1,0 +1,3 @@
+# Claude Code: personal settings and unattended-run state
+.claude/settings.local.json
+.claude/run-started-at
