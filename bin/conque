@@ -1,0 +1,23 @@
+#!/usr/bin/env bash
+# SPDX-FileCopyrightText: 2026 Conque contributors
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# Conque entry point: loads the core and the interface, then dispatches.
+
+set -Eeuo pipefail
+
+CONQUE_ROOT="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/.." && pwd)"
+export CONQUE_ROOT
+
+# shellcheck source=lib/conque/core.sh
+source "$CONQUE_ROOT/lib/conque/core.sh"
+# shellcheck source=lib/conque/i18n.sh
+source "$CONQUE_ROOT/lib/conque/i18n.sh"
+# shellcheck source=lib/conque/os.sh
+source "$CONQUE_ROOT/lib/conque/os.sh"
+# shellcheck source=lib/ui/cli.sh
+source "$CONQUE_ROOT/lib/ui/cli.sh"
+
+conque_i18n_load
+conque_load_adapters
+ui_main "$@"
