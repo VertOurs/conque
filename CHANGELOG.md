@@ -24,8 +24,9 @@ uses [Semantic Versioning](https://semver.org/).
 - Pinned downloads verified by SHA-256 (Starship, gum, fzf, zoxide, eza, bat,
   JetBrainsMono Nerd Font) and plugins pinned by commit through antidote.
 - One-time backup of `~/.zshrc` and the login shell; `conque uninstall` restores both.
-- Install failures name the failed step, command and exit code, point to the log in
-  `~/.local/state/conque/install.log` and explain how to go back.
+- Install failures name the failed step and exit code, point to the log in
+  `~/.local/state/conque/install.log` (which holds the exact failed command, variables
+  replaced) and explain how to go back.
 - Uninstall failures report the same details plus what was restored, what was not, the
   commands to finish by hand and where the backup is.
 - A zsh left open after `conque uninstall` keeps working: if Starship, zoxide, fzf, eza

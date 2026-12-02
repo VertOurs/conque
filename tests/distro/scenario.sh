@@ -192,6 +192,10 @@ after="$(zsh -i -c exit </dev/null 2>&1 >/dev/null)"
 [[ "$after" == "$before" ]] || fail "a new zsh starts without error after a failed update ($after)"
 pass "a new zsh starts without error after a failed update"
 grep -q 'Installation failed' "$HOME/.local/state/conque/install.log" || fail "the failed update is in the log"
+! grep -q 'Command:' /tmp/offline.log || fail "the terminal report has no command"
+grep -q "^Command: .*$HOME/.local/share/conque/plugins" "$HOME/.local/state/conque/install.log" ||
+	fail "the log has the exact failed command"
+pass "the exact failed command is only in the log"
 check_installed
 
 echo "-- uninstall (installed copy)"

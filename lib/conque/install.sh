@@ -191,7 +191,7 @@ conque_install() { # theme ids...
 	conque_zsh_loads "$zsh_path" || conque_die "$(msg error.zsh_check)"
 	conque_step login_shell
 	conque_set_login_shell "$zsh_path"
-	trap - ERR
+	conque_untrap_errors
 	conque_info "$(conque_done_message "$theme")"
 }
 

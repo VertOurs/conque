@@ -33,11 +33,12 @@ DRIVER
 	export BATS_TEST_TMPDIR
 }
 
-@test "a failing antidote run is reported with step, command, status, log and backup" {
+@test "a failing antidote run is reported with step, status, log and backup" {
 	run bash "$DRIVER"
 	[ "$status" -eq 7 ]
 	[[ "$output" == *"Installation failed at step: zsh plugins (antidote)"* ]]
-	[[ "$output" == *'Command: ANTIDOTE_HOME="$stage" zsh -fc'* ]]
+	# The terminal shows no command; the log has it with the variables replaced.
+	[[ "$output" != *"Command:"* ]]
 	[[ "$output" == *"Exit code: 7"* ]]
 	log="$BATS_TEST_TMPDIR/home/.local/state/conque/install.log"
 	[[ "$output" == *"Full log: $log"* ]]
@@ -47,6 +48,11 @@ DRIVER
 	# The log holds the install output, the backup and ~/.zshrc are untouched.
 	grep -q "Installing zsh plugins" "$log"
 	grep -q "antidote: clone failed" "$log"
+	grep -qF "Command: zsh -fc" "$log"
+	grep -qF "conque $BATS_TEST_TMPDIR/home/.local/share/conque/antidote $BATS_TEST_TMPDIR/home/.local/share/conque/plugins.txt" "$log"
+	! grep -qE 'Command:.*\$(home|list|stage)' "$log"
+	# The trace used to find the command is removed with the rest only on success.
+	[ -e "$BATS_TEST_TMPDIR/home/.local/state/conque/install.trace" ]
 	[ "$(cat "$BATS_TEST_TMPDIR/home/.local/share/conque/state/files/0")" = "mine" ]
 	[ "$(cat "$BATS_TEST_TMPDIR/home/.zshrc")" = "mine" ]
 }
@@ -92,4 +98,11 @@ conque_zsh_path() { echo "$BATS_TEST_TMPDIR/fakebin/zsh"; }' run bash "$DRIVER"
 	log="$BATS_TEST_TMPDIR/home/.local/state/conque/install.log"
 	grep -q 'zshrc.zsh:12: parse error near done' "$log"
 	grep -q 'zsh failed to start' "$log"
+}
+
+@test "a successful install leaves no trace file and no tracing on" {
+	TEST_STUBS='conque_bundle_plugins() { :; }; conque_apply_font() { echo plain; }; conque_render_starship() { :; }; conque_zsh_loads() { :; }; conque_set_login_shell() { :; }; conque_zsh_path() { echo /bin/zsh; }' run bash "$DRIVER"
+	[ "$status" -eq 0 ]
+	[ ! -e "$BATS_TEST_TMPDIR/home/.local/state/conque/install.trace" ]
+	[[ "$output" != *"+conque>"* ]]
 }

@@ -46,7 +46,9 @@ DRIVER
 	[ "$status" -ne 0 ]
 	[[ "$output" != *"not reached"* ]]
 	[[ "$output" == *"Uninstall failed at step: restore of the configuration files"* ]]
-	[[ "$output" == *"Command: "* ]]
+	[[ "$output" != *"Command:"* ]]
+	grep -qF "Command: cp -a -- $STATE/files/1 $BATS_TEST_TMPDIR/home/.config/conque-test/extra.conf" \
+		"$BATS_TEST_TMPDIR/home/.local/state/conque/uninstall.log"
 	[[ "$output" == *"Exit code: $status"* ]]
 	[[ "$output" == *"Full log: $BATS_TEST_TMPDIR/home/.local/state/conque/uninstall.log"* ]]
 	# The first file is back, the second one is listed with the command to finish.

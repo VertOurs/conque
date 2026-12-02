@@ -73,6 +73,6 @@ conque_uninstall() {
 	CONQUE_FONT_REMOVED=1
 	conque_step remove_files
 	rm -rf "$home" "$(dirname "$(conque_log_file uninstall)")"
-	trap - ERR
+	conque_untrap_errors
 	conque_info "$(msg step.uninstalled "${shell:-/bin/bash}")"
 }

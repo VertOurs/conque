@@ -43,8 +43,8 @@ Without questions, for scripts:
 Running `conque install` again updates to the versions pinned in your copy of Conque.
 
 If a step fails (a package mirror or GitHub unreachable, for example), Conque stops and says
-which step and command failed, with its exit code. The full output is in
-`~/.local/state/conque/install.log`. Your backup is never touched by a failed run;
+which step failed, with its exit code. The full output is in
+`~/.local/state/conque/install.log`, with the exact command that failed. Your backup is never touched by a failed run;
 `conque uninstall` brings your previous configuration back.
 
 ## Packs
