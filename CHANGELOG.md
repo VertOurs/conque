@@ -13,6 +13,19 @@ uses [Semantic Versioning](https://semver.org/).
 
 ### Added
 
-- Development foundation: pinned shellcheck, shfmt and bats-core, `scripts/check.sh`,
-  pre-commit hook, CI with container matrix and `nix flake check`.
-- `conque --help` and `conque version` in English and French.
+- `conque install`: interactive menus with gum (pack or extension by extension, theme,
+  summary, confirmation) or unattended with `--yes`, `--pack`, `--extensions`, `--theme`.
+- Packs `essential`, `comfort` and `full`; themes `icons`, `brackets` and `plain`
+  (Starship presets with the status module enabled).
+- Support for Debian, Ubuntu, Linux Mint (apt), Fedora (dnf) and Arch (pacman), on x86_64
+  and aarch64.
+- Pinned downloads verified by SHA-256 (Starship, gum, fzf, zoxide, eza, bat,
+  JetBrainsMono Nerd Font) and plugins pinned by commit through antidote.
+- One-time backup of `~/.zshrc` and the login shell; `conque uninstall` restores both.
+- Shared history without duplicates, `mkcd`, `extract`, `~/.zshrc.local`, no network at
+  shell startup.
+- English and French interface, chosen from the locale.
+- NixOS: Home Manager module `homeManagerModules.default` with the same packs, themes and
+  plugin commits.
+- Development: pinned shellcheck, shfmt and bats-core, `scripts/check.sh`, pre-commit hook,
+  container tests on four distributions, `nix flake check`, CI on every pull request.
