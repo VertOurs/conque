@@ -172,3 +172,44 @@ FAKE
 	[[ "$(conque_done_message brackets)" != *"Nerd Font"* ]]
 	[[ "$(conque_done_message icons)" == "Done. Open a new terminal to use zsh." ]]
 }
+
+@test "a failed font download falls back to the plain theme without stopping" {
+	export CONQUE_LOG_FILE="$BATS_TEST_TMPDIR/install.log"
+	: >"$CONQUE_LOG_FILE"
+	curl() { return 22; }
+	# Strict mode and a failure mark, as in a real install.
+	export -f curl
+	CONQUE_FAILED_MARK="$BATS_TEST_TMPDIR/.failed"
+	run bash -c 'set -Eeuo pipefail; source "$CONQUE_ROOT/tests/helpers.bash"; load_core; CONQUE_FAILED_MARK="$1"; conque_apply_font icons; echo "still running"' _ "$CONQUE_FAILED_MARK"
+	[ "$status" -eq 0 ]
+	[ "${lines[-2]}" = "plain" ]
+	[ "${lines[-1]}" = "still running" ]
+	[[ "$output" == *"could not be installed (details in "* ]]
+	[ ! -e "$CONQUE_FAILED_MARK" ]
+	grep -q 'download failed' "$CONQUE_LOG_FILE"
+}
+
+@test "a font archive that cannot be extracted falls back to the plain theme" {
+	export CONQUE_LOG_FILE="$BATS_TEST_TMPDIR/install.log"
+	: >"$CONQUE_LOG_FILE"
+	echo "not an archive" >"$BATS_TEST_TMPDIR/broken"
+	BROKEN_SHA="$(sha256sum "$BATS_TEST_TMPDIR/broken" | cut -d' ' -f1)"
+	conque_binary_entry() { printf '3.5.1\t%s\thttps://example.invalid/font.tar.xz\n' "$BROKEN_SHA"; }
+	curl() {
+		while (($#)); do
+			[[ "$1" == "-o" ]] && cp "$BATS_TEST_TMPDIR/broken" "$2"
+			shift
+		done
+	}
+	run conque_apply_font icons
+	[ "$status" -eq 0 ]
+	[ "${lines[-1]}" = "plain" ]
+	grep -q 'extraction failed' "$CONQUE_LOG_FILE"
+}
+
+@test "a required tool that cannot be downloaded still stops the install" {
+	curl() { return 22; }
+	run conque_install_binary fzf "$BATS_TEST_TMPDIR/bin"
+	[ "$status" -eq 1 ]
+	[[ "$output" == *"download failed"* ]]
+}

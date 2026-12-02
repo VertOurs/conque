@@ -84,7 +84,12 @@ conque_install_font() {
 	local dir tmp
 	dir="$(conque_font_dir)"
 	tmp="$(mktemp -d)"
-	conque_fetch_archive nerd-font "$tmp"
+	# The font is optional: a failed download or extraction falls back to the
+	# plain theme. The cause goes to the log.
+	if ! conque_fetch_archive nerd-font "$tmp" 2>>"$(conque_log_target)"; then
+		rm -rf "$tmp"
+		return 1
+	fi
 	mkdir -p "$dir"
 	find "$tmp" -type f -name 'JetBrainsMonoNerdFont-*.ttf' -exec install -m 0644 {} "$dir/" \;
 	rm -rf "$tmp"

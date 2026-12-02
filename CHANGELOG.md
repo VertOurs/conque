@@ -49,3 +49,5 @@ uses [Semantic Versioning](https://semver.org/).
 - Arch: Conque no longer upgrades the whole system. Missing packages are installed with
   `pacman -S --needed`; if that fails, Conque asks to run `sudo pacman -Syu` and to run it
   again.
+- A failed download or extraction of the Nerd Font no longer stops the install: Conque warns,
+  writes the cause to the log and uses the plain theme.

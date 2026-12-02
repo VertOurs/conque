@@ -106,7 +106,7 @@ conque_apply_font() { # theme
 	if conque_theme_needs_font "$theme"; then
 		conque_info "$(msg step.font)"
 		if ! conque_install_font; then
-			conque_warn "$(msg warn.font_fallback)"
+			conque_warn "$(msg warn.font_fallback "$(conque_log_file install)")"
 			theme="plain"
 		fi
 	fi
