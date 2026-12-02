@@ -17,6 +17,8 @@ uses [Semantic Versioning](https://semver.org/).
   summary, confirmation) or unattended with `--yes`, `--pack`, `--extensions`, `--theme`.
 - Packs `essential`, `comfort` and `full`; themes `icons`, `brackets` and `plain`
   (Starship presets with the status module enabled).
+- zsh-abbr as an individual choice only, with its non-commercial license shown in the menu
+  and the README.
 - Support for Debian, Ubuntu, Linux Mint (apt), Fedora (dnf) and Arch (pacman), on x86_64
   and aarch64.
 - Pinned downloads verified by SHA-256 (Starship, gum, fzf, zoxide, eza, bat,
@@ -29,3 +31,4 @@ uses [Semantic Versioning](https://semver.org/).
   plugin commits.
 - Development: pinned shellcheck, shfmt and bats-core, `scripts/check.sh`, pre-commit hook,
   container tests on four distributions, `nix flake check`, CI on every pull request.
+- Line coverage of `lib/` enforced at 80 % in CI.
