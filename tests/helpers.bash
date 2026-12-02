@@ -1,0 +1,25 @@
+# shellcheck shell=bash
+# SPDX-FileCopyrightText: 2026 Conque contributors
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# Shared bats setup: loads the core into the test shell with an isolated HOME.
+
+CONQUE_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+export CONQUE_ROOT
+
+load_core() {
+	export HOME="$BATS_TEST_TMPDIR/home"
+	export XDG_DATA_HOME="$HOME/.local/share"
+	unset XDG_CONFIG_HOME XDG_CACHE_HOME CONQUE_HOME LC_ALL LC_MESSAGES
+	export LANG=C
+	mkdir -p "$HOME"
+	local module
+	for module in core i18n os errors catalog fetch system backup config install uninstall; do
+		# shellcheck source=/dev/null
+		source "$CONQUE_ROOT/lib/conque/$module.sh"
+	done
+	conque_i18n_load en
+	conque_load_adapters
+}
+
+fixture() { printf '%s/tests/fixtures/%s\n' "$CONQUE_ROOT" "$1"; }

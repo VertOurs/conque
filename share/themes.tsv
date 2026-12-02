@@ -1,0 +1,8 @@
+# SPDX-FileCopyrightText: 2026 Conque contributors
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# Themes: Starship presets checked with `starship preset --list` on Starship 1.27.0.
+# Columns: id, starship preset, needs a Nerd Font (yes|no)
+icons	nerd-font-symbols	yes
+brackets	bracketed-segments	yes
+plain	plain-text-symbols	no

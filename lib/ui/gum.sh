@@ -1,0 +1,123 @@
+# shellcheck shell=bash
+# SPDX-FileCopyrightText: 2026 Conque contributors
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# Interactive menus with gum. This is the only file allowed to call gum.
+# Nothing is written before the user confirms the summary: gum itself runs from
+# a temporary directory that is deleted on exit.
+
+UI_GUM=""
+UI_GUM_DIR=""
+
+ui_has_tty() { [[ -t 0 && -t 1 ]]; }
+
+ui_gum_cleanup() {
+	[[ -n "$UI_GUM_DIR" ]] && rm -rf "$UI_GUM_DIR"
+	return 0
+}
+
+# Asks a yes/no question without gum, for steps that happen before gum exists.
+ui_plain_confirm() { # message
+	local answer
+	printf '%s [y/N] ' "$1" >&2
+	read -r answer || return 1
+	[[ "$answer" =~ ^[YyOo] ]]
+}
+
+# Makes sure the download tools exist, then fetches the pinned gum into a temp dir.
+ui_gum_ensure() {
+	[[ -n "$UI_GUM" ]] && return 0
+	local adapter
+	if ! command -v curl >/dev/null || ! command -v tar >/dev/null || ! command -v gzip >/dev/null; then
+		adapter="$(conque_preflight)"
+		ui_plain_confirm "$(msg ui.bootstrap_confirm)" || conque_die "$(msg ui.cancelled)"
+		conque_ensure_requirements "$adapter"
+	fi
+	UI_GUM_DIR="$(mktemp -d)"
+	trap ui_gum_cleanup EXIT
+	conque_install_binary gum "$UI_GUM_DIR"
+	UI_GUM="$UI_GUM_DIR/gum"
+}
+
+ui_gum() { "$UI_GUM" "$@"; }
+
+# Single choice. Arguments are "label|value" pairs; prints the chosen value.
+ui_choose() { # header options...
+	local header="$1"
+	shift
+	ui_gum choose --header "$header" --label-delimiter '|' "$@"
+}
+
+ui_choose_pack() {
+	local pack
+	local -a options=()
+	for pack in essential comfort full; do
+		options+=("$(msg "pack.$pack")|$pack")
+	done
+	ui_choose "$(msg ui.pack_header)" "${options[@]}"
+}
+
+# Multiple choice of extensions, each with its one-line explanation.
+ui_choose_extensions() {
+	local id
+	local -a options=() selected=()
+	while IFS= read -r id; do
+		options+=("$id: $(msg "ext.$id")|$id")
+	done < <(conque_extension_ids)
+	while IFS= read -r id; do
+		selected+=("$id: $(msg "ext.$id")")
+	done < <(conque_pack_extensions "$CONQUE_DEFAULT_PACK")
+	local IFS=','
+	ui_gum choose --no-limit --header "$(msg ui.extensions_header)" \
+		--label-delimiter '|' --selected "${selected[*]}" "${options[@]}"
+}
+
+ui_choose_theme() {
+	local theme
+	local -a options=()
+	while IFS= read -r theme; do
+		options+=("$(msg "theme.$theme")|$theme")
+	done < <(conque_theme_ids)
+	ui_choose "$(msg ui.theme_header)" "${options[@]}"
+}
+
+# Prints the summary shown before confirmation.
+ui_summary() { # theme ids...
+	local theme="$1"
+	shift
+	msg ui.summary_extensions "$*"
+	printf '\n'
+	msg ui.summary_theme "$theme"
+	printf '\n\n'
+	msg ui.summary_changes
+	printf '\n'
+}
+
+# Fills UI_PACK, UI_EXTENSIONS and UI_THEME from the menus, then asks for confirmation.
+# Returns 1 when the user cancels.
+ui_interactive_plan() {
+	local mode extensions
+	ui_gum_ensure
+	ui_gum style --bold --padding "1 2" --border rounded "$(msg ui.welcome)"
+	if [[ -z "$UI_PACK" && -z "$UI_EXTENSIONS" ]]; then
+		mode="$(ui_choose "$(msg ui.mode_header)" "$(msg ui.mode_pack)|pack" "$(msg ui.mode_custom)|custom")"
+		if [[ "$mode" == custom ]]; then
+			extensions="$(ui_choose_extensions)"
+			[[ -n "$extensions" ]] || return 1
+			UI_EXTENSIONS="${extensions//$'\n'/,}"
+		else
+			UI_PACK="$(ui_choose_pack)"
+		fi
+	fi
+	[[ -n "$UI_THEME" ]] || UI_THEME="$(ui_choose_theme)"
+	[[ -n "$UI_THEME" ]] || return 1
+	local -a resolved
+	mapfile -t resolved < <(ui_plan_extensions)
+	ui_gum style --padding "1 2" --border normal "$(ui_summary "$UI_THEME" "${resolved[@]}")"
+	ui_gum confirm "$(msg ui.confirm)" --affirmative "$(msg ui.yes)" --negative "$(msg ui.no)"
+}
+
+ui_interactive_uninstall_confirm() {
+	ui_gum_ensure
+	ui_gum confirm "$(msg ui.uninstall_confirm)" --affirmative "$(msg ui.yes)" --negative "$(msg ui.no)"
+}

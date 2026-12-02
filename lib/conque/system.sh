@@ -1,0 +1,109 @@
+# shellcheck shell=bash
+# SPDX-FileCopyrightText: 2026 Conque contributors
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# Base packages from the distribution, login shell and font.
+
+# Generic requirement name and the command that proves it is installed.
+readonly -a CONQUE_REQUIREMENTS=(
+	"zsh:zsh"
+	"git:git"
+	"curl:curl"
+	"tar:tar"
+	"gzip:gzip"
+	"xz:xz"
+	"fontconfig:fc-cache"
+	"findutils:find"
+	"usermod:usermod"
+	"ca-certificates:"
+)
+
+# Prints the generic names of missing requirements. CA certificates are always
+# listed when something else is missing, since no command proves them.
+conque_missing_requirements() {
+	local item name command
+	local -a missing=()
+	for item in "${CONQUE_REQUIREMENTS[@]}"; do
+		name="${item%%:*}"
+		command="${item#*:}"
+		if [[ -n "$command" ]] && ! command -v "$command" >/dev/null; then
+			missing+=("$name")
+		fi
+	done
+	if ((${#missing[@]})); then
+		printf '%s\n' "${missing[@]}" ca-certificates
+	fi
+}
+
+# Installs missing base packages with the given adapter.
+conque_ensure_requirements() { # adapter
+	local adapter="$1" name
+	local -a generic packages=()
+	mapfile -t generic < <(conque_missing_requirements)
+	((${#generic[@]})) || return 0
+	for name in "${generic[@]}"; do
+		packages+=("$("conque_pkg_${adapter}_package" "$name")")
+	done
+	conque_info "$(msg step.packages "${packages[*]}")"
+	"conque_pkg_${adapter}_install" "${packages[@]}"
+}
+
+# Path of zsh as registered in /etc/shells, so login managers accept it.
+conque_zsh_path() {
+	local path
+	path="$(grep -E '^/[^#]*/zsh$' "${CONQUE_SHELLS_FILE:-/etc/shells}" 2>/dev/null | head -n 1)"
+	if [[ -n "$path" && -x "$path" ]]; then
+		printf '%s\n' "$path"
+	else
+		command -v zsh
+	fi
+}
+
+conque_login_shell() {
+	getent passwd "$(conque_current_user)" | cut -d: -f7
+}
+
+conque_set_login_shell() { # path
+	local shell="$1"
+	[[ "$(conque_login_shell)" == "$shell" ]] && return 0
+	conque_info "$(msg step.login_shell "$shell")"
+	conque_run_as_root usermod --shell "$shell" "$(conque_current_user)"
+}
+
+# Reads the whole family list before matching: with pipefail, `fc-list | grep -q`
+# fails when grep exits early and fc-list gets SIGPIPE on a long font list.
+conque_font_installed() {
+	local families
+	command -v fc-list >/dev/null || return 1
+	families="$(fc-list : family 2>>"$(conque_log_target)")" || return 1
+	[[ "$families" == *"JetBrainsMono Nerd Font"* ]]
+}
+
+# Installs the pinned Nerd Font for the current user.
+conque_install_font() {
+	local dir tmp
+	dir="$(conque_font_dir)"
+	tmp="$(mktemp -d)"
+	conque_fetch_archive nerd-font "$tmp"
+	mkdir -p "$dir"
+	find "$tmp" -type f -name 'JetBrainsMonoNerdFont-*.ttf' -exec install -m 0644 {} "$dir/" \;
+	rm -rf "$tmp"
+	fc-cache -f "$dir" >>"$(conque_log_target)" 2>&1 || true
+	if conque_font_installed; then
+		return 0
+	fi
+	{
+		printf 'Font check: fc-list does not list "JetBrainsMono Nerd Font".\n'
+		printf 'Files in %s:\n' "$dir"
+		ls -l "$dir" 2>&1 || true
+	} >>"$(conque_log_target)"
+	return 1
+}
+
+conque_remove_font() {
+	local dir
+	dir="$(conque_font_dir)"
+	[[ -d "$dir" ]] || return 0
+	rm -rf "$dir"
+	fc-cache -f >>"$(conque_log_target)" 2>&1 || true
+}

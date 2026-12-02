@@ -1,0 +1,63 @@
+# shellcheck shell=bash
+# SPDX-FileCopyrightText: 2026 Conque contributors
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# Core helpers: paths, logging and privilege escalation.
+# Core modules never talk to the user interactively; see docs/ARCHITECTURE.md.
+
+# shellcheck disable=SC2034 # read by the command line layer
+readonly CONQUE_VERSION="0.1.0"
+
+# Root of the Conque source tree (bin/, lib/, share/).
+conque_root() {
+	printf '%s\n' "${CONQUE_ROOT:?CONQUE_ROOT is not set}"
+}
+
+# Per-user data directory owned by Conque.
+conque_home() {
+	printf '%s\n' "${CONQUE_HOME:-${XDG_DATA_HOME:-$HOME/.local/share}/conque}"
+}
+
+conque_state_dir() { printf '%s/state\n' "$(conque_home)"; }
+conque_bin_dir() { printf '%s/bin\n' "$(conque_home)"; }
+
+conque_font_dir() {
+	printf '%s/fonts/conque\n' "${XDG_DATA_HOME:-$HOME/.local/share}"
+}
+
+conque_zshrc_path() { printf '%s/.zshrc\n' "$HOME"; }
+
+conque_current_user() { id -un; }
+
+conque_info() { printf '%s\n' "$*" >&2; }
+conque_warn() { printf '%s %s\n' "$(msg log.warning)" "$*" >&2; }
+
+conque_die() {
+	printf '%s %s\n' "$(msg log.error)" "$*" >&2
+	# Tells the install error trap that this failure is already explained.
+	if [[ -n "${CONQUE_FAILED_MARK:-}" ]]; then
+		: >"$CONQUE_FAILED_MARK"
+	fi
+	exit 1
+}
+
+# Runs a command as root: directly when already root, through sudo otherwise.
+conque_run_as_root() {
+	if ((EUID == 0)); then
+		"$@"
+	elif command -v sudo >/dev/null; then
+		sudo -- "$@"
+	else
+		conque_die "$(msg error.no_sudo)"
+	fi
+}
+
+# Returns 0 when the word is present in the remaining arguments.
+conque_contains() {
+	local needle="$1" item
+	shift
+	for item in "$@"; do
+		[[ "$item" == "$needle" ]] && return 0
+	done
+	return 1
+}

@@ -1,0 +1,59 @@
+# SPDX-FileCopyrightText: 2026 Conque contributors
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: scripts/check.sh
+    runs-on: ubuntu-24.04
+    # kcov is not packaged for Ubuntu; its official image (Debian) provides it.
+    container:
+      image: docker.io/kcov/kcov@sha256:5ba65306f682b707f1c0218aa0d978db10b6178c4acaba821fccfe668c917773
+    steps:
+      - name: Install base tools
+        run: |
+          apt-get update -qq
+          apt-get install -y -qq git curl xz-utils ca-certificates zsh
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Trust the workspace
+        run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
+      - name: Install pinned developer tools
+        run: scripts/setup-dev.sh
+      - name: Run checks
+        run: scripts/check.sh
+
+  distros:
+    name: containers (${{ matrix.distro }})
+    needs: check
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        distro: [fedora, debian, ubuntu, archlinux]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Run container tests
+        run: scripts/test-distros.sh "${{ matrix.distro }}"
+
+  nix:
+    name: nix flake check
+    needs: check
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: cachix/install-nix-action@382a9ed9481c7c1f94f68b72ef105b3417c73877 # v32.1.0
+      - name: Check the flake
+        run: nix flake check --print-build-logs

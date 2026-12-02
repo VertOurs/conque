@@ -1,0 +1,78 @@
+<!--
+SPDX-FileCopyrightText: 2026 Conque contributors
+SPDX-License-Identifier: GPL-3.0-or-later
+-->
+
+# Conque specification (v1)
+
+## Purpose
+
+Conque installs and configures a complete zsh, identical on every supported Linux
+distribution: chosen extensions, a Starship theme, a Nerd Font for icons, and a clean way
+back. It targets Linux users who want a good terminal without spending an evening on it.
+
+## Supported systems
+
+- apt family: Debian, Ubuntu, Linux Mint (and derivatives declaring them in `ID_LIKE`).
+- Fedora (dnf).
+- Arch Linux (pacman).
+- NixOS: Home Manager module from the flake, no Bash installer.
+- Architectures: x86_64, aarch64.
+
+## Commands
+
+| Command | Behaviour |
+| --- | --- |
+| `conque install` | Interactive (gum): pack or extension by extension, theme, summary, confirmation. |
+| `conque install --yes [--pack P \| --extensions a,b] [--theme T]` | Same core, no questions, no gum. |
+| `conque uninstall` | Restores the backed up files and the original login shell, removes Conque files. |
+| `conque version`, `conque --help` | Information. |
+
+Defaults: pack `essential`, theme `icons`. Running `install` again is safe and acts as an
+update; it never overwrites the first backup.
+
+## Packs
+
+| Pack | Extensions |
+| --- | --- |
+| essential | zsh-autosuggestions, zsh-syntax-highlighting, zsh-completions, zsh-history-substring-search |
+| comfort | essential + fzf, fzf-tab, zoxide |
+| full | comfort + eza, bat |
+
+Choosing extensions one by one adds required dependencies (fzf-tab needs fzf).
+zsh-abbr is offered only one by one, never in a pack, because of its non-commercial license.
+
+## Themes
+
+| Theme | Starship preset | Needs a Nerd Font |
+| --- | --- | --- |
+| icons | nerd-font-symbols | yes |
+| brackets | bracketed-segments | yes |
+| plain | plain-text-symbols | no |
+
+The `status` module is enabled on top of each preset, so the prompt always shows the git
+branch, the duration of the last command and its error code. If the font cannot be installed,
+Conque falls back to `plain` and says so.
+
+## What install does
+
+1. Detects the distribution from `/etc/os-release` and installs missing base packages.
+2. On the first run only, backs up `~/.zshrc` and records the login shell.
+3. Copies itself to `~/.local/share/conque/app`, downloads pinned and verified binaries into
+   `~/.local/share/conque/bin`, clones antidote and the plugins at pinned commits.
+4. Generates static plugin files with antidote, so starting a shell never uses the network.
+5. Installs JetBrainsMono Nerd Font in `~/.local/share/fonts/conque` when the theme needs it.
+6. Writes the Starship config and `~/.zshrc` (a short file that loads Conque, then
+   `~/.zshrc.local` if present; Conque never writes `~/.zshrc.local`).
+7. Checks that `zsh -i` starts, then sets zsh as the login shell. Bash files are not touched.
+
+## Included shell settings
+
+- Shared history across sessions, no duplicates, commands starting with a space not saved.
+- Prompt with git branch, last command duration and error code.
+- `extract <archive>` for common archive formats, `mkcd <dir>` to create and enter a directory.
+- No network access at shell startup.
+
+## Out of scope for v1
+
+See the v2 section of `ROADMAP.md`. Conque never changes the terminal emulator or its font.

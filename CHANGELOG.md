@@ -1,0 +1,42 @@
+<!--
+SPDX-FileCopyrightText: 2026 Conque contributors
+SPDX-License-Identifier: GPL-3.0-or-later
+-->
+
+# Changelog
+
+All notable changes to this project are documented here.
+The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project
+uses [Semantic Versioning](https://semver.org/).
+
+## [Unreleased]
+
+### Added
+
+- `conque install`: interactive menus with gum (pack or extension by extension, theme,
+  summary, confirmation) or unattended with `--yes`, `--pack`, `--extensions`, `--theme`.
+- Packs `essential`, `comfort` and `full`; themes `icons`, `brackets` and `plain`
+  (Starship presets with the status module enabled).
+- zsh-abbr as an individual choice only, with its non-commercial license shown in the menu
+  and the README.
+- Support for Debian, Ubuntu, Linux Mint (apt), Fedora (dnf) and Arch (pacman), on x86_64
+  and aarch64.
+- Pinned downloads verified by SHA-256 (Starship, gum, fzf, zoxide, eza, bat,
+  JetBrainsMono Nerd Font) and plugins pinned by commit through antidote.
+- One-time backup of `~/.zshrc` and the login shell; `conque uninstall` restores both.
+- Install failures name the failed step, command and exit code, point to the log in
+  `~/.local/state/conque/install.log` and explain how to go back.
+- Uninstall failures report the same details plus what was restored, what was not, the
+  commands to finish by hand and where the backup is.
+- A zsh left open after `conque uninstall` keeps working: if Starship, zoxide, fzf, eza
+  or bat disappears, its prompt, hooks, key bindings and aliases are removed, so `cd`,
+  `ls`, `cat` and Ctrl+R fall back to the plain commands; the uninstall message suggests
+  `exec <shell> -l`.
+- Shared history without duplicates, `mkcd`, `extract`, `~/.zshrc.local`, no network at
+  shell startup.
+- English and French interface, chosen from the locale.
+- NixOS: Home Manager module `homeManagerModules.default` with the same packs, themes and
+  plugin commits.
+- Development: pinned shellcheck, shfmt and bats-core, `scripts/check.sh`, pre-commit hook,
+  container tests on four distributions, `nix flake check`, CI on every pull request.
+- Line coverage of `lib/` enforced at 80 % in CI.
