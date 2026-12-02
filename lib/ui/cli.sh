@@ -2,13 +2,111 @@
 # SPDX-FileCopyrightText: 2026 Conque contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 #
-# Command line interface: argument parsing and dispatch to the core.
+# Command line interface: argument parsing, plan building and dispatch to the core.
+
+# Install plan, filled from options (and later from the interactive menus).
+UI_PACK=""
+UI_EXTENSIONS=""
+UI_THEME=""
+UI_YES=0
+
+ui_usage() {
+	msg cli.usage
+	printf '\n'
+}
+
+ui_need_value() { # option value
+	[[ -n "${2:-}" && "$2" != -* ]] || conque_die "$(msg error.missing_value "$1")"
+}
+
+ui_parse_install_options() {
+	while (($#)); do
+		case "$1" in
+		--pack)
+			ui_need_value "$1" "${2:-}"
+			UI_PACK="$2"
+			shift 2
+			;;
+		--extensions)
+			ui_need_value "$1" "${2:-}"
+			UI_EXTENSIONS="$2"
+			shift 2
+			;;
+		--theme)
+			ui_need_value "$1" "${2:-}"
+			UI_THEME="$2"
+			shift 2
+			;;
+		-y | --yes)
+			UI_YES=1
+			shift
+			;;
+		-h | --help)
+			ui_usage
+			exit 0
+			;;
+		*) conque_die "$(msg error.unknown_option "$1")" ;;
+		esac
+	done
+	if [[ -n "$UI_PACK" && -n "$UI_EXTENSIONS" ]]; then
+		conque_die "$(msg error.pack_and_extensions)"
+	fi
+	if [[ -n "$UI_PACK" ]] && ! conque_is_pack "$UI_PACK"; then
+		conque_die "$(msg error.unknown_pack "$UI_PACK")"
+	fi
+	if [[ -n "$UI_THEME" ]] && ! conque_is_theme "$UI_THEME"; then
+		conque_die "$(msg error.unknown_theme "$UI_THEME")"
+	fi
+}
+
+# Prints the resolved extension list of the plan, one per line.
+ui_plan_extensions() {
+	local -a ids
+	local unknown
+	if [[ -n "$UI_EXTENSIONS" ]]; then
+		IFS=',' read -r -a ids <<<"$UI_EXTENSIONS"
+	else
+		mapfile -t ids < <(conque_pack_extensions "${UI_PACK:-$CONQUE_DEFAULT_PACK}")
+	fi
+	if ! unknown="$(conque_resolve_extensions "${ids[@]}")"; then
+		conque_die "$(msg error.unknown_extension "$unknown")"
+	fi
+	printf '%s\n' "$unknown"
+}
+
+ui_install() {
+	ui_parse_install_options "$@"
+	if ((! UI_YES)); then
+		conque_die "$(msg error.needs_yes)"
+	fi
+	local -a extensions
+	mapfile -t extensions < <(ui_plan_extensions)
+	((${#extensions[@]})) || exit 1
+	conque_install "${UI_THEME:-$CONQUE_DEFAULT_THEME}" "${extensions[@]}"
+}
+
+ui_uninstall() {
+	while (($#)); do
+		case "$1" in
+		-y | --yes) shift ;;
+		-h | --help)
+			ui_usage
+			exit 0
+			;;
+		*) conque_die "$(msg error.unknown_option "$1")" ;;
+		esac
+	done
+	conque_uninstall
+}
 
 ui_main() {
 	local command="${1:-}"
+	(($#)) && shift
 	case "$command" in
-	"" | -h | --help | help) msg cli.usage && printf '\n' ;;
+	"" | -h | --help | help) ui_usage ;;
 	version | --version) printf 'conque %s\n' "$CONQUE_VERSION" ;;
+	install) ui_install "$@" ;;
+	uninstall) ui_uninstall "$@" ;;
 	*) conque_die "$(msg error.unknown_command "$command")" ;;
 	esac
 }
