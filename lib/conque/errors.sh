@@ -47,7 +47,9 @@ conque_trap_errors() { # install|uninstall
 	CONQUE_TRAP_LEVEL="$BASH_SUBSHELL"
 	CONQUE_STEP=""
 	CONQUE_TRACE=""
-	if [[ -n "${CONQUE_LOG_FILE:-}" ]]; then
+	# A trace already on (bash -x, or kcov measuring coverage) is left alone; the
+	# log then shows the source text of the command.
+	if [[ -n "${CONQUE_LOG_FILE:-}" && ! -o xtrace ]]; then
 		CONQUE_TRACE="${CONQUE_LOG_FILE%.log}.trace"
 		exec {CONQUE_TRACE_FD}>"$CONQUE_TRACE"
 		BASH_XTRACEFD="$CONQUE_TRACE_FD"

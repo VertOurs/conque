@@ -106,3 +106,19 @@ conque_zsh_path() { echo "$BATS_TEST_TMPDIR/fakebin/zsh"; }' run bash "$DRIVER"
 	[ ! -e "$BATS_TEST_TMPDIR/home/.local/state/conque/install.trace" ]
 	[[ "$output" != *"+conque>"* ]]
 }
+
+@test "a trace already on (bash -x, kcov) is left alone" {
+	run bash -c '
+		exec 2>/dev/null
+		source "$CONQUE_ROOT/tests/helpers.bash"
+		load_core
+		CONQUE_LOG_FILE="$BATS_TEST_TMPDIR/install.log"
+		PS4="+outer> "
+		set -x
+		conque_trap_errors install
+		{ set +x; } 2>/dev/null
+		printf "PS4=%s TRACE=%s\n" "$PS4" "$CONQUE_TRACE"
+	'
+	[ "$output" = "PS4=+outer>  TRACE=" ]
+	[ ! -e "$BATS_TEST_TMPDIR/install.trace" ]
+}
