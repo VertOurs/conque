@@ -23,11 +23,11 @@ Requirements: one of the distributions above on x86_64 or aarch64, and `sudo` fo
 packages Conque may need (zsh, git, curl, fontconfig).
 
 ```sh
-git clone --depth 1 https://github.com/OWNER/conque.git
+git clone --depth 1 https://github.com/VertOurs/conque.git
 ./conque/bin/conque install
 ```
 
-Replace `OWNER` with the account that hosts this repository. The interactive installer asks
+The interactive installer asks
 for a pack (or extensions one by one), a theme, shows a summary and waits for your
 confirmation before writing anything. Then open a new terminal and set its font to
 **JetBrainsMono Nerd Font** if you picked a theme with icons. Conque installs the font but
@@ -48,10 +48,12 @@ Running `conque install` again updates to the versions pinned in your copy of Co
 | --- | --- | --- |
 | `essential` | zsh-autosuggestions, zsh-syntax-highlighting, zsh-completions, zsh-history-substring-search | Suggestions from history while typing, commands coloured as you type, hundreds of extra completions, arrow keys search history by what you typed. |
 | `comfort` | essential + fzf, fzf-tab, zoxide | Ctrl+R fuzzy history search, Ctrl+T file finder, a fuzzy completion menu, `z part-of-name` to jump to frequent directories. |
-| `full` | comfort + eza, bat, zsh-abbr | `ls`/`ll`/`la` with colours and git status, `cat` with syntax highlighting, abbreviations that expand on space. |
+| `full` | comfort + eza, bat | `ls`/`ll`/`la` with colours and git status, `cat` with syntax highlighting. |
 
-zsh-abbr is distributed under a non-commercial license (CC BY-NC-SA 4.0 with Hippocratic
-License terms); Conque downloads it from its author but does not redistribute it.
+**zsh-abbr** (abbreviations that expand on space) is in no pack: you can only pick it one by
+one, in the menu or with `--extensions`. It is distributed under a **non-commercial license**
+(CC BY-NC-SA 4.0 with Hippocratic License terms), so check that it fits your use. Conque
+downloads it from its author but does not redistribute it.
 
 ## Themes
 
@@ -87,7 +89,7 @@ On NixOS, use the flake instead of the installer (which refuses to run there):
 
 ```nix
 {
-  inputs.conque.url = "github:OWNER/conque";
+  inputs.conque.url = "github:VertOurs/conque";
 
   outputs = { nixpkgs, home-manager, conque, ... }: {
     homeConfigurations.me = home-manager.lib.homeManagerConfiguration {
