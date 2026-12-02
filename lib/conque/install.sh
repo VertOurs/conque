@@ -98,6 +98,13 @@ conque_write_install_record() { # theme ids...
 	} >"$(conque_state_dir)/install.tsv"
 }
 
+# Checks that an interactive zsh reads the configuration to its end. The exit
+# status of ~/.zshrc.local must not matter, so the probe is a function that
+# zshrc.zsh defines near its end.
+conque_zsh_loads() { # zsh_path
+	"$1" -i -c 'typeset -f mkcd >/dev/null' </dev/null >/dev/null 2>&1
+}
+
 # Main install entry point. Arguments: theme, then extension ids (already resolved).
 conque_install() { # theme ids...
 	local theme="$1" adapter icons=0 zsh_path
@@ -120,9 +127,7 @@ conque_install() { # theme ids...
 	conque_render_zshrc
 	conque_write_install_record "$theme" "$@"
 	zsh_path="$(conque_zsh_path)"
-	if ! "$zsh_path" -i -c exit </dev/null >/dev/null 2>&1; then
-		conque_die "$(msg error.zsh_check)"
-	fi
+	conque_zsh_loads "$zsh_path" || conque_die "$(msg error.zsh_check)"
 	conque_set_login_shell "$zsh_path"
 	conque_info "$(msg step.done)"
 }

@@ -98,3 +98,18 @@ provide() {
 	run conque_apply_font plain
 	[ "$output" = "plain" ]
 }
+
+@test "zsh check passes when the config loads even if zshrc.local fails last" {
+	fake="$BATS_TEST_TMPDIR/zsh"
+	# Fake zsh: defines mkcd like zshrc.zsh, then runs a failing last command.
+	printf '#!/usr/bin/env bash\nmkcd() { :; }\nfalse\neval "$3"\n' >"$fake"
+	chmod +x "$fake"
+	conque_zsh_loads "$fake"
+}
+
+@test "zsh check fails when the config stops before its end" {
+	fake="$BATS_TEST_TMPDIR/zsh"
+	printf '#!/usr/bin/env bash\neval "$3"\n' >"$fake"
+	chmod +x "$fake"
+	! conque_zsh_loads "$fake"
+}
