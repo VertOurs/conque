@@ -137,6 +137,29 @@ check_installed() {
 	rm -rf "$work"
 }
 
+# --preview-themes shows every theme and writes nothing: once with the
+# installed Starship, once after uninstall, with a download to a temporary
+# directory. Run after the install so that curl is there on every image.
+check_preview_themes() { # conque_binary description
+	local before after
+	before="$(find "$HOME" -printf '%P %s %T@\n' 2>/dev/null | sort)"
+	"$1" --preview-themes >/tmp/preview.log 2>&1 || {
+		cat /tmp/preview.log
+		fail "--preview-themes runs ($2)"
+	}
+	after="$(find "$HOME" -printf '%P %s %T@\n' 2>/dev/null | sort)"
+	[[ "$after" == "$before" ]] || {
+		diff <(echo "$before") <(echo "$after") || true
+		fail "--preview-themes writes nothing in HOME ($2)"
+	}
+	local theme
+	for theme in tokyo-night gruvbox-rainbow catppuccin-powerline pastel-powerline jetpack minimal plain; do
+		grep -q "$theme" /tmp/preview.log || fail "--preview-themes shows $theme ($2)"
+	done
+	grep -q 'my-project' /tmp/preview.log || fail "--preview-themes renders real prompts ($2)"
+	pass "--preview-themes shows every theme and writes nothing ($2)"
+}
+
 # Setup: a personal ~/.zshrc and ~/.zshrc.local that Conque must preserve.
 printf '# my own zshrc\nalias hello=world\n' >"$HOME/.zshrc"
 printf 'export CONQUE_LOCAL_OK=1\n' >"$HOME/.zshrc.local"
@@ -200,6 +223,9 @@ grep -q "^Command: .*$HOME/.local/share/conque/plugins" "$HOME/.local/state/conq
 pass "the exact failed command is only in the log"
 check_installed
 
+echo "-- theme previews"
+check_preview_themes "$DATA/app/bin/conque" "installed Starship"
+
 echo "-- uninstall (installed copy)"
 "$DATA/app/bin/conque" uninstall --yes
 same_file "$HOME/.zshrc" /tmp/zshrc.orig || fail "~/.zshrc restored"
@@ -214,3 +240,7 @@ pass "login shell restored"
 pass "Conque files removed"
 same_file "$HOME/.bashrc" /tmp/bashrc.orig || fail "~/.bashrc untouched after uninstall"
 pass "bash configuration untouched after uninstall"
+
+echo "-- theme previews after uninstall"
+check_preview_themes "$CONQUE" "downloaded Starship"
+[[ ! -e "$DATA" ]] || fail "--preview-themes installs nothing"

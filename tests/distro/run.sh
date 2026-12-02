@@ -5,7 +5,8 @@
 # Entry point inside a throwaway container, run as root. /src is the read-only repository.
 # Prepares an unprivileged user with sudo, then runs the scenario as that user.
 # CONQUE_TEST_CASES lists "pack:theme" or "extensions=a,b:theme" pairs (default: all
-# three packs, plus zsh-abbr chosen alone on Fedora).
+# three packs, the default tokyo-night theme first, plus zsh-abbr chosen alone on
+# Fedora).
 
 set -Eeuo pipefail
 
@@ -16,7 +17,7 @@ readonly TEST_USER="tester"
 
 CASES="${CONQUE_TEST_CASES:-}"
 if [[ -z "$CASES" ]]; then
-	CASES="essential:icons comfort:brackets full:plain"
+	CASES="essential:tokyo-night comfort:minimal full:plain"
 	# zsh-abbr is in no pack: cover its individual choice once, on Fedora.
 	if [[ "$ID" == fedora ]]; then
 		CASES+=" extensions=zsh-abbr:plain"
