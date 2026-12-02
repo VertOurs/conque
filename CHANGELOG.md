@@ -24,6 +24,8 @@ uses [Semantic Versioning](https://semver.org/).
 - Pinned downloads verified by SHA-256 (Starship, gum, fzf, zoxide, eza, bat,
   JetBrainsMono Nerd Font) and plugins pinned by commit through antidote.
 - One-time backup of `~/.zshrc` and the login shell; `conque uninstall` restores both.
+- Install failures name the failed step, command and exit code, point to the log in
+  `~/.local/state/conque/install.log` and explain how to go back.
 - Shared history without duplicates, `mkcd`, `extract`, `~/.zshrc.local`, no network at
   shell startup.
 - English and French interface, chosen from the locale.

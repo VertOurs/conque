@@ -38,6 +38,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
 - NixOS : outils pris dans nixpkgs (bat 0.26.1 au lieu de 0.27.0), extensions aux mêmes commits. Recommandation : OK.
 - Images de conteneurs de test référencées par tag, pas par empreinte. Recommandation : OK pour des tests.
 
+- Erreurs d'installation : ajouté après revue. Un piège ERR affiche l'étape, la commande, le code de sortie, le journal `~/.local/state/conque/install.log` et l'état de la sauvegarde. Le journal est hors de `~/.local/share/conque` pour exister même si l'échec arrive avant, et la désinstallation le supprime. Recommandation : garder.
+
 ## Test manuel sur Fedora GNOME
 
 Dans un compte utilisateur de test :
@@ -51,7 +53,8 @@ Dans un compte utilisateur de test :
 7. Ctrl+R (fzf), Tab sur `cd ` (fzf-tab), `z` vers un dossier visité, flèche haut après avoir tapé un début de commande.
 8. Relancer `conque install --yes --pack comfort --theme plain` : prompt sans icônes, rien de cassé.
 9. Se déconnecter et se reconnecter : la session GNOME s'ouvre, zsh est le shell.
-10. `conque uninstall` : `~/.zshrc` d'origine revenu, `getent passwd $USER` montre bash, police retirée.
+10. Couper le réseau puis lancer `conque install --yes` sur un compte neuf : message clair avec l'étape, le code de sortie et le chemin du journal.
+11. `conque uninstall` : `~/.zshrc` d'origine revenu, `getent passwd $USER` montre bash, police retirée.
 
 ## Action suivante
 

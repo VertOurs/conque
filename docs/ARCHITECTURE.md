@@ -54,6 +54,12 @@ install.sh conque_install
   zsh check + login shell  only if an interactive zsh loads the whole configuration
 ```
 
+During the install, `conque_step` names each phase and an `ERR` trap
+(`conque_on_error`) turns any failing command into a report: step, command, exit code, log
+file (`~/.local/state/conque/install.log`, written by `conque_install_logged` through `tee`)
+and whether the backup exists, with the command to go back. Errors already explained by
+`conque_die` are not reported twice.
+
 At shell startup, `~/.zshrc` sources `config.zsh`, which sets a few variables and sources
 `share/zsh/zshrc.zsh`. That file only reads local files: no network access.
 
