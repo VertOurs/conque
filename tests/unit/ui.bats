@@ -345,3 +345,31 @@ cancelled_cleanly() {
 	ui_gum_cleanup
 	[ ! -e "$UI_STARSHIP_DIR" ]
 }
+
+@test "--preview-themes shows the gallery and changes nothing" {
+	before="$(find "$HOME" -printf '%P %s\n' | sort)"
+	for args in "install --preview-themes" "--preview-themes"; do
+		: >"$CALLS"
+		# shellcheck disable=SC2086 # two words on purpose
+		run ui_main $args
+		[ "$status" -eq 0 ]
+		[[ "$output" == *"Squares instead of icons"* ]]
+		[ "$(grep -c 'PROMPT\[' <<<"$output")" -eq "$(conque_theme_ids | wc -l)" ]
+		[ ! -e "$BATS_TEST_TMPDIR/installed" ]
+		[ ! -s "$CALLS" ]
+	done
+	[ "$(find "$HOME" -printf '%P %s\n' | sort)" = "$before" ]
+}
+
+@test "--preview-themes needs no terminal and no gum" {
+	ui_has_tty() { return 1; }
+	UI_GUM="$BATS_TEST_TMPDIR/missing-gum"
+	run ui_install --preview-themes
+	[ "$status" -eq 0 ]
+	[[ "$output" == *"PROMPT[tokyo-night]"* ]]
+}
+
+@test "the help lists --preview-themes" {
+	run ui_main --help
+	[[ "$output" == *"--preview-themes"* ]]
+}

@@ -121,6 +121,7 @@ Options d'install :
   --extensions <a,b,c>   choisir les extensions une par une au lieu d'un pack
   --theme <nom>          tokyo-night (par défaut), gruvbox-rainbow, catppuccin-powerline,
                          pastel-powerline, jetpack, minimal ou plain
+  --preview-themes       affiche l'aperçu des thèmes, puis quitte sans rien installer
   --yes                  ne rien demander, utiliser les options ci-dessus
   -h, --help             affiche cette aide"
 )

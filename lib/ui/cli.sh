@@ -9,6 +9,7 @@ UI_PACK=""
 UI_EXTENSIONS=""
 UI_THEME=""
 UI_YES=0
+UI_PREVIEW_ONLY=0
 
 ui_usage() {
 	msg cli.usage
@@ -39,6 +40,10 @@ ui_parse_install_options() {
 			;;
 		-y | --yes)
 			UI_YES=1
+			shift
+			;;
+		--preview-themes)
+			UI_PREVIEW_ONLY=1
 			shift
 			;;
 		-h | --help)
@@ -132,8 +137,18 @@ ui_plan_extensions() {
 	printf '%s\n' "$unknown"
 }
 
+# --preview-themes: the gallery only. Nothing is installed or written; the
+# pinned Starship, if not installed, goes to a temporary directory.
+ui_preview_themes() {
+	ui_show_gallery
+}
+
 ui_install() {
 	ui_parse_install_options "$@"
+	if ((UI_PREVIEW_ONLY)); then
+		ui_preview_themes
+		return 0
+	fi
 	if ((! UI_YES)); then
 		ui_has_tty || conque_die "$(msg error.needs_yes)"
 		# Refuse unsupported systems before asking any question.
@@ -181,6 +196,7 @@ ui_main() {
 	"" | -h | --help | help) ui_usage ;;
 	version | --version) printf 'conque %s\n' "$CONQUE_VERSION" ;;
 	install) ui_install "$@" ;;
+	--preview-themes) ui_preview_themes ;;
 	uninstall) ui_uninstall "$@" ;;
 	*) conque_die "$(msg error.unknown_command "$command")" ;;
 	esac
