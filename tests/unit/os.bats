@@ -34,6 +34,26 @@ use_os() { export CONQUE_OS_RELEASE="$(fixture "os-release/$1")"; }
 	[ "$output" = "dnf" ]
 }
 
+@test "Debian and Ubuntu use the apt adapter" {
+	use_os debian
+	[ "$(conque_detect_adapter)" = "apt" ]
+	use_os ubuntu
+	[ "$(conque_detect_adapter)" = "apt" ]
+}
+
+@test "Linux Mint uses the apt adapter through ID_LIKE" {
+	use_os linuxmint
+	[ "$(conque_os_field ID)" = "linuxmint" ]
+	[ "$(conque_detect_adapter)" = "apt" ]
+}
+
+@test "Arch and its derivatives use the pacman adapter" {
+	use_os arch
+	[ "$(conque_detect_adapter)" = "pacman" ]
+	use_os endeavouros
+	[ "$(conque_detect_adapter)" = "pacman" ]
+}
+
 @test "unknown distribution has no adapter" {
 	use_os gentoo
 	run conque_detect_adapter

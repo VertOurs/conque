@@ -43,6 +43,27 @@ provide() {
 	[ "$(conque_pkg_dnf_package zsh)" = "zsh" ]
 }
 
+@test "apt maps xz and usermod to Debian package names" {
+	[ "$(conque_pkg_apt_package xz)" = "xz-utils" ]
+	[ "$(conque_pkg_apt_package usermod)" = "passwd" ]
+	[ "$(conque_pkg_apt_package zsh)" = "zsh" ]
+}
+
+@test "pacman maps usermod to shadow" {
+	[ "$(conque_pkg_pacman_package usermod)" = "shadow" ]
+	[ "$(conque_pkg_pacman_package xz)" = "xz" ]
+}
+
+@test "adapters install through root with non-interactive flags" {
+	conque_run_as_root() { echo "$*" >>"$BATS_TEST_TMPDIR/cmds"; }
+	conque_pkg_apt_install zsh
+	conque_pkg_pacman_install zsh
+	conque_pkg_dnf_install zsh
+	grep -q 'DEBIAN_FRONTEND=noninteractive apt-get install -y -q --no-install-recommends zsh' "$BATS_TEST_TMPDIR/cmds"
+	grep -q 'pacman -Syu --needed --noconfirm zsh' "$BATS_TEST_TMPDIR/cmds"
+	grep -q 'dnf install -y --setopt=install_weak_deps=False zsh' "$BATS_TEST_TMPDIR/cmds"
+}
+
 @test "zsh is taken from /etc/shells when listed" {
 	provide zsh
 	printf '/bin/sh\n# comment\n%s/zsh\n' "$FAKE_BIN" >"$BATS_TEST_TMPDIR/shells"
