@@ -60,8 +60,24 @@ provide() {
 	conque_pkg_pacman_install zsh
 	conque_pkg_dnf_install zsh
 	grep -q 'DEBIAN_FRONTEND=noninteractive apt-get install -y -q --no-install-recommends zsh' "$BATS_TEST_TMPDIR/cmds"
-	grep -q 'pacman -Syu --needed --noconfirm zsh' "$BATS_TEST_TMPDIR/cmds"
+	grep -q 'pacman -S --needed --noconfirm zsh' "$BATS_TEST_TMPDIR/cmds"
 	grep -q 'dnf install -y --setopt=install_weak_deps=False zsh' "$BATS_TEST_TMPDIR/cmds"
+	# pacman never refreshes nor upgrades the system on its own.
+	! grep -qE 'pacman -S[a-z]*[yu]' "$BATS_TEST_TMPDIR/cmds"
+}
+
+@test "a failed pacman install asks for a system upgrade, then a new run" {
+	conque_run_as_root() {
+		echo "error: target not found: zsh" >&2
+		return 1
+	}
+	run conque_pkg_pacman_install zsh git
+	[ "$status" -ne 0 ]
+	[[ "$output" == *"pacman could not install: zsh git."* ]]
+	[[ "$output" == *'update the system with "sudo pacman -Syu", then run Conque again.'* ]]
+	conque_i18n_load fr
+	run conque_pkg_pacman_install zsh
+	[[ "$output" == *"mettez le système à jour avec « sudo pacman -Syu », puis relancez Conque."* ]]
 }
 
 @test "zsh is taken from /etc/shells when listed" {

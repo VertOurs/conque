@@ -6,7 +6,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 # ADR 0002: Package strategy per distribution
 
 - Status: accepted
-- Date: 2026-12-02
+- Date: 2026-12-02 (amended 2026-12-02: no system upgrade on Arch)
 
 ## Context
 
@@ -34,6 +34,18 @@ names and versions (for example eza and bat lag behind or are missing on some re
 - NixOS is detected and refused by the Bash installer: it uses the flake (ADR 0004).
 - Packages are only installed when a required command is missing, so a second run needs no
   root access.
+- Conque never upgrades the whole system. On Arch, the pacman adapter runs
+  `pacman -S --needed --noconfirm` with the current package database, without `-y`:
+  refreshing the database without a full upgrade is a partial upgrade, which Arch does not
+  support ([System maintenance, Partial upgrades are unsupported][partial]), and upgrading
+  the system is the user's decision. When the database is out of date, pacman fails with
+  "Target not found" or "Failed retrieving file"; the Arch wiki answer is `pacman -Syu`
+  ([Pacman, Packages cannot be retrieved on installation][retrieve]). Conque then stops
+  with a message asking the user to run `sudo pacman -Syu` and to run Conque again.
+  Earlier versions ran `pacman -Syu`, which upgraded the system without asking.
+
+[partial]: https://wiki.archlinux.org/title/System_maintenance#Partial_upgrades_are_unsupported
+[retrieve]: https://wiki.archlinux.org/title/Pacman#Packages_cannot_be_retrieved_on_installation
 
 ## Consequences
 

@@ -46,3 +46,6 @@ uses [Semantic Versioning](https://semver.org/).
 - An update that cannot clone the plugins (no network) no longer breaks the installed
   shell: plugins are cloned into a staging directory and replace the installed ones only
   when every clone succeeded.
+- Arch: Conque no longer upgrades the whole system. Missing packages are installed with
+  `pacman -S --needed`; if that fails, Conque asks to run `sudo pacman -Syu` and to run it
+  again.

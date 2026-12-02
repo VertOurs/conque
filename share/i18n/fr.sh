@@ -99,6 +99,7 @@ Votre configuration bash reste intacte."
 	["restore.item_font"]="suppression de la police"
 	["restore.item_files"]="suppression des fichiers de Conque (sauvegarde comprise : en dernier)"
 	["restore.backup"]="Sauvegarde : %s (backup.tsv liste chaque fichier et les copies sont dans files/)."
+	["error.pacman_install"]="pacman n'a pas pu installer : %s. Votre base de paquets est sans doute périmée : mettez le système à jour avec « sudo pacman -Syu », puis relancez Conque."
 	["cli.usage"]="Utilisation : conque <commande> [options]
 
 Commandes :

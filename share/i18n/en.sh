@@ -99,6 +99,7 @@ Your bash configuration stays untouched."
 	["restore.item_font"]="font removal"
 	["restore.item_files"]="removal of the Conque files (backup included: do it last)"
 	["restore.backup"]="Backup: %s (backup.tsv lists each file and the copies are in files/)."
+	["error.pacman_install"]="pacman could not install: %s. Your package database is probably out of date: update the system with \"sudo pacman -Syu\", then run Conque again."
 	["cli.usage"]="Usage: conque <command> [options]
 
 Commands:
