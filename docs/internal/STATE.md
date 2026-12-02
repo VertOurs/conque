@@ -17,7 +17,7 @@ Last update: 2026-12-02.
 
 ## Next
 
-- Manual test on a real Fedora GNOME desktop (checklist in `docs/internal/RUN-REPORT.md`).
+- Manual test on a real Fedora GNOME desktop.
 - Then the v2 items in `ROADMAP.md`.
 
 ## Known gaps
