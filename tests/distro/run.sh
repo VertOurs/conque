@@ -4,16 +4,25 @@
 #
 # Entry point inside a throwaway container, run as root. /src is the read-only repository.
 # Prepares an unprivileged user with sudo, then runs the scenario as that user.
-# CONQUE_TEST_CASES lists "pack:theme" pairs (default: all three packs).
+# CONQUE_TEST_CASES lists "pack:theme" or "extensions=a,b:theme" pairs (default: all
+# three packs, plus zsh-abbr chosen alone on Fedora).
 
 set -Eeuo pipefail
 
 readonly TEST_USER="tester"
-CASES="${CONQUE_TEST_CASES:-}"
-readonly CASES="${CASES:-essential:icons comfort:brackets full:plain}"
 
 # shellcheck source=/dev/null
 . /etc/os-release
+
+CASES="${CONQUE_TEST_CASES:-}"
+if [[ -z "$CASES" ]]; then
+	CASES="essential:icons comfort:brackets full:plain"
+	# zsh-abbr is in no pack: cover its individual choice once, on Fedora.
+	if [[ "$ID" == fedora ]]; then
+		CASES+=" extensions=zsh-abbr:plain"
+	fi
+fi
+readonly CASES
 
 echo "--- preparing $PRETTY_NAME"
 case " $ID ${ID_LIKE:-} " in
@@ -37,7 +46,7 @@ printf '%s ALL=(ALL) NOPASSWD: ALL\n' "$TEST_USER" >/etc/sudoers.d/conque-test
 chmod 0440 /etc/sudoers.d/conque-test
 
 for case in $CASES; do
-	echo "--- scenario ${case%%:*} pack, ${case#*:} theme"
+	echo "--- scenario ${case%%:*}, ${case#*:} theme"
 	sudo -u "$TEST_USER" -H env LANG=C.UTF-8 \
 		bash /src/tests/distro/scenario.sh "${case%%:*}" "${case#*:}"
 done

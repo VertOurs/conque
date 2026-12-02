@@ -3,12 +3,20 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 #
 # Full cycle as an unprivileged user with sudo: install, checks, second run, uninstall.
-# Usage: scenario.sh <pack> <theme>
+# Usage: scenario.sh <pack | extensions=a,b> <theme>
 # shellcheck disable=SC2016,SC2088 # zsh code is single-quoted on purpose; ~ only appears in messages
 
 set -Eeuo pipefail
 
-readonly PACK="$1" THEME="$2"
+readonly SELECTION="$1" THEME="$2"
+# A pack name installs with --pack; "extensions=a,b" installs with --extensions.
+if [[ "$SELECTION" == extensions=* ]]; then
+	readonly PACK="" EXTENSIONS="${SELECTION#extensions=}"
+	readonly -a INSTALL_ARGS=(--extensions "$EXTENSIONS")
+else
+	readonly PACK="$SELECTION" EXTENSIONS=""
+	readonly -a INSTALL_ARGS=(--pack "$PACK")
+fi
 readonly CONQUE=/src/bin/conque
 readonly DATA="$HOME/.local/share/conque"
 
@@ -36,6 +44,7 @@ expected_extensions() {
 	essential) echo "zsh-completions zsh-autosuggestions zsh-syntax-highlighting zsh-history-substring-search" ;;
 	comfort) echo "zsh-completions fzf fzf-tab zoxide zsh-autosuggestions zsh-syntax-highlighting zsh-history-substring-search" ;;
 	full) echo "zsh-completions fzf fzf-tab zoxide eza bat zsh-autosuggestions zsh-syntax-highlighting zsh-history-substring-search" ;;
+	"") echo "${EXTENSIONS//,/ }" ;;
 	esac
 }
 
@@ -49,16 +58,23 @@ check_installed() {
 	grep -A1 '^\[status\]' "$DATA/starship.toml" | grep -q 'disabled = false' || fail "status module enabled"
 	pass "starship status module enabled"
 
-	zsh_check "features match the pack" "[[ \"\${CONQUE_FEATURES[*]}\" == '$(expected_extensions)' ]]"
+	zsh_check "features match the selection" "[[ \"\${CONQUE_FEATURES[*]}\" == '$(expected_extensions)' ]]"
 	zsh_check "history settings" '[[ -o sharehistory && -o histignorealldups && -o histignorespace ]]'
 	zsh_check "starship prompt" '[[ $PROMPT == *starship* ]]'
 	zsh_check "mkcd and extract" '(( $+functions[mkcd] && $+functions[extract] ))'
 	zsh_check "zshrc.local loaded" '[[ $CONQUE_LOCAL_OK == 1 ]]'
-	zsh_check "autosuggestions" '(( $+functions[_zsh_autosuggest_start] ))'
-	zsh_check "syntax highlighting" '(( $+functions[_zsh_highlight] ))'
-	zsh_check "history substring search" '(( $+functions[history-substring-search-up] ))'
-	zsh_check "completions in fpath" '[[ ${(j: :)fpath} == *zsh-completions/src* ]]'
-	if [[ "$PACK" != essential ]]; then
+	if [[ "$EXTENSIONS" == zsh-abbr ]]; then
+		zsh_check "zsh-abbr loaded" '(( $+functions[abbr] ))'
+		zsh_check "zsh-abbr expands an abbreviation" 'abbr add --quiet --session cq="echo conque" && [[ $(abbr expand cq) == "echo conque" ]]'
+		zsh_check "only zsh-abbr is loaded" '(( ! $+functions[_zsh_autosuggest_start] && ! $+functions[_zsh_highlight] ))'
+	fi
+	if [[ -n "$PACK" ]]; then
+		zsh_check "autosuggestions" '(( $+functions[_zsh_autosuggest_start] ))'
+		zsh_check "syntax highlighting" '(( $+functions[_zsh_highlight] ))'
+		zsh_check "history substring search" '(( $+functions[history-substring-search-up] ))'
+		zsh_check "completions in fpath" '[[ ${(j: :)fpath} == *zsh-completions/src* ]]'
+	fi
+	if [[ -n "$PACK" && "$PACK" != essential ]]; then
 		zsh_check "fzf" '(( $+commands[fzf] && $+widgets[fzf-history-widget] ))'
 		zsh_check "fzf-tab" '(( $+functions[enable-fzf-tab] ))'
 		zsh_check "zoxide" '(( $+commands[zoxide] && $+functions[z] ))'
@@ -112,11 +128,11 @@ cp "$HOME/.bashrc" /tmp/bashrc.orig
 original_shell="$(login_shell)"
 
 echo "-- first install"
-"$CONQUE" install --pack "$PACK" --theme "$THEME" --yes
+"$CONQUE" install "${INSTALL_ARGS[@]}" --theme "$THEME" --yes
 check_installed
 
 echo "-- second run (update)"
-"$CONQUE" install --pack "$PACK" --theme "$THEME" --yes
+"$CONQUE" install "${INSTALL_ARGS[@]}" --theme "$THEME" --yes
 check_installed
 same_file "$DATA/state/files/0" /tmp/zshrc.orig || fail "second run keeps the original backup"
 pass "second run keeps the original backup"
