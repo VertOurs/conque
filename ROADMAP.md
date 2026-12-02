@@ -7,7 +7,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 ## Resume here
 
-- Current milestone: 4 (NixOS) committed, waiting for CI; milestone 5 (polish) next.
+- Current milestone: 5 (showcase polish).
 - Next step: README, CHANGELOG, cleanup, run report.
 - Details: `docs/internal/STATE.md`.
 
@@ -39,7 +39,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 ### Milestone 4: NixOS
 
-- [ ] Home Manager module with packs and themes, `nix flake check` in CI
+- [x] Home Manager module with packs and themes, `nix flake check` in CI
 
 ### Milestone 5: showcase polish
 
