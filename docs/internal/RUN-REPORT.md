@@ -21,7 +21,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 ## À valider
 
 - zsh-autosuggestions : dernier commit en juin 2025, dépôt non archivé. Gardé. Recommandation : garder, surveiller.
-- zsh-abbr : réglé après revue. Sorti du pack Complet, proposé seulement en choix individuel, licence non commerciale signalée dans le menu et le README. Son chargement est vérifié par le check Nix `custom` ; les conteneurs vérifient seulement qu'il n'est plus dans Complet. Recommandation : ajouter un scénario conteneur avec `--extensions` si tu veux couvrir aussi le chemin Bash.
+- zsh-abbr : réglé après revue. Sorti du pack Complet, proposé seulement en choix individuel, licence non commerciale signalée dans le menu et le README. Son chargement est vérifié par le check Nix `custom` et par un scénario conteneur Fedora avec `--extensions zsh-abbr` seul. Ce scénario a révélé un bug corrigé : un choix sans zsh-completions faisait échouer l'installation sans message.
 - Linux Mint : l'image `linuxmintd/mint22.3-amd64` annonce Ubuntu dans `os-release`, donc non retenue. Test apt sur Ubuntu plus test unitaire avec un `os-release` Mint. Recommandation : OK.
 - Outils (Starship, fzf, zoxide, eza, bat, gum) téléchargés depuis GitHub et vérifiés par SHA-256 plutôt que pris dans les dépôts : mêmes versions partout. Recommandation : garder.
 - Arch : `pacman -Syu` car Arch interdit les mises à jour partielles, donc l'installation met à jour le système. Recommandation : garder.
