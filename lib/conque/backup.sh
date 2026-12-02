@@ -41,14 +41,17 @@ conque_backup_once() {
 }
 
 # Puts every managed file back as it was before the first install.
+# CONQUE_RESTORED lists the files already put back, for the failure report.
 conque_restore_backup() {
 	local state path presence index
 	state="$(conque_state_dir)"
+	CONQUE_RESTORED=()
 	conque_has_backup || return 0
 	while IFS=$'\t' read -r path presence index; do
 		rm -f -- "$path"
 		if [[ "$presence" == "present" ]]; then
 			cp -a -- "$state/files/$index" "$path"
 		fi
+		CONQUE_RESTORED+=("$path")
 	done <"$(conque_backup_index)"
 }

@@ -27,7 +27,7 @@ printf '#!/bin/sh\necho "antidote: clone failed" >&2\nexit 7\n' >"$BATS_TEST_TMP
 chmod +x "$BATS_TEST_TMPDIR/fakebin/zsh"
 PATH="$BATS_TEST_TMPDIR/fakebin:$PATH"
 eval "${TEST_STUBS:-}"
-conque_install_logged icons zsh-autosuggestions
+conque_run_logged install conque_install icons zsh-autosuggestions
 echo "not reached"
 DRIVER
 	export BATS_TEST_TMPDIR

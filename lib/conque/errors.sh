@@ -1,0 +1,57 @@
+# shellcheck shell=bash
+# SPDX-FileCopyrightText: 2026 Conque contributors
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# Failure reports for install and uninstall: a log of the run, the current
+# step, and an ERR trap that turns a failing command into a clear message.
+
+# Log of the last install or uninstall, kept outside the Conque data directory
+# so that it exists even when that directory does not.
+conque_log_file() { # install|uninstall
+	printf '%s/conque/%s.log\n' "${XDG_STATE_HOME:-$HOME/.local/state}" "$1"
+}
+
+# Names the current step, for the failure report.
+conque_step() { # phase
+	CONQUE_STEP="$(msg "phase.$1")"
+}
+
+# Runs an operation with its output copied to its log file. Returns its status.
+conque_run_logged() { # install|uninstall function args...
+	local kind="$1" log
+	shift
+	log="$(conque_log_file "$kind")"
+	mkdir -p "${log%/*}"
+	CONQUE_FAILED_MARK="${log%/*}/.failed"
+	rm -f "$CONQUE_FAILED_MARK"
+	"$@" 2>&1 | tee "$log"
+}
+
+# Starts reporting failures of an operation. The report ends with
+# conque_<kind>_error_tail, which says what state the user is left in.
+conque_trap_errors() { # install|uninstall
+	CONQUE_ERROR_KIND="$1"
+	CONQUE_TRAP_LEVEL="$BASH_SUBSHELL"
+	CONQUE_STEP=""
+	trap 'conque_on_error "$?" "$BASH_COMMAND"' ERR
+}
+
+# ERR trap: reports the failed step and command, then exits with the command's
+# status. Failures inside command substitutions are left to the caller, which
+# fails in turn at the operation level. When conque_die has already explained
+# the error, it leaves a marker and no second report is printed.
+conque_on_error() { # status command
+	local status="$1" command="$2"
+	((BASH_SUBSHELL == CONQUE_TRAP_LEVEL)) || return 0
+	trap - ERR
+	if [[ -z "${CONQUE_FAILED_MARK:-}" || ! -e "$CONQUE_FAILED_MARK" ]]; then
+		{
+			printf '\n%s\n' "$(msg "error.${CONQUE_ERROR_KIND}_failed" "$CONQUE_STEP")"
+			printf '%s\n' "$(msg error.failed_command "$command")"
+			printf '%s\n' "$(msg error.exit_code "$status")"
+			printf '%s\n' "$(msg error.log_file "$(conque_log_file "$CONQUE_ERROR_KIND")")"
+			"conque_${CONQUE_ERROR_KIND}_error_tail"
+		} >&2
+	fi
+	exit "$status"
+}

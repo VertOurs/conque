@@ -9,7 +9,7 @@ set -Eeuo pipefail
 CONQUE_ROOT="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/.." && pwd)"
 export CONQUE_ROOT
 
-for module in core i18n os catalog fetch system backup config install uninstall; do
+for module in core i18n os errors catalog fetch system backup config install uninstall; do
 	# shellcheck source=/dev/null
 	source "$CONQUE_ROOT/lib/conque/$module.sh"
 done

@@ -14,7 +14,7 @@ load_core() {
 	export LANG=C
 	mkdir -p "$HOME"
 	local module
-	for module in core i18n os catalog fetch system backup config install uninstall; do
+	for module in core i18n os errors catalog fetch system backup config install uninstall; do
 		# shellcheck source=/dev/null
 		source "$CONQUE_ROOT/lib/conque/$module.sh"
 	done
