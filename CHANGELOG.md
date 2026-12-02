@@ -26,6 +26,8 @@ uses [Semantic Versioning](https://semver.org/).
 - One-time backup of `~/.zshrc` and the login shell; `conque uninstall` restores both.
 - Install failures name the failed step, command and exit code, point to the log in
   `~/.local/state/conque/install.log` and explain how to go back.
+- Uninstall failures report the same details plus what was restored, what was not, the
+  commands to finish by hand and where the backup is.
 - Shared history without duplicates, `mkcd`, `extract`, `~/.zshrc.local`, no network at
   shell startup.
 - English and French interface, chosen from the locale.

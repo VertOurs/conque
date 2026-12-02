@@ -13,6 +13,7 @@ lib/ui/                 interface layer, the only code allowed to call gum
 lib/conque/             core: no questions, no gum, plain messages on stderr
   core.sh               paths, logging, root escalation
   i18n.sh               message catalogs and language detection
+  errors.sh             logs, step names and the ERR trap behind failure reports
   os.sh                 os-release parsing, adapter registry, architecture
   pkg/<manager>.sh      one adapter per package manager (apt, dnf, pacman)
   catalog.sh            packs, extensions and themes from share/*.tsv
@@ -54,11 +55,14 @@ install.sh conque_install
   zsh check + login shell  only if an interactive zsh loads the whole configuration
 ```
 
-During the install, `conque_step` names each phase and an `ERR` trap
-(`conque_on_error`) turns any failing command into a report: step, command, exit code, log
-file (`~/.local/state/conque/install.log`, written by `conque_install_logged` through `tee`)
-and whether the backup exists, with the command to go back. Errors already explained by
-`conque_die` are not reported twice.
+During install and uninstall, `conque_step` names each phase and an `ERR` trap
+(`conque_on_error`, in `errors.sh`) turns any failing command into a report: step, command,
+exit code and log file (`~/.local/state/conque/<install|uninstall>.log`, written by
+`conque_run_logged` through `tee`). Each operation ends the report with its own state:
+`conque_install_error_tail` says whether the backup exists and how to go back;
+`conque_uninstall_error_tail` lists what is back in place, what is not with the command to
+finish it, and where the backup is. Uninstall removes the Conque directory, which holds the
+backup, last. Errors already explained by `conque_die` are not reported twice.
 
 At shell startup, `~/.zshrc` sources `config.zsh`, which sets a few variables and sources
 `share/zsh/zshrc.zsh`. That file only reads local files: no network access.

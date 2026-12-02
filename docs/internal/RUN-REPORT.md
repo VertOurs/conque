@@ -39,6 +39,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 - Images de conteneurs de test référencées par tag, pas par empreinte. Recommandation : OK pour des tests.
 
 - Erreurs d'installation : ajouté après revue. Un piège ERR affiche l'étape, la commande, le code de sortie, le journal `~/.local/state/conque/install.log` et l'état de la sauvegarde. Le journal est hors de `~/.local/share/conque` pour exister même si l'échec arrive avant, et la désinstallation le supprime. Recommandation : garder.
+- Erreurs de désinstallation : ajouté après revue. Même rapport, plus ce qui est remis en place, ce qui ne l'est pas avec la commande pour finir, et l'emplacement de la sauvegarde. La sauvegarde est supprimée en dernier, seulement si tout le reste a réussi. Recommandation : garder.
 
 ## Test manuel sur Fedora GNOME
 

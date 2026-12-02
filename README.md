@@ -84,7 +84,9 @@ conque uninstall        # or ~/.local/share/conque/app/bin/conque uninstall
 ```
 
 This restores your previous `~/.zshrc` (or removes it if you had none), your previous login
-shell, and removes `~/.local/share/conque` and the font. Distribution packages such as zsh
+shell, and removes `~/.local/share/conque` and the font. If a step fails, Conque lists what
+is already back in place, what is not, with the command for each remaining step, and keeps
+the backup and `~/.local/state/conque/uninstall.log` so you can finish by hand. Distribution packages such as zsh
 and git are kept, since other programs may use them. Your history file and `~/.zshrc.local`
 are kept.
 
