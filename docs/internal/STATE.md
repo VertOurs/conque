@@ -24,9 +24,11 @@ Last update: 2026-12-02.
   back to plain on download failure, Esc and Ctrl+C cancel every menu, the exact failed
   command goes to the log, `usermod` is found in sbin on Debian, VHS demo in the README.
 
+- Release v0.1.0 (2026-12-02): public repository, tag `v0.1.0` and GitHub release.
+
 ## Next
 
-- Publication, then maintenance: pinned version bumps (`share/binaries.tsv`,
+- Maintenance: pinned version bumps (`share/binaries.tsv`,
   `share/extensions.tsv`, the Nix hashes) and bug fixes.
 - No v2 is planned. Ideas not planned are listed under "Out of scope" in `ROADMAP.md`.
 

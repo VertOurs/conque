@@ -11,6 +11,8 @@ uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-02
+
 ### Added
 
 - `conque install`: interactive menus with gum (pack or extension by extension, theme,
@@ -40,26 +42,21 @@ uses [Semantic Versioning](https://semver.org/).
   plugin commits.
 - Development: pinned shellcheck, shfmt and bats-core, `scripts/check.sh`, pre-commit hook,
   container tests on four distributions, `nix flake check`, CI on every pull request.
-- Line coverage of `lib/` enforced at 80 % in CI.
+- Line coverage of `lib/` enforced at 80 % in CI, on the total of the kcov report.
 - README demo (GIF) recorded with VHS from `docs/demo/demo.tape` in a throwaway container;
   `scripts/demo.sh` regenerates it with the official image pinned by digest.
-
-### Fixed
-
-- An update that cannot clone the plugins (no network) no longer breaks the installed
-  shell: plugins are cloned into a staging directory and replace the installed ones only
-  when every clone succeeded.
-- Arch: Conque no longer upgrades the whole system. Missing packages are installed with
-  `pacman -S --needed`; if that fails, Conque asks to run `sudo pacman -Syu` and to run it
-  again.
-- A failed download or extraction of the Nerd Font no longer stops the install: Conque warns,
+- Safe updates: plugins are cloned into a staging directory and replace the installed ones
+  only when every clone succeeded. A rerun without network and without a new selection
+  reuses the clones at their pinned commit, the installed font and the gum kept by the last
+  interactive install; only new or changed plugins need the network.
+- Arch: missing packages are installed with `pacman -S --needed`, without upgrading the
+  system; if that fails, Conque asks to run `sudo pacman -Syu` first.
+- A failed download or extraction of the Nerd Font does not stop the install: Conque warns,
   writes the cause to the log and uses the plain theme.
 - Esc or Ctrl+C in any menu (mode, pack, extensions, theme, confirmation) cancels with the
-  "cancelled" message and writes nothing; Esc in the pack menu used to pick the default pack.
-- A rerun without network and without a new selection succeeds: plugins already cloned at
-  their pinned commit, the installed font and the gum kept by the last interactive install
-  are reused; only new or changed plugins are cloned.
-- Debian and Ubuntu: `usermod` is found in `/usr/sbin` although it is not in a normal user's
-  PATH, so a second run no longer installs packages with sudo.
-- The CI coverage gate read the first file of the kcov report instead of the total of
-  `lib/`; it now reads the total (82.9 % at this point).
+  "cancelled" message and writes nothing.
+- A rerun needs no sudo when nothing is missing (`usermod` is found in `/usr/sbin` on Debian
+  and Ubuntu).
+
+[Unreleased]: https://github.com/VertOurs/conque/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/VertOurs/conque/releases/tag/v0.1.0

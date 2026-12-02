@@ -7,12 +7,10 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 ## Resume here
 
-- v1 merged into `main` (pull request #1, 2026-12-02): milestones 0 to 5 done, CI green.
-- Manual test done on a real Fedora 44 GNOME desktop; its findings are fixed and covered by
-  tests (see `CHANGELOG.md`).
-- Pre-release review fixes: pull request #2.
-- Next step: publication, then maintenance (pinned version bumps, bug fixes). No v2 is
-  planned: everything Conque does is in v1.
+- v0.1.0 released on 2026-12-02 (tag `v0.1.0`, GitHub release): milestones 0 to 5 done,
+  manual test on a real Fedora 44 GNOME desktop, pre-release review fixed, CI green.
+- Next step: maintenance only (pinned version bumps, bug fixes). No v2 is planned:
+  everything Conque does is in v1.
 - Details: `docs/internal/STATE.md`.
 
 ## v1
