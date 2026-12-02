@@ -107,6 +107,20 @@ extract() {
 
 if (( ${+commands[starship]} )); then
 	eval "$(starship init zsh)"
+	# The prompt calls starship by absolute path. If it disappears (for example
+	# after "conque uninstall" while this shell is still open), fall back to a
+	# plain zsh prompt instead of printing an error at every prompt.
+	typeset -g _conque_starship="${commands[starship]}"
+	_conque_starship_guard() {
+		[[ -x "$_conque_starship" ]] && return 0
+		add-zsh-hook -d precmd prompt_starship_precmd
+		add-zsh-hook -d preexec prompt_starship_preexec
+		add-zsh-hook -d precmd _conque_starship_guard
+		PROMPT='%n@%m %1~ %# '
+		RPROMPT=''
+	}
+	autoload -Uz add-zsh-hook
+	add-zsh-hook precmd _conque_starship_guard
 fi
 
 unfunction _conque_has

@@ -64,6 +64,14 @@ check_installed() {
 	zsh_check "history settings" '[[ -o sharehistory && -o histignorealldups && -o histignorespace ]]'
 	zsh_check "starship prompt" '[[ $PROMPT == *starship* ]]'
 	zsh_check "mkcd and extract" '(( $+functions[mkcd] && $+functions[extract] ))'
+	# A shell left open after "conque uninstall": starship is gone, the prompt must not fail.
+	zsh_check "prompt survives a removed starship" '
+		bin=${commands[starship]}
+		mv "$bin" "$bin.off"
+		errors=$(mktemp)
+		{ for hook in $precmd_functions; do $hook; done; print -rP -- "$PROMPT$RPROMPT" >/dev/null; } 2>"$errors"
+		mv "$bin.off" "$bin"
+		[[ ! -s $errors && $PROMPT != *starship* ]]'
 	zsh_check "zshrc.local loaded" '[[ $CONQUE_LOCAL_OK == 1 ]]'
 	if [[ "$EXTENSIONS" == zsh-abbr ]]; then
 		zsh_check "zsh-abbr loaded" '(( $+functions[abbr] ))'

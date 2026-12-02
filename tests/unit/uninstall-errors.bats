@@ -93,4 +93,5 @@ DRIVER
 	[ "$(cat "$BATS_TEST_TMPDIR/home/.zshrc")" = "my zshrc" ]
 	[ ! -e "$BATS_TEST_TMPDIR/home/.local/share/conque" ]
 	[ ! -e "$BATS_TEST_TMPDIR/home/.local/state/conque" ]
+	[[ "$output" == *'run "exec /bin/bash -l" to leave zsh in this one'* ]]
 }

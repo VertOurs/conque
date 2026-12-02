@@ -74,5 +74,5 @@ conque_uninstall() {
 	conque_step remove_files
 	rm -rf "$home" "$(dirname "$(conque_log_file uninstall)")"
 	trap - ERR
-	conque_info "$(msg step.uninstalled)"
+	conque_info "$(msg step.uninstalled "${shell:-/bin/bash}")"
 }
