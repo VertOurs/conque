@@ -87,8 +87,10 @@ conque_starship_enable_status() { # file
 # shellcheck disable=SC2016 # Starship module names, not shell variables
 conque_starship_keep_status_and_duration() { # file
 	local file="$1" top missing=""
-	# Top-level keys come before the first [table].
-	top="$(awk '/^\[/ { exit } { print }' "$file")"
+	# Top-level keys come before the first [table] header. Lines of a
+	# multi-line format may also start with "[" ("[](red)"): only a bare
+	# [name] or [[name]] line is a header.
+	top="$(awk '/^\[\[?[A-Za-z0-9_.-]+\]\]?[[:space:]]*$/ { exit } { print }' "$file")"
 	grep -qE '^format *=' <<<"$top" || return 0
 	grep -qF '$all' <<<"$top" && return 0
 	grep -qF '$cmd_duration' <<<"$top" || missing+='$cmd_duration'

@@ -196,3 +196,21 @@ preset_file() { # top-level lines...
 	conque_starship_keep_status_and_duration "$file"
 	grep -qxF 'right_format = "$status"' "$file"
 }
+
+@test "a multi-line format with lines starting with [ is read to its end" {
+	# Like catppuccin-powerline: the duration is on a later line of the format.
+	file="$BATS_TEST_TMPDIR/preset.toml"
+	cat >"$file" <<'TOML'
+format = """
+[](red)\
+$directory\
+[](bg:peach fg:red)\
+$cmd_duration\
+$character"""
+
+[cmd_duration]
+format = " in $duration "
+TOML
+	conque_starship_keep_status_and_duration "$file"
+	[ "$(head -n 1 "$file")" = 'right_format = "$status"' ]
+}
