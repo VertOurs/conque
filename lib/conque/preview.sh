@@ -26,6 +26,9 @@ conque_theme_preview() { # theme starship_binary [width]
 	repo="$tmp/my-project"
 	mkdir -p "$repo" "$tmp/home"
 	(
+		# Run from inside another repository or a git hook, these would point
+		# git to that repository.
+		unset GIT_DIR GIT_INDEX_FILE GIT_WORK_TREE GIT_PREFIX GIT_OBJECT_DIRECTORY
 		export HOME="$tmp/home" GIT_CONFIG_NOSYSTEM=1
 		cd "$repo"
 		git -c init.defaultBranch=main init -q
@@ -61,7 +64,8 @@ conque_preview_starship() { # tmp repo starship width [--right]
 	shift 4
 	(
 		cd "$repo" || exit 1
-		env -u STARSHIP_SHELL HOME="$tmp/home" XDG_CACHE_HOME="$tmp/cache" \
+		env -u STARSHIP_SHELL -u GIT_DIR -u GIT_INDEX_FILE -u GIT_WORK_TREE -u GIT_PREFIX \
+			-u GIT_OBJECT_DIRECTORY HOME="$tmp/home" XDG_CACHE_HOME="$tmp/cache" \
 			STARSHIP_CONFIG="$tmp/starship.toml" STARSHIP_CACHE="$tmp/cache" \
 			"$starship" prompt "$@" --terminal-width="$width" --status="$CONQUE_PREVIEW_STATUS" \
 			--pipestatus="$CONQUE_PREVIEW_STATUS" --cmd-duration="$CONQUE_PREVIEW_DURATION_MS" \

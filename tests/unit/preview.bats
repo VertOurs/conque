@@ -68,3 +68,14 @@ FAKE
 	run conque_theme_preview plain "$STARSHIP" 80
 	[[ "${lines[0]}" == *"my-project"* ]]
 }
+
+@test "the preview never touches another repository, even from a git hook" {
+	outer="$BATS_TEST_TMPDIR/outer"
+	git -c init.defaultBranch=main init -q "$outer"
+	GIT_DIR="$outer/.git" GIT_INDEX_FILE="$outer/.git/index" GIT_WORK_TREE="$outer" \
+		run conque_theme_preview plain "$STARSHIP" 80
+	[ "$status" -eq 0 ]
+	[[ "$(sed 's/\x1b\[[0-9;]*m//g' <<<"$output")" == *"my-project on main"* ]]
+	[ -z "$(git -C "$outer" ls-files)" ]
+	! git -C "$outer" rev-parse -q --verify HEAD
+}
