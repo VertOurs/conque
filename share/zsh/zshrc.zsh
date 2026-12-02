@@ -16,6 +16,13 @@ typeset -ga CONQUE_FEATURES
 
 _conque_has() { (( ${CONQUE_FEATURES[(Ie)$1]} )); }
 
+# Tools wired into the shell (hooks, key bindings, aliases), by name: path of
+# the binary at startup. If one disappears while the shell is open (for example
+# after "conque uninstall"), _conque_unhook_<name> removes its integration
+# before the next prompt and the next command, so plain commands work again.
+typeset -gA _conque_tools
+autoload -Uz add-zsh-hook
+
 # History: shared between sessions, no duplicates, space-prefixed commands not saved.
 HISTFILE="${HISTFILE:-$HOME/.zsh_history}"
 HISTSIZE=50000
@@ -44,10 +51,25 @@ fi
 
 if _conque_has fzf && (( ${+commands[fzf]} )); then
 	source <(fzf --zsh)
+	_conque_tools[fzf]=${commands[fzf]}
+	# Back to the default zsh bindings of Ctrl+R, Ctrl+T, Alt+C and Tab.
+	_conque_unhook_fzf() {
+		(( ${+functions[disable-fzf-tab]} )) && disable-fzf-tab
+		bindkey '^R' history-incremental-search-backward
+		bindkey '^T' transpose-chars
+		bindkey '^[c' capitalize-word
+		bindkey '^I' expand-or-complete
+	}
 fi
 
 if _conque_has zoxide && (( ${+commands[zoxide]} )); then
 	eval "$(zoxide init zsh)"
+	_conque_tools[zoxide]=${commands[zoxide]}
+	_conque_unhook_zoxide() {
+		add-zsh-hook -d chpwd __zoxide_hook
+		add-zsh-hook -d precmd __zoxide_hook
+		unfunction z zi 2>/dev/null
+	}
 fi
 
 if _conque_has eza && (( ${+commands[eza]} )); then
@@ -58,10 +80,23 @@ if _conque_has eza && (( ${+commands[eza]} )); then
 	fi
 	alias ll='ls -l --git'
 	alias la='ls -la --git'
+	_conque_tools[eza]=${commands[eza]}
+	# Only the aliases still set by Conque: ~/.zshrc.local may redefine them.
+	_conque_unhook_eza() {
+		[[ ${aliases[ls]:-} == eza* ]] && unalias ls
+		[[ ${aliases[ll]:-} == *--git ]] && unalias ll
+		[[ ${aliases[la]:-} == *--git ]] && unalias la
+		return 0
+	}
 fi
 
 if _conque_has bat && (( ${+commands[bat]} )); then
 	alias cat='bat --paging=never --style=plain'
+	_conque_tools[bat]=${commands[bat]}
+	_conque_unhook_bat() {
+		[[ ${aliases[cat]:-} == bat* ]] && unalias cat
+		return 0
+	}
 fi
 
 # mkcd DIR: create a directory (with parents) and enter it.
@@ -107,20 +142,34 @@ extract() {
 
 if (( ${+commands[starship]} )); then
 	eval "$(starship init zsh)"
-	# The prompt calls starship by absolute path. If it disappears (for example
-	# after "conque uninstall" while this shell is still open), fall back to a
-	# plain zsh prompt instead of printing an error at every prompt.
-	typeset -g _conque_starship="${commands[starship]}"
-	_conque_starship_guard() {
-		[[ -x "$_conque_starship" ]] && return 0
+	_conque_tools[starship]=${commands[starship]}
+	# The prompt calls starship by absolute path: fall back to a plain prompt.
+	_conque_unhook_starship() {
 		add-zsh-hook -d precmd prompt_starship_precmd
 		add-zsh-hook -d preexec prompt_starship_preexec
-		add-zsh-hook -d precmd _conque_starship_guard
 		PROMPT='%n@%m %1~ %# '
 		RPROMPT=''
 	}
-	autoload -Uz add-zsh-hook
-	add-zsh-hook precmd _conque_starship_guard
+fi
+
+# Runs before each prompt and each command. Aliases are expanded when a line is
+# read, so they are removed at the prompt; hooks also before the command runs.
+_conque_tools_guard() {
+	local tool
+	for tool in ${(k)_conque_tools}; do
+		[[ -x ${_conque_tools[$tool]} ]] && continue
+		_conque_unhook_$tool
+		unset "_conque_tools[$tool]"
+	done
+	if (( ! ${#_conque_tools} )); then
+		add-zsh-hook -d precmd _conque_tools_guard
+		add-zsh-hook -d preexec _conque_tools_guard
+	fi
+	return 0
+}
+if (( ${#_conque_tools} )); then
+	add-zsh-hook precmd _conque_tools_guard
+	add-zsh-hook preexec _conque_tools_guard
 fi
 
 unfunction _conque_has

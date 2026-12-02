@@ -93,6 +93,12 @@ check_installed() {
 		zsh_check "eza" '(( $+commands[eza] )) && [[ $(alias ls) == *eza* ]]'
 		zsh_check "bat" '(( $+commands[bat] )) && [[ $(alias cat) == *bat* ]]'
 		zsh_check "zsh-abbr not in the pack" '(( ! $+functions[abbr] ))'
+		# A shell left open after "conque uninstall": no error on cd, ls, cat, Ctrl+R.
+		zsh /src/tests/distro/open-shell.zsh "$DATA/bin" >/tmp/open-shell.log 2>&1 || {
+			cat /tmp/open-shell.log
+			fail "open shell survives removed binaries"
+		}
+		pass "open shell survives removed binaries"
 	fi
 	if [[ "$THEME" == plain ]]; then
 		[[ ! -d "$HOME/.local/share/fonts/conque" ]] || fail "no font for the plain theme"
