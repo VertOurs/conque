@@ -28,6 +28,10 @@ uses [Semantic Versioning](https://semver.org/).
   `~/.local/state/conque/install.log` and explain how to go back.
 - Uninstall failures report the same details plus what was restored, what was not, the
   commands to finish by hand and where the backup is.
+- A zsh left open after `conque uninstall` keeps working: if Starship, zoxide, fzf, eza
+  or bat disappears, its prompt, hooks, key bindings and aliases are removed, so `cd`,
+  `ls`, `cat` and Ctrl+R fall back to the plain commands; the uninstall message suggests
+  `exec <shell> -l`.
 - Shared history without duplicates, `mkcd`, `extract`, `~/.zshrc.local`, no network at
   shell startup.
 - English and French interface, chosen from the locale.

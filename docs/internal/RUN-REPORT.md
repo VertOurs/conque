@@ -49,7 +49,7 @@ Corrigés, chacun avec un test :
 - Journal sans la cause : la sortie de fc-cache et de la vérification de zsh partait dans /dev/null. Elle va maintenant dans le journal seul, avec un détail quand la police n'est pas trouvée. Tests : échec de la police et échec de la vérification de zsh.
 - Conseil de police dans le message de fin : affiché seulement si le thème a des icônes et que la police est installée. Test unitaire.
 - Erreur starship à chaque invite après désinstallation dans un zsh resté ouvert : un hook revient à une invite zsh simple si le binaire a disparu, et le message de fin propose `exec /bin/bash -l` (le shell d'origine). Test conteneur Fedora, qui échoue sans le correctif.
-- Non vérifié, à surveiller : dans ce même zsh resté ouvert, zoxide (pack Confort) pourrait aussi signaler son absence à chaque `cd`.
+- zsh resté ouvert après désinstallation, autres outils (confirmé par le test manuel : zoxide affichait « commande non trouvée » à chaque `cd`) : la protection de starship est étendue à zoxide, fzf, eza et bat. Avant chaque invite et chaque commande, un hook vérifie les binaires ; si l'un a disparu, ses hooks, raccourcis et alias sont retirés : `cd` ne lance plus zoxide, `ls` et `cat` redeviennent les commandes normales, Ctrl+R revient à la recherche d'historique de zsh, Tab à la complétion normale. Test conteneur Fedora, pack Complet : un zsh piloté dans un pseudo-terminal (zpty) perd ses binaires, puis lance `cd`, `ls`, `cat` et Ctrl+R ; aucune erreur ne doit apparaître. Sans le correctif, le test reproduit les quatre erreurs. Recommandation : garder.
 
 ## Test manuel sur Fedora GNOME
 
