@@ -111,7 +111,7 @@ check_coverage() {
 		fail "coverage report missing"
 		return 0
 	fi
-	percent="$(sed -n 's/.*"percent_covered": *"\{0,1\}\([0-9.]*\).*/\1/p' "$json" | head -n 1)"
+	percent="$("$ROOT/scripts/coverage-total.sh" "$json")" || fail "coverage total missing"
 	echo "lib/ coverage: ${percent}% (minimum ${COVERAGE_MIN}%)"
 	if ! awk -v p="$percent" -v m="$COVERAGE_MIN" 'BEGIN { exit !(p >= m) }'; then
 		fail coverage

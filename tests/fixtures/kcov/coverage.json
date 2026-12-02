@@ -1,0 +1,13 @@
+{
+  "files": [
+    {"file": "/w/lib/conque/config.sh", "percent_covered": "95.24", "covered_lines": "40", "total_lines": "42"},
+    {"file": "/w/lib/conque/uninstall.sh", "percent_covered": "44.90", "covered_lines": "22", "total_lines": "49"}
+  ],
+  "percent_covered": "68.13",
+  "covered_lines": 62,
+  "total_lines": 91,
+  "percent_low": 25,
+  "percent_high": 75,
+  "command": "bats",
+  "date": "2026-12-02 16:30:00"
+}

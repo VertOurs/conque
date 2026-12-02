@@ -61,3 +61,5 @@ uses [Semantic Versioning](https://semver.org/).
   are reused; only new or changed plugins are cloned.
 - Debian and Ubuntu: `usermod` is found in `/usr/sbin` although it is not in a normal user's
   PATH, so a second run no longer installs packages with sudo.
+- The CI coverage gate read the first file of the kcov report instead of the total of
+  `lib/`; it now reads the total (82.9 % at this point).
