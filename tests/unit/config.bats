@@ -1,0 +1,74 @@
+#!/usr/bin/env bats
+# SPDX-FileCopyrightText: 2026 Conque contributors
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+setup() {
+	load ../helpers
+	load_core
+	mkdir -p "$(conque_home)"
+}
+
+@test "plugin bundle lines are pinned" {
+	run conque_antidote_line zsh-autosuggestions
+	[ "$output" = "zsh-users/zsh-autosuggestions pin:e52ee8ca55bcc56a17c828767a3f98f22a68d4eb" ]
+}
+
+@test "fpath extensions only extend fpath" {
+	run conque_antidote_line zsh-completions
+	[[ "$output" == "zsh-users/zsh-completions pin:"*" kind:fpath path:src" ]]
+}
+
+@test "binary extensions have no bundle line" {
+	run conque_antidote_line fzf
+	[ -z "$output" ]
+}
+
+@test "bundle lists separate fpath plugins from the others" {
+	dir="$BATS_TEST_TMPDIR"
+	conque_render_bundle_lists "$dir" zsh-completions fzf fzf-tab zsh-autosuggestions
+	[ "$(wc -l <"$dir/plugins-pre.txt")" -eq 1 ]
+	grep -q zsh-completions "$dir/plugins-pre.txt"
+	[ "$(cut -d' ' -f1 "$dir/plugins.txt" | tr '\n' ' ')" = "Aloxaf/fzf-tab zsh-users/zsh-autosuggestions " ]
+}
+
+@test "config.zsh lists features, icons and loads the shared file" {
+	conque_render_config_zsh 1 zsh-autosuggestions fzf
+	file="$(conque_home)/config.zsh"
+	grep -qx 'typeset -ga CONQUE_FEATURES=(zsh-autosuggestions fzf)' "$file"
+	grep -qx 'typeset -g CONQUE_ICONS=1' "$file"
+	grep -q 'app/share/zsh/zshrc.zsh' "$file"
+	grep -q 'STARSHIP_CONFIG=' "$file"
+}
+
+@test "zshrc loads Conque and falls back to zshrc.local" {
+	conque_render_zshrc
+	grep -q 'Managed by Conque' "$HOME/.zshrc"
+	grep -q "source $(conque_home)/config.zsh" "$HOME/.zshrc"
+	grep -q '.zshrc.local' "$HOME/.zshrc"
+}
+
+@test "Starship status is enabled inside an existing status table" {
+	f="$BATS_TEST_TMPDIR/s.toml"
+	printf '[status]\nsymbol = "x"\n\n[sudo]\nsymbol = "s"\n' >"$f"
+	conque_starship_enable_status "$f"
+	[ "$(sed -n 2p "$f")" = "disabled = false" ]
+	[ "$(grep -c '^\[status\]' "$f")" -eq 1 ]
+}
+
+@test "Starship status table is added when the preset has none" {
+	f="$BATS_TEST_TMPDIR/s.toml"
+	printf '[git_branch]\nsymbol = "b"\n' >"$f"
+	conque_starship_enable_status "$f"
+	grep -A1 '^\[status\]' "$f" | grep -q 'disabled = false'
+}
+
+@test "Starship config is generated from the theme preset" {
+	fake="$BATS_TEST_TMPDIR/starship"
+	printf '#!/bin/sh\n[ "$1" = preset ] && printf "# preset %%s\\n[status]\\n" "$2"\n' >"$fake"
+	chmod +x "$fake"
+	conque_render_starship plain "$fake"
+	file="$(conque_home)/starship.toml"
+	grep -q '# preset plain-text-symbols' "$file"
+	grep -q 'disabled = false' "$file"
+	[ ! -e "$file.new" ]
+}

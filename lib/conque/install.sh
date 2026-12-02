@@ -1,0 +1,128 @@
+# shellcheck shell=bash
+# SPDX-FileCopyrightText: 2026 Conque contributors
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# Install and update. Safe to run again: a second run is an update.
+
+readonly CONQUE_ANTIDOTE_VERSION="2.4.0"
+readonly CONQUE_ANTIDOTE_COMMIT="db7fc72fe4def06248893584f43857c0858a7a3e"
+
+# Checks that the system can be handled and prints the package adapter to use.
+conque_preflight() {
+	if conque_is_nixos; then
+		conque_die "$(msg error.nixos)"
+	fi
+	conque_arch >/dev/null || conque_die "$(msg error.arch "$(uname -m)")"
+	conque_detect_adapter || conque_die "$(msg error.unsupported "$(conque_os_field PRETTY_NAME)")"
+}
+
+# Copies the running Conque into its home so that `conque` keeps working
+# after the downloaded copy is deleted.
+conque_copy_app() {
+	local home app
+	home="$(conque_home)"
+	app="$home/app"
+	[[ "$(conque_root)" -ef "$app" ]] && return 0
+	rm -rf "$app.new"
+	mkdir -p "$app.new"
+	cp -R "$(conque_root)/bin" "$(conque_root)/lib" "$(conque_root)/share" "$app.new/"
+	rm -rf "$app"
+	mv "$app.new" "$app"
+}
+
+conque_install_antidote() {
+	local dir
+	dir="$(conque_home)/antidote"
+	if [[ "$(git -C "$dir" rev-parse HEAD 2>/dev/null)" == "$CONQUE_ANTIDOTE_COMMIT" ]]; then
+		return 0
+	fi
+	rm -rf "$dir"
+	git -c advice.detachedHead=false clone --quiet --depth 1 \
+		--branch "v$CONQUE_ANTIDOTE_VERSION" https://github.com/mattmc3/antidote.git "$dir"
+	if [[ "$(git -C "$dir" rev-parse HEAD)" != "$CONQUE_ANTIDOTE_COMMIT" ]]; then
+		rm -rf "$dir"
+		conque_die "$(msg error.pin_mismatch antidote)"
+	fi
+}
+
+# Clones the pinned plugins and generates the static files sourced by zsh.
+# Plugins are cloned again on every run, so a changed pin always applies.
+conque_bundle_plugins() { # ids...
+	local home list
+	home="$(conque_home)"
+	rm -rf "$home/plugins"
+	conque_render_bundle_lists "$home" "$@"
+	for list in plugins-pre plugins; do
+		ANTIDOTE_HOME="$home/plugins" zsh -fc \
+			'source "$1/antidote.zsh" && antidote bundle <"$2" >"$3"' \
+			conque "$home/antidote" "$home/$list.txt" "$home/$list.zsh.new"
+		mv "$home/$list.zsh.new" "$home/$list.zsh"
+	done
+}
+
+# Installs selected command line tools and removes the ones no longer selected.
+conque_sync_binaries() { # ids...
+	local bin_dir id
+	bin_dir="$(conque_bin_dir)"
+	conque_install_binary starship "$bin_dir"
+	while IFS= read -r id; do
+		[[ "$(conque_extension_field "$id" kind)" == "bin" ]] || continue
+		if conque_contains "$id" "$@"; then
+			conque_install_binary "$(conque_extension_field "$id" source)" "$bin_dir"
+		else
+			rm -f "$bin_dir/$id" "$bin_dir/.$id.sha256"
+		fi
+	done < <(conque_extension_ids)
+}
+
+# Prints the theme actually used: icon themes fall back to plain without the font.
+conque_apply_font() { # theme
+	local theme="$1"
+	if conque_theme_needs_font "$theme"; then
+		conque_info "$(msg step.font)"
+		if ! conque_install_font; then
+			conque_warn "$(msg warn.font_fallback)"
+			theme="plain"
+		fi
+	fi
+	printf '%s\n' "$theme"
+}
+
+conque_write_install_record() { # theme ids...
+	local theme="$1"
+	shift
+	{
+		printf 'version\t%s\n' "$CONQUE_VERSION"
+		printf 'theme\t%s\n' "$theme"
+		printf 'extensions\t%s\n' "$*"
+	} >"$(conque_state_dir)/install.tsv"
+}
+
+# Main install entry point. Arguments: theme, then extension ids (already resolved).
+conque_install() { # theme ids...
+	local theme="$1" adapter icons=0 zsh_path
+	shift
+	adapter="$(conque_preflight)"
+	conque_info "$(msg step.detected "$(conque_os_field PRETTY_NAME)" "$adapter")"
+	conque_ensure_requirements "$adapter"
+	mkdir -p "$(conque_home)" "$(conque_state_dir)"
+	conque_backup_once
+	conque_copy_app
+	conque_info "$(msg step.binaries)"
+	conque_sync_binaries "$@"
+	conque_info "$(msg step.plugins)"
+	conque_install_antidote
+	conque_bundle_plugins "$@"
+	theme="$(conque_apply_font "$theme")"
+	conque_theme_needs_font "$theme" && icons=1
+	conque_render_starship "$theme" "$(conque_bin_dir)/starship"
+	conque_render_config_zsh "$icons" "$@"
+	conque_render_zshrc
+	conque_write_install_record "$theme" "$@"
+	zsh_path="$(conque_zsh_path)"
+	if ! "$zsh_path" -i -c exit </dev/null >/dev/null 2>&1; then
+		conque_die "$(msg error.zsh_check)"
+	fi
+	conque_set_login_shell "$zsh_path"
+	conque_info "$(msg step.done)"
+}
