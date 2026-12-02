@@ -28,6 +28,11 @@ ui_plain_confirm() { # message
 ui_gum_ensure() {
 	[[ -n "$UI_GUM" ]] && return 0
 	local adapter
+	# A previous install keeps the pinned gum: no download, works offline.
+	if conque_binary_current gum "$(ui_gum_kept_dir)"; then
+		UI_GUM="$(ui_gum_kept_dir)/gum"
+		return 0
+	fi
 	if ! command -v curl >/dev/null || ! command -v tar >/dev/null || ! command -v gzip >/dev/null; then
 		adapter="$(conque_preflight)"
 		ui_plain_confirm "$(msg ui.bootstrap_confirm)" || conque_die "$(msg ui.cancelled)"
@@ -40,6 +45,21 @@ ui_gum_ensure() {
 }
 
 ui_gum() { "$UI_GUM" "$@"; }
+
+# Where a successful interactive install keeps gum, outside the user's PATH,
+# so that the menus of the next run work without network.
+ui_gum_kept_dir() { printf '%s/tools\n' "$(conque_home)"; }
+
+# Called after a successful install: copies the verified gum of this run.
+ui_gum_keep() {
+	local dir entry
+	[[ -n "$UI_GUM_DIR" && -x "$UI_GUM_DIR/gum" ]] || return 0
+	dir="$(ui_gum_kept_dir)"
+	entry="$(conque_binary_entry gum)" || return 0
+	mkdir -p "$dir"
+	install -m 0755 "$UI_GUM_DIR/gum" "$dir/gum"
+	cut -f2 <<<"$entry" >"$dir/.gum.sha256"
+}
 
 # Single choice. Arguments are "label|value" pairs; prints the chosen value.
 ui_choose() { # header options...
@@ -94,26 +114,37 @@ ui_summary() { # theme ids...
 }
 
 # Fills UI_PACK, UI_EXTENSIONS and UI_THEME from the menus, then asks for confirmation.
-# Returns 1 when the user cancels.
+# Returns 1 when the user cancels. gum exits with 1 on Esc and 130 on Ctrl+C,
+# and prints nothing: every answer is checked explicitly, because this function
+# runs in a condition, where `set -e` does not apply.
 ui_interactive_plan() {
-	local mode extensions
+	local mode extensions pack theme
 	ui_gum_ensure
 	ui_gum style --bold --padding "1 2" --border rounded "$(msg ui.welcome)"
 	if [[ -z "$UI_PACK" && -z "$UI_EXTENSIONS" ]]; then
-		mode="$(ui_choose "$(msg ui.mode_header)" "$(msg ui.mode_pack)|pack" "$(msg ui.mode_custom)|custom")"
-		if [[ "$mode" == custom ]]; then
-			extensions="$(ui_choose_extensions)"
+		mode="$(ui_choose "$(msg ui.mode_header)" "$(msg ui.mode_pack)|pack" "$(msg ui.mode_custom)|custom")" || return 1
+		case "$mode" in
+		custom)
+			extensions="$(ui_choose_extensions)" || return 1
 			[[ -n "$extensions" ]] || return 1
 			UI_EXTENSIONS="${extensions//$'\n'/,}"
-		else
-			UI_PACK="$(ui_choose_pack)"
-		fi
+			;;
+		pack)
+			pack="$(ui_choose_pack)" || return 1
+			[[ -n "$pack" ]] || return 1
+			UI_PACK="$pack"
+			;;
+		*) return 1 ;;
+		esac
 	fi
-	[[ -n "$UI_THEME" ]] || UI_THEME="$(ui_choose_theme)"
-	[[ -n "$UI_THEME" ]] || return 1
+	if [[ -z "$UI_THEME" ]]; then
+		theme="$(ui_choose_theme)" || return 1
+		[[ -n "$theme" ]] || return 1
+		UI_THEME="$theme"
+	fi
 	local -a resolved
 	mapfile -t resolved < <(ui_plan_extensions)
-	ui_gum style --padding "1 2" --border normal "$(ui_summary "$UI_THEME" "${resolved[@]}")"
+	ui_gum style --padding "1 2" --border normal "$(ui_summary "$UI_THEME" "${resolved[@]}")" || return 1
 	ui_gum confirm "$(msg ui.confirm)" --affirmative "$(msg ui.yes)" --negative "$(msg ui.no)"
 }
 

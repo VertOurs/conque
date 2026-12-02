@@ -48,9 +48,12 @@ expected_extensions() {
 	esac
 }
 
-check_installed() {
+check_log_done() {
 	grep -q 'Done.' "$HOME/.local/state/conque/install.log" || fail "install log written"
 	pass "install log written"
+}
+
+check_installed() {
 	grep -q 'Managed by Conque' "$HOME/.zshrc" || fail "~/.zshrc is managed by Conque"
 	pass "~/.zshrc written"
 	[[ "$(login_shell)" == */zsh ]] || fail "login shell is zsh (got $(login_shell))"
@@ -145,13 +148,57 @@ original_shell="$(login_shell)"
 
 echo "-- first install"
 "$CONQUE" install "${INSTALL_ARGS[@]}" --theme "$THEME" --yes
+check_log_done
 check_installed
 
 echo "-- second run (update)"
-"$CONQUE" install "${INSTALL_ARGS[@]}" --theme "$THEME" --yes
+"$CONQUE" install "${INSTALL_ARGS[@]}" --theme "$THEME" --yes 2>&1 | tee /tmp/second-run.log
+! grep -q 'Installing base packages' /tmp/second-run.log || fail "a second run installs no package"
+pass "a second run installs no package"
+check_log_done
 check_installed
 same_file "$DATA/state/files/0" /tmp/zshrc.orig || fail "second run keeps the original backup"
 pass "second run keeps the original backup"
+
+# Downloads and clones go through a proxy that refuses every connection.
+offline() { https_proxy=http://127.0.0.1:9 HTTPS_PROXY=http://127.0.0.1:9 "$@"; }
+
+echo "-- rerun without network, same selection"
+offline "$CONQUE" install "${INSTALL_ARGS[@]}" --theme "$THEME" --yes
+check_log_done
+! grep -q 'could not be installed' "$HOME/.local/state/conque/install.log" ||
+	fail "the rerun without network keeps the theme and its font"
+pass "the rerun without network keeps the theme and its font"
+check_installed
+
+echo "-- update without network that needs a new plugin"
+# A plugin outside the current selection must be cloned: the update fails.
+if [[ " $(expected_extensions) " == *" zsh-abbr "* ]]; then
+	new_plugin=zsh-autosuggestions
+else
+	new_plugin=zsh-abbr
+fi
+# zsh without a terminal prints the same harmless notices (zle) every time:
+# the shell after the failed update must print exactly what it printed before.
+before="$(zsh -i -c exit </dev/null 2>&1 >/dev/null)"
+if offline "$CONQUE" install --extensions "$(expected_extensions | tr ' ' ','),$new_plugin" \
+	--theme "$THEME" --yes >/tmp/offline.log 2>&1; then
+	fail "an update without network that needs a new plugin fails"
+fi
+grep -q 'Installation failed at step: zsh plugins' /tmp/offline.log || {
+	cat /tmp/offline.log
+	fail "an update without network fails at the plugins step"
+}
+pass "an update without network fails at the plugins step"
+after="$(zsh -i -c exit </dev/null 2>&1 >/dev/null)"
+[[ "$after" == "$before" ]] || fail "a new zsh starts without error after a failed update ($after)"
+pass "a new zsh starts without error after a failed update"
+grep -q 'Installation failed' "$HOME/.local/state/conque/install.log" || fail "the failed update is in the log"
+! grep -q 'Command:' /tmp/offline.log || fail "the terminal report has no command"
+grep -q "^Command: .*$HOME/.local/share/conque/plugins" "$HOME/.local/state/conque/install.log" ||
+	fail "the log has the exact failed command"
+pass "the exact failed command is only in the log"
+check_installed
 
 echo "-- uninstall (installed copy)"
 "$DATA/app/bin/conque" uninstall --yes

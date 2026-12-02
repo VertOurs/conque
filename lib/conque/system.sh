@@ -18,6 +18,18 @@ readonly -a CONQUE_REQUIREMENTS=(
 	"ca-certificates:"
 )
 
+# True when a command exists, also in the sbin directories: on Debian and
+# Ubuntu they are not in a normal user's PATH, but usermod lives there and runs
+# through sudo, whose PATH has them.
+conque_has_command() { # command
+	local dir
+	command -v "$1" >/dev/null && return 0
+	for dir in ${CONQUE_SBIN_DIRS:-/usr/sbin /sbin}; do
+		[[ -x "$dir/$1" ]] && return 0
+	done
+	return 1
+}
+
 # Prints the generic names of missing requirements. CA certificates are always
 # listed when something else is missing, since no command proves them.
 conque_missing_requirements() {
@@ -26,7 +38,7 @@ conque_missing_requirements() {
 	for item in "${CONQUE_REQUIREMENTS[@]}"; do
 		name="${item%%:*}"
 		command="${item#*:}"
-		if [[ -n "$command" ]] && ! command -v "$command" >/dev/null; then
+		if [[ -n "$command" ]] && ! conque_has_command "$command"; then
 			missing+=("$name")
 		fi
 	done
@@ -81,15 +93,26 @@ conque_font_installed() {
 
 # Installs the pinned Nerd Font for the current user.
 conque_install_font() {
-	local dir tmp
+	local dir tmp sha
 	dir="$(conque_font_dir)"
+	sha="$(conque_binary_entry nerd-font | cut -f2)"
+	# Already installed from the same pinned archive: nothing to download.
+	if [[ "$(cat "$dir/.conque-font.sha256" 2>/dev/null)" == "$sha" ]] && conque_font_installed; then
+		return 0
+	fi
 	tmp="$(mktemp -d)"
-	conque_fetch_archive nerd-font "$tmp"
+	# The font is optional: a failed download or extraction falls back to the
+	# plain theme. The cause goes to the log.
+	if ! conque_fetch_archive nerd-font "$tmp" 2>>"$(conque_log_target)"; then
+		rm -rf "$tmp"
+		return 1
+	fi
 	mkdir -p "$dir"
 	find "$tmp" -type f -name 'JetBrainsMonoNerdFont-*.ttf' -exec install -m 0644 {} "$dir/" \;
 	rm -rf "$tmp"
 	fc-cache -f "$dir" >>"$(conque_log_target)" 2>&1 || true
 	if conque_font_installed; then
+		printf '%s\n' "$sha" >"$dir/.conque-font.sha256"
 		return 0
 	fi
 	{

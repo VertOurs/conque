@@ -7,6 +7,8 @@ setup() {
 	load_core
 	FAKE_BIN="$BATS_TEST_TMPDIR/fakebin"
 	mkdir -p "$FAKE_BIN"
+	# The host's sbin directories must not satisfy the requirement checks.
+	export CONQUE_SBIN_DIRS="$BATS_TEST_TMPDIR/no-sbin"
 }
 
 provide() {
@@ -60,8 +62,24 @@ provide() {
 	conque_pkg_pacman_install zsh
 	conque_pkg_dnf_install zsh
 	grep -q 'DEBIAN_FRONTEND=noninteractive apt-get install -y -q --no-install-recommends zsh' "$BATS_TEST_TMPDIR/cmds"
-	grep -q 'pacman -Syu --needed --noconfirm zsh' "$BATS_TEST_TMPDIR/cmds"
+	grep -q 'pacman -S --needed --noconfirm zsh' "$BATS_TEST_TMPDIR/cmds"
 	grep -q 'dnf install -y --setopt=install_weak_deps=False zsh' "$BATS_TEST_TMPDIR/cmds"
+	# pacman never refreshes nor upgrades the system on its own.
+	! grep -qE 'pacman -S[a-z]*[yu]' "$BATS_TEST_TMPDIR/cmds"
+}
+
+@test "a failed pacman install asks for a system upgrade, then a new run" {
+	conque_run_as_root() {
+		echo "error: target not found: zsh" >&2
+		return 1
+	}
+	run conque_pkg_pacman_install zsh git
+	[ "$status" -ne 0 ]
+	[[ "$output" == *"pacman could not install: zsh git."* ]]
+	[[ "$output" == *'update the system with "sudo pacman -Syu", then run Conque again.'* ]]
+	conque_i18n_load fr
+	run conque_pkg_pacman_install zsh
+	[[ "$output" == *"mettez le système à jour avec « sudo pacman -Syu », puis relancez Conque."* ]]
 }
 
 @test "zsh is taken from /etc/shells when listed" {
@@ -155,4 +173,78 @@ FAKE
 	[[ "$(conque_done_message icons)" != *"Nerd Font"* ]]
 	[[ "$(conque_done_message brackets)" != *"Nerd Font"* ]]
 	[[ "$(conque_done_message icons)" == "Done. Open a new terminal to use zsh." ]]
+}
+
+@test "a failed font download falls back to the plain theme without stopping" {
+	export CONQUE_LOG_FILE="$BATS_TEST_TMPDIR/install.log"
+	: >"$CONQUE_LOG_FILE"
+	curl() { return 22; }
+	# Strict mode and a failure mark, as in a real install.
+	export -f curl
+	CONQUE_FAILED_MARK="$BATS_TEST_TMPDIR/.failed"
+	run bash -c 'set -Eeuo pipefail; source "$CONQUE_ROOT/tests/helpers.bash"; load_core; CONQUE_FAILED_MARK="$1"; conque_apply_font icons; echo "still running"' _ "$CONQUE_FAILED_MARK"
+	[ "$status" -eq 0 ]
+	[ "${lines[-2]}" = "plain" ]
+	[ "${lines[-1]}" = "still running" ]
+	[[ "$output" == *"could not be installed (details in "* ]]
+	[ ! -e "$CONQUE_FAILED_MARK" ]
+	grep -q 'download failed' "$CONQUE_LOG_FILE"
+}
+
+@test "a font archive that cannot be extracted falls back to the plain theme" {
+	export CONQUE_LOG_FILE="$BATS_TEST_TMPDIR/install.log"
+	: >"$CONQUE_LOG_FILE"
+	echo "not an archive" >"$BATS_TEST_TMPDIR/broken"
+	BROKEN_SHA="$(sha256sum "$BATS_TEST_TMPDIR/broken" | cut -d' ' -f1)"
+	conque_binary_entry() { printf '3.5.1\t%s\thttps://example.invalid/font.tar.xz\n' "$BROKEN_SHA"; }
+	curl() {
+		while (($#)); do
+			[[ "$1" == "-o" ]] && cp "$BATS_TEST_TMPDIR/broken" "$2"
+			shift
+		done
+	}
+	run conque_apply_font icons
+	[ "$status" -eq 0 ]
+	[ "${lines[-1]}" = "plain" ]
+	grep -q 'extraction failed' "$CONQUE_LOG_FILE"
+}
+
+@test "a required tool that cannot be downloaded still stops the install" {
+	curl() { return 22; }
+	run conque_install_binary fzf "$BATS_TEST_TMPDIR/bin"
+	[ "$status" -eq 1 ]
+	[[ "$output" == *"download failed"* ]]
+}
+
+@test "an installed font from the same archive is not downloaded again" {
+	dir="$(conque_font_dir)"
+	mkdir -p "$dir"
+	conque_binary_entry nerd-font | cut -f2 >"$dir/.conque-font.sha256"
+	conque_font_installed() { return 0; }
+	curl() {
+		echo "unexpected download" >&2
+		return 22
+	}
+	run conque_install_font
+	[ "$status" -eq 0 ]
+	[[ "$output" != *"unexpected download"* ]]
+}
+
+@test "an installed font records its archive digest" {
+	conque_fetch_archive() { touch "$2/JetBrainsMonoNerdFont-Regular.ttf"; }
+	conque_font_installed() { return 0; }
+	conque_install_font
+	[ "$(cat "$(conque_font_dir)/.conque-font.sha256")" = "$(conque_binary_entry nerd-font | cut -f2)" ]
+}
+
+@test "usermod in an sbin directory outside PATH is not missing" {
+	sbin="$BATS_TEST_TMPDIR/sbin"
+	mkdir -p "$sbin"
+	printf '#!/bin/sh\n' >"$sbin/usermod"
+	chmod +x "$sbin/usermod"
+	provide zsh git curl tar gzip xz fc-cache find
+	PATH="$FAKE_BIN" CONQUE_SBIN_DIRS="$sbin" run conque_missing_requirements
+	[ -z "$output" ]
+	PATH="$FAKE_BIN" run conque_missing_requirements
+	[ "$(echo "$output" | tr '\n' ' ')" = "usermod ca-certificates " ]
 }

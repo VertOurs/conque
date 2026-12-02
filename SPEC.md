@@ -73,6 +73,7 @@ Conque falls back to `plain` and says so.
 - `extract <archive>` for common archive formats, `mkcd <dir>` to create and enter a directory.
 - No network access at shell startup.
 
-## Out of scope for v1
+## Out of scope
 
-See the v2 section of `ROADMAP.md`. Conque never changes the terminal emulator or its font.
+See the "Out of scope" section of `ROADMAP.md`: ideas that are not planned. Conque never
+changes the terminal emulator or its font.

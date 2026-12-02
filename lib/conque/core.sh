@@ -32,13 +32,21 @@ conque_current_user() { id -un; }
 conque_info() { printf '%s\n' "$*" >&2; }
 conque_warn() { printf '%s %s\n' "$(msg log.warning)" "$*" >&2; }
 
-conque_die() {
-	printf '%s %s\n' "$(msg log.error)" "$*" >&2
+# Prints an error without stopping: the caller decides whether it is fatal.
+conque_error() { printf '%s %s\n' "$(msg log.error)" "$*" >&2; }
+
+# Stops after an error already printed with conque_error.
+conque_abort() {
 	# Tells the install error trap that this failure is already explained.
 	if [[ -n "${CONQUE_FAILED_MARK:-}" ]]; then
 		: >"$CONQUE_FAILED_MARK"
 	fi
 	exit 1
+}
+
+conque_die() {
+	conque_error "$*"
+	conque_abort
 }
 
 # Runs a command as root: directly when already root, through sudo otherwise.

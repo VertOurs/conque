@@ -56,9 +56,12 @@ install.sh conque_install
 ```
 
 During install and uninstall, `conque_step` names each phase and an `ERR` trap
-(`conque_on_error`, in `errors.sh`) turns any failing command into a report: step, command,
+(`conque_on_error`, in `errors.sh`) turns any failing command into a report: step,
 exit code and log file (`~/.local/state/conque/<install|uninstall>.log`, written by
-`conque_run_logged` through `tee`). Each operation ends the report with its own state:
+`conque_run_logged` through `tee`). The failed command goes to the log only, exactly as it
+ran: during a logged run `set -x` traces every command to `<install|uninstall>.trace`, and
+the record just before the call of the trap is the failed command (`BASH_COMMAND` only has
+its source text). The trace is removed when the operation succeeds. Each operation ends the report with its own state:
 `conque_install_error_tail` says whether the backup exists and how to go back;
 `conque_uninstall_error_tail` lists what is back in place, what is not with the command to
 finish it, and where the backup is. Uninstall removes the Conque directory, which holds the

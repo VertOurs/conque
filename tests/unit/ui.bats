@@ -21,6 +21,11 @@ case "$1" in
 choose)
 	reply="$(head -n 1 "$REPLIES")"
 	sed -i 1d "$REPLIES"
+	# Esc and Ctrl+C: gum prints nothing and exits with 1 or 130.
+	case "$reply" in
+	ESC) exit 1 ;;
+	CTRL_C) exit 130 ;;
+	esac
 	printf '%b\n' "$reply"
 	;;
 confirm) exit "${CONFIRM:-0}" ;;
@@ -124,4 +129,90 @@ replies() { printf '%s\n' "$@" >"$REPLIES"; }
 	[ "$status" -eq 1 ]
 	[[ "$output" == *"Home Manager module"* ]]
 	[ ! -s "$CALLS" ]
+}
+
+# Cancelling any menu: nothing installed, nothing written, the cancel message.
+cancelled_cleanly() {
+	[ "$status" -eq 0 ]
+	[[ "$output" == *"cancelled, nothing was changed."* ]]
+	[ ! -e "$BATS_TEST_TMPDIR/installed" ]
+	[ ! -e "$HOME/.local/share/conque" ]
+	[ ! -e "$HOME/.local/state/conque" ]
+}
+
+@test "Esc or Ctrl+C in the mode menu cancels" {
+	for key in ESC CTRL_C; do
+		replies "$key"
+		run ui_install
+		cancelled_cleanly
+	done
+}
+
+@test "Esc or Ctrl+C in the pack menu cancels instead of taking the default pack" {
+	for key in ESC CTRL_C; do
+		replies pack "$key" icons
+		run ui_install
+		cancelled_cleanly
+	done
+}
+
+@test "Esc or Ctrl+C in the extensions menu cancels" {
+	for key in ESC CTRL_C; do
+		replies custom "$key" icons
+		run ui_install
+		cancelled_cleanly
+	done
+}
+
+@test "Esc or Ctrl+C in the theme menu cancels" {
+	for key in ESC CTRL_C; do
+		replies pack comfort "$key"
+		run ui_install
+		cancelled_cleanly
+	done
+}
+
+@test "Esc or Ctrl+C on the confirmation cancels" {
+	for code in 1 130; do
+		replies pack comfort icons
+		CONFIRM=$code run ui_install
+		cancelled_cleanly
+	done
+}
+
+@test "the cancel message follows the French locale" {
+	conque_i18n_load fr
+	replies pack ESC
+	run ui_install
+	[[ "$output" == *"annulé"* ]]
+	[ ! -e "$BATS_TEST_TMPDIR/installed" ]
+}
+
+@test "a gum kept by a previous install is used without download" {
+	UI_GUM=""
+	dir="$(ui_gum_kept_dir)"
+	mkdir -p "$dir"
+	printf '#!/bin/sh\n' >"$dir/gum"
+	chmod +x "$dir/gum"
+	conque_binary_entry gum | cut -f2 >"$dir/.gum.sha256"
+	curl() {
+		echo "unexpected download" >&2
+		return 22
+	}
+	ui_gum_ensure
+	[ "$UI_GUM" = "$dir/gum" ]
+}
+
+@test "a successful interactive install keeps its verified gum" {
+	UI_GUM_DIR="$BATS_TEST_TMPDIR/gumdir"
+	mkdir -p "$UI_GUM_DIR"
+	cp "$UI_GUM" "$UI_GUM_DIR/gum"
+	replies pack comfort plain
+	ui_install
+	conque_binary_current gum "$(ui_gum_kept_dir)"
+}
+
+@test "an install with --yes keeps no gum" {
+	ui_install --yes
+	[ ! -e "$(ui_gum_kept_dir)" ]
 }

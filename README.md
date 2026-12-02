@@ -17,6 +17,12 @@ a Starship prompt, a Nerd Font for icons, and a clean way back.
 - **Safe to run again**: a second run updates, it does not break or duplicate anything.
 - **Bilingual**: English and French, picked from your locale.
 
+![Conque installs the full pack with --yes, then the new zsh shows its prompt, a suggestion from history, Ctrl+R history search and the Tab menu](docs/demo/demo.gif)
+
+The demo is recorded from [`docs/demo/demo.tape`](docs/demo/demo.tape) with
+[VHS](https://github.com/charmbracelet/vhs) in a throwaway container: `scripts/demo.sh`
+regenerates it.
+
 ## Install
 
 Requirements: one of the distributions above on x86_64 or aarch64, and `sudo` for the
@@ -43,9 +49,9 @@ Without questions, for scripts:
 Running `conque install` again updates to the versions pinned in your copy of Conque.
 
 If a step fails (a package mirror or GitHub unreachable, for example), Conque stops and says
-which step and command failed, with its exit code. The full output is in
-`~/.local/state/conque/install.log`. Your backup is never touched by a failed run;
-`conque uninstall` brings your previous configuration back.
+which step failed, with its exit code. The full output is in
+`~/.local/state/conque/install.log`, with the exact command that failed. Your backup is
+never touched by a failed run; `conque uninstall` brings your previous configuration back.
 
 ## Packs
 

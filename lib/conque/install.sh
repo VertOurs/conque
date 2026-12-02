@@ -46,23 +46,60 @@ conque_install_antidote() {
 }
 
 # Clones the pinned plugins and generates the static files sourced by zsh.
-# Plugins are cloned again on every run, so a changed pin always applies.
+# Plugins are cloned again on every run, so a changed pin always applies. The
+# clones go to a staging directory: the plugins and files in use are replaced
+# only once every clone succeeded, so a failed update (no network) leaves the
+# current install working.
 conque_bundle_plugins() { # ids...
-	local home list
+	local home stage list content
 	home="$(conque_home)"
-	rm -rf "$home/plugins"
+	stage="$home/plugins.new"
+	rm -rf "$stage" "$home/plugins.old"
 	conque_render_bundle_lists "$home" "$@"
+	conque_reuse_plugin_clones "$home/plugins" "$stage" "$home/plugins-pre.txt" "$home/plugins.txt"
 	for list in plugins-pre plugins; do
 		# antidote fails on an empty list (for example no fpath plugin selected).
 		if [[ ! -s "$home/$list.txt" ]]; then
-			: >"$home/$list.zsh"
+			: >"$home/$list.zsh.new"
 			continue
 		fi
-		ANTIDOTE_HOME="$home/plugins" zsh -fc \
+		ANTIDOTE_HOME="$stage" zsh -fc \
 			'source "$1/antidote.zsh" && antidote bundle <"$2" >"$3"' \
 			conque "$home/antidote" "$home/$list.txt" "$home/$list.zsh.new"
+	done
+	mkdir -p "$stage"
+	if [[ -e "$home/plugins" ]]; then
+		mv "$home/plugins" "$home/plugins.old"
+	fi
+	mv "$stage" "$home/plugins"
+	rm -rf "$home/plugins.old"
+	# antidote writes absolute paths, with a literal $HOME for paths under the
+	# home directory: point both forms to the final directory.
+	for list in plugins-pre plugins; do
+		content="$(<"$home/$list.zsh.new")"
+		content="${content//"$stage/"/"$home/plugins/"}"
+		if [[ "$stage" == "$HOME"/* ]]; then
+			content="${content//"\$HOME${stage#"$HOME"}/"/"\$HOME${home#"$HOME"}/plugins/"}"
+		fi
+		printf '%s\n' "$content" >"$home/$list.zsh.new"
 		mv "$home/$list.zsh.new" "$home/$list.zsh"
 	done
+}
+
+# Copies into the staging directory the clones already at their pinned commit,
+# where antidote finds them and does not clone again: only new or changed
+# plugins need the network.
+conque_reuse_plugin_clones() { # from to lists...
+	local from="$1" to="$2" source pin rest dir
+	shift 2
+	while read -r source pin rest; do
+		[[ -n "$source" ]] || continue
+		dir="github.com/$source"
+		[[ -d "$from/$dir" ]] || continue
+		[[ "$(git -C "$from/$dir" rev-parse HEAD 2>/dev/null)" == "${pin#pin:}" ]] || continue
+		mkdir -p "$to/${dir%/*}"
+		cp -a "$from/$dir" "$to/$dir"
+	done < <(cat "$@")
 }
 
 # Installs selected command line tools and removes the ones no longer selected.
@@ -86,7 +123,7 @@ conque_apply_font() { # theme
 	if conque_theme_needs_font "$theme"; then
 		conque_info "$(msg step.font)"
 		if ! conque_install_font; then
-			conque_warn "$(msg warn.font_fallback)"
+			conque_warn "$(msg warn.font_fallback "$(conque_log_file install)")"
 			theme="plain"
 		fi
 	fi
@@ -154,7 +191,7 @@ conque_install() { # theme ids...
 	conque_zsh_loads "$zsh_path" || conque_die "$(msg error.zsh_check)"
 	conque_step login_shell
 	conque_set_login_shell "$zsh_path"
-	trap - ERR
+	conque_untrap_errors
 	conque_info "$(conque_done_message "$theme")"
 }
 

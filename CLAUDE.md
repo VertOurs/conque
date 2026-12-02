@@ -22,4 +22,4 @@ Rules:
 - Every source file starts with the SPDX header (`SPDX-FileCopyrightText: 2026 Conque contributors`, `GPL-3.0-or-later`).
 - No file in the repository is named `.zshrc`, `.bashrc` or `.profile`.
 - No personal data and no secrets in the repository.
-- Code, commits and docs in English. `docs/internal/RUN-REPORT.md` is in French.
+- Code, commits and docs in English.

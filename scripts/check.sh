@@ -83,7 +83,7 @@ check_spdx() {
 			echo "missing SPDX header: $f"
 			bad=1
 		fi
-	done < <(repo_files | grep -E '\.(sh|bash|bats|zsh|nix|ya?ml|tsv|toml)$|^bin/conque$|^scripts/pre-commit$|(^|/)Dockerfile$' || true)
+	done < <(repo_files | grep -E '\.(sh|bash|bats|zsh|nix|ya?ml|tsv|toml|tape)$|^bin/conque$|^scripts/pre-commit$|(^|/)Dockerfile$' || true)
 	((bad == 0)) || fail spdx
 }
 
@@ -111,7 +111,7 @@ check_coverage() {
 		fail "coverage report missing"
 		return 0
 	fi
-	percent="$(sed -n 's/.*"percent_covered": *"\{0,1\}\([0-9.]*\).*/\1/p' "$json" | head -n 1)"
+	percent="$("$ROOT/scripts/coverage-total.sh" "$json")" || fail "coverage total missing"
 	echo "lib/ coverage: ${percent}% (minimum ${COVERAGE_MIN}%)"
 	if ! awk -v p="$percent" -v m="$COVERAGE_MIN" 'BEGIN { exit !(p >= m) }'; then
 		fail coverage

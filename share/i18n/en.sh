@@ -16,6 +16,7 @@ declare -gA CONQUE_I18N_EN=(
 	["error.unsupported"]="unsupported distribution: %s."
 	["error.download"]="download failed: %s"
 	["error.checksum"]="checksum mismatch, file deleted: %s"
+	["error.extract"]="extraction failed: %s"
 	["error.no_binary"]="no pinned download for %s on this architecture."
 	["error.pin_mismatch"]="%s does not match its pinned commit."
 	["error.zsh_check"]="zsh failed to start with the new configuration; your login shell was not changed."
@@ -36,7 +37,7 @@ declare -gA CONQUE_I18N_EN=(
 	["step.font_hint"]="For icons, set your terminal font to \"JetBrainsMono Nerd Font\"."
 	["step.nothing_to_uninstall"]="Conque is not installed: nothing to restore."
 	["step.uninstalled"]="Conque removed and previous configuration restored. Open a new terminal, or run \"exec %s -l\" to leave zsh in this one."
-	["warn.font_fallback"]="the Nerd Font could not be installed; using the plain theme without icons."
+	["warn.font_fallback"]="the Nerd Font could not be installed (details in %s); using the plain theme without icons."
 	["ui.welcome"]="Conque: a complete zsh, the same on every distribution."
 	["ui.bootstrap_confirm"]="Conque first needs curl, tar and gzip from your distribution to show its menus. Install the base packages now?"
 	["ui.cancelled"]="cancelled, nothing was changed."
@@ -99,6 +100,7 @@ Your bash configuration stays untouched."
 	["restore.item_font"]="font removal"
 	["restore.item_files"]="removal of the Conque files (backup included: do it last)"
 	["restore.backup"]="Backup: %s (backup.tsv lists each file and the copies are in files/)."
+	["error.pacman_install"]="pacman could not install: %s. Your package database is probably out of date: update the system with \"sudo pacman -Syu\", then run Conque again."
 	["cli.usage"]="Usage: conque <command> [options]
 
 Commands:
