@@ -7,17 +7,17 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 ## Resume here
 
-- Current milestone: 0 (foundation).
-- Next step: commit the foundation, open the draft pull request, start milestone 1.
+- Current milestone: 1 (Fedora end-to-end slice), code and tests committed.
+- Next step: CI green on Fedora, then milestone 2 (apt and pacman adapters).
 - Details: `docs/internal/STATE.md`.
 
 ## v1
 
 ### Milestone 0: foundation
 
-- [ ] Pinned developer tools, `scripts/check.sh`, pre-commit hook
-- [ ] CI: checks, container matrix, `nix flake check`
-- [ ] Documents: CLAUDE.md, SPEC, ROADMAP, ADRs, README, CHANGELOG, CONTRIBUTING, SECURITY, architecture, state
+- [x] Pinned developer tools, `scripts/check.sh`, pre-commit hook
+- [x] CI: checks, container matrix, `nix flake check`
+- [x] Documents: CLAUDE.md, SPEC, ROADMAP, ADRs, README, CHANGELOG, CONTRIBUTING, SECURITY, architecture, state
 
 ### Milestone 1: end-to-end slice on Fedora
 
