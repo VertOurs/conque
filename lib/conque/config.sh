@@ -82,21 +82,39 @@ conque_starship_enable_status() { # file
 
 # Makes sure the prompt shows the duration and the exit code of the last
 # command. Presets with their own top-level format may leave them out: the
-# missing modules are then shown on the right (right_format). A preset without
-# a format uses Starship's default, which shows both.
+# missing modules are then inserted just before the prompt symbol ($character),
+# where they are always visible (zsh hides a right prompt that it thinks does
+# not fit). A format without $character gets them in right_format instead. A
+# preset without a format uses Starship's default, which shows both.
 # shellcheck disable=SC2016 # Starship module names, not shell variables
 conque_starship_keep_status_and_duration() { # file
 	local file="$1" top missing=""
 	# Top-level keys come before the first [table] header. Lines of a
 	# multi-line format may also start with "[" ("[](red)"): only a bare
 	# [name] or [[name]] line is a header.
-	top="$(awk '/^\[\[?[A-Za-z0-9_.-]+\]\]?[[:space:]]*$/ { exit } { print }' "$file")"
+	top="$(awk "$CONQUE_TOML_TOP" "$file")"
 	grep -qE '^format *=' <<<"$top" || return 0
 	grep -qF '$all' <<<"$top" && return 0
 	grep -qF '$cmd_duration' <<<"$top" || missing+='$cmd_duration'
 	grep -qF '$status' <<<"$top" || missing+='$status'
 	[[ -n "$missing" ]] || return 0
-	if grep -qE '^right_format *=' <<<"$top"; then
+	if grep -qF '$character' <<<"$top"; then
+		# Before the last $character of the top-level keys.
+		# The header pattern goes through the environment: awk -v would
+		# interpret its backslashes.
+		header="$CONQUE_TOML_HEADER" awk -v add="$missing" '
+			NR == FNR {
+				if ($0 ~ ENVIRON["header"]) done = 1
+				if (!done && index($0, "$character")) last = FNR
+				next
+			}
+			FNR == last {
+				pos = 0
+				while ((i = index(substr($0, pos + 1), "$character")) > 0) pos += i
+				$0 = substr($0, 1, pos - 1) add substr($0, pos)
+			}
+			{ print }' "$file" "$file" >"$file.tmp"
+	elif grep -qE '^right_format *=' <<<"$top"; then
 		# Single-line right_format: append the missing modules to it.
 		awk -v add="$missing" '
 			!done && /^right_format *= *".*"$/ { sub(/"$/, add "\""); done = 1 }
@@ -109,6 +127,11 @@ conque_starship_keep_status_and_duration() { # file
 	fi
 	mv "$file.tmp" "$file"
 }
+
+# A TOML table header line, and an awk program printing the lines before the
+# first one.
+readonly CONQUE_TOML_HEADER='^\[\[?[A-Za-z0-9_.-]+\]\]?[[:space:]]*$'
+readonly CONQUE_TOML_TOP='/^\[\[?[A-Za-z0-9_.-]+\]\]?[[:space:]]*$/ { exit } { print }'
 
 # Conque's changes to a Starship preset, shared with the Nix module.
 conque_starship_patch() { # file

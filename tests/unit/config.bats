@@ -158,23 +158,31 @@ preset_file() { # top-level lines...
 	printf '%s\n' "$file"
 }
 
-@test "a preset format without exit code and duration gets them on the right" {
+@test "a preset format without exit code and duration gets them before the prompt symbol" {
 	# Like tokyo-night: its own format, neither $status nor $cmd_duration.
 	file="$(preset_file '"$schema" = "https://starship.rs/config-schema.json"' 'format = "$directory$git_branch$git_status\n$character"')"
 	conque_starship_patch "$file"
-	grep -qxF 'right_format = "$cmd_duration$status"' "$file"
+	grep -qxF 'format = "$directory$git_branch$git_status\n$cmd_duration$status$character"' "$file"
+	! grep -q '^right_format' "$file"
 	grep -qxF 'disabled = false' "$file"
+}
+
+@test "a format without a prompt symbol gets them on the right" {
+	# Like pastel-powerline: no $character in its format.
+	file="$(preset_file 'format = "$directory$git_branch$time"')"
+	conque_starship_keep_status_and_duration "$file"
+	[ "$(head -n 1 "$file")" = 'right_format = "$cmd_duration$status"' ]
 }
 
 @test "only the missing module is added" {
 	# Like catppuccin-powerline: the duration is already in the format.
 	file="$(preset_file 'format = "$directory$cmd_duration$line_break$character"')"
 	conque_starship_keep_status_and_duration "$file"
-	grep -qxF 'right_format = "$status"' "$file"
+	grep -qxF 'format = "$directory$cmd_duration$line_break$status$character"' "$file"
 }
 
 @test "an existing right_format receives the missing module" {
-	file="$(preset_file 'format = "$character"' 'right_format = "$directory$status"')"
+	file="$(preset_file 'format = "$directory"' 'right_format = "$directory$status"')"
 	conque_starship_keep_status_and_duration "$file"
 	grep -qxF 'right_format = "$directory$status$cmd_duration"' "$file"
 	[ "$(grep -c '^right_format' "$file")" -eq 1 ]
@@ -194,7 +202,7 @@ preset_file() { # top-level lines...
 @test "git_status in a format does not count as the exit code" {
 	file="$(preset_file 'format = "$git_status$cmd_duration$character"')"
 	conque_starship_keep_status_and_duration "$file"
-	grep -qxF 'right_format = "$status"' "$file"
+	grep -qxF 'format = "$git_status$cmd_duration$status$character"' "$file"
 }
 
 @test "a multi-line format with lines starting with [ is read to its end" {
@@ -212,5 +220,6 @@ $character"""
 format = " in $duration "
 TOML
 	conque_starship_keep_status_and_duration "$file"
-	[ "$(head -n 1 "$file")" = 'right_format = "$status"' ]
+	grep -qxF '$status$character"""' "$file"
+	! grep -q '^right_format' "$file"
 }
