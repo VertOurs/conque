@@ -1,0 +1,58 @@
+<!--
+SPDX-FileCopyrightText: 2026 Conque contributors
+SPDX-License-Identifier: GPL-3.0-or-later
+-->
+
+# Rapport de la session v1
+
+## Fait
+
+- Jalons 0 à 5 cochés dans `ROADMAP.md`, CI verte (check.sh avec couverture kcov, matrice Fedora, Debian, Ubuntu, Arch, `nix flake check`).
+- Installeur Bash : packs, choix une par une, 3 thèmes, sauvegarde, relance sans risque, désinstallation qui rend aussi le shell d'origine.
+- Interface gum en anglais et en français, mode `--yes` sans gum.
+- Module Home Manager qui lit les mêmes catalogues et charge le même `zshrc.zsh`.
+- Session lancée sur ton poste (pas dans le cloud) : installeur exécuté uniquement dans des conteneurs podman jetables.
+
+## Pas fait
+
+- Aucun test automatisé ne pilote les vrais menus gum de bout en bout (gum simulé dans les tests, options du vrai gum vérifiées dans un pseudo-terminal).
+- aarch64 épinglé mais non testé.
+
+## À valider
+
+- zsh-autosuggestions : dernier commit en juin 2025, dépôt non archivé. Gardé. Recommandation : garder, surveiller.
+- zsh-abbr : maintenu mais licence non commerciale (CC BY-NC-SA + Hippocratic). Gardé dans Complet, signalé dans le menu et le README. Recommandation : garder, ou le sortir du pack si un usage commercial compte.
+- Linux Mint : l'image `linuxmintd/mint22.3-amd64` annonce Ubuntu dans `os-release`, donc non retenue. Test apt sur Ubuntu plus test unitaire avec un `os-release` Mint. Recommandation : OK.
+- Outils (Starship, fzf, zoxide, eza, bat, gum) téléchargés depuis GitHub et vérifiés par SHA-256 plutôt que pris dans les dépôts : mêmes versions partout. Recommandation : garder.
+- Arch : `pacman -Syu` car Arch interdit les mises à jour partielles, donc l'installation met à jour le système. Recommandation : garder.
+- Shell de connexion changé par `sudo usermod` (pas `chsh`). Recommandation : garder.
+- La désinstallation garde zsh, git et l'historique. Recommandation : garder.
+- Police : JetBrainsMono Nerd Font 3.5.1 dans `~/.local/share/fonts/conque`. Recommandation : garder.
+- Thèmes : icons = nerd-font-symbols, brackets = bracketed-segments, plain = plain-text-symbols, module status activé en plus. Recommandation : OK.
+- Mode complet : `ls` devient eza et `cat` devient bat (alias). Recommandation : OK, c'est expliqué dans le menu.
+- gum téléchargé dans un dossier temporaire à chaque session interactive, pour ne rien écrire avant la confirmation. Recommandation : garder.
+- Si curl, tar ou gzip manquent, le mode interactif demande (o/N) avant d'installer les paquets de base. Recommandation : garder.
+- Les extensions sont reclonées à chaque relance (mise à jour déterministe). Recommandation : garder.
+- Couverture : seuil 60 %, mesurée dans l'image officielle kcov en CI car kcov n'est pas packagé sur Ubuntu 24.04. Recommandation : monter le seuil à 80 % (mesuré : 94 %).
+- README : URL du dépôt écrite `OWNER` pour ne mettre aucun nom de compte. Recommandation : remplacer par l'URL réelle au moment de rendre le dépôt public.
+- NixOS : outils pris dans nixpkgs (bat 0.26.1 au lieu de 0.27.0), extensions aux mêmes commits. Recommandation : OK.
+- Images de conteneurs de test référencées par tag, pas par empreinte. Recommandation : OK pour des tests.
+
+## Test manuel sur Fedora GNOME
+
+Dans un compte utilisateur de test :
+
+1. `git clone` puis `./conque/bin/conque install` : menus lisibles, en français si la session est en français.
+2. Choisir « une par une », vérifier les explications, cocher fzf-tab seul : fzf doit apparaître dans le récapitulatif.
+3. Répondre Non au récapitulatif : rien ne change (`ls ~/.local/share/conque` absent).
+4. Relancer avec le pack Confort et le thème icons, accepter, saisir le mot de passe sudo.
+5. Dans GNOME Terminal (ou Ptyxis), choisir la police « JetBrainsMono Nerd Font » : les icônes du prompt s'affichent.
+6. Nouveau terminal : prompt Starship, branche git dans un dépôt, durée après `sleep 3`, code d'erreur après `false`.
+7. Ctrl+R (fzf), Tab sur `cd ` (fzf-tab), `z` vers un dossier visité, flèche haut après avoir tapé un début de commande.
+8. Relancer `conque install --yes --pack comfort --theme plain` : prompt sans icônes, rien de cassé.
+9. Se déconnecter et se reconnecter : la session GNOME s'ouvre, zsh est le shell.
+10. `conque uninstall` : `~/.zshrc` d'origine revenu, `getent passwd $USER` montre bash, police retirée.
+
+## Action suivante
+
+Faire la checklist ci-dessus sur un compte de test Fedora GNOME, puis relire et merger la PR.
