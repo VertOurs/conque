@@ -7,8 +7,10 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 ## Resume here
 
-- v1 complete: milestones 0 to 5 done, CI green, pull request ready for review.
-- Next step: manual test on Fedora GNOME, then v2 below.
+- v1 merged into `main` (pull request #1, 2026-12-02): milestones 0 to 5 done, CI green.
+- Manual test done on a real Fedora 44 GNOME desktop; its findings are fixed and covered by
+  tests (see `CHANGELOG.md`).
+- Next step: v2 below, starting with the first item.
 - Details: `docs/internal/STATE.md`.
 
 ## v1

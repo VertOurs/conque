@@ -9,16 +9,22 @@ Last update: 2026-12-02.
 
 ## Done
 
-- Milestones 0 to 5 of v1 (see `ROADMAP.md`): installer for apt, dnf and pacman
-  distributions, gum interface in English and French, Home Manager module, CI green.
+- v1 merged into `main` (pull request #1, 2026-12-02): milestones 0 to 5 (see `ROADMAP.md`),
+  installer for apt, dnf and pacman distributions, gum interface in English and French,
+  Home Manager module, CI green.
 - Container scenarios (`scripts/test-distros.sh`) pass on Fedora 44, Debian 13,
-  Ubuntu 24.04 and Arch for the three packs: install, second run, uninstall.
+  Ubuntu 24.04 and Arch for the three packs: install, second run, update without network,
+  uninstall.
 - `nix flake check` starts zsh in the sandbox for each pack and a custom list.
+- Manual test on a real Fedora 44 GNOME desktop. Its findings are fixed with tests: font
+  detection with a long font list, causes in the log, font advice only when it applies, a
+  zsh left open after uninstall.
+- Pre-release review: plugin updates no longer break the install without network, and Conque
+  no longer upgrades the whole system on Arch.
 
 ## Next
 
-- Manual test on a real Fedora GNOME desktop.
-- Then the v2 items in `ROADMAP.md`.
+- The v2 items in `ROADMAP.md`.
 
 ## Known gaps
 
