@@ -10,7 +10,9 @@ SPDX-License-Identifier: GPL-3.0-or-later
 - v1 merged into `main` (pull request #1, 2026-12-02): milestones 0 to 5 done, CI green.
 - Manual test done on a real Fedora 44 GNOME desktop; its findings are fixed and covered by
   tests (see `CHANGELOG.md`).
-- Next step: v2 below, starting with the first item.
+- Pre-release review fixes: pull request #2.
+- Next step: publication, then maintenance (pinned version bumps, bug fixes). No v2 is
+  planned: everything Conque does is in v1.
 - Details: `docs/internal/STATE.md`.
 
 ## v1
@@ -47,7 +49,16 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 - [x] README, CHANGELOG, cleanup, pull request ready for review
 
-## v2
+### Pre-release review
+
+- [x] Manual test on Fedora 44 GNOME and its fixes
+- [x] Updates without network, no system upgrade on Arch, cancellable menus
+- [x] Failure reports with the exact command in the log
+- [x] Animated VHS demo in the README
+
+## Out of scope
+
+Ideas that are not planned. They stay here as a record, not as commitments.
 
 - Profile export and import
 - Visual theme preview
@@ -56,7 +67,6 @@ SPDX-License-Identifier: GPL-3.0-or-later
 - "Command not found" with a package suggestion
 - Lightweight SSH mode
 - Automatic terminal font configuration
-- Animated VHS demo
 - Startup time measured in the README
 - Solus
 - aerynOS

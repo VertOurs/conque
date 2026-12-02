@@ -19,12 +19,16 @@ Last update: 2026-12-02.
 - Manual test on a real Fedora 44 GNOME desktop. Its findings are fixed with tests: font
   detection with a long font list, causes in the log, font advice only when it applies, a
   zsh left open after uninstall.
-- Pre-release review: plugin updates no longer break the install without network, and Conque
-  no longer upgrades the whole system on Arch.
+- Pre-release review (pull request #2): plugin updates no longer break the install without
+  network and an unchanged rerun works offline, no system upgrade on Arch, the font falls
+  back to plain on download failure, Esc and Ctrl+C cancel every menu, the exact failed
+  command goes to the log, `usermod` is found in sbin on Debian, VHS demo in the README.
 
 ## Next
 
-- The v2 items in `ROADMAP.md`.
+- Publication, then maintenance: pinned version bumps (`share/binaries.tsv`,
+  `share/extensions.tsv`, the Nix hashes) and bug fixes.
+- No v2 is planned. Ideas not planned are listed under "Out of scope" in `ROADMAP.md`.
 
 ## Known gaps
 
