@@ -1,0 +1,136 @@
+#!/usr/bin/env bash
+# SPDX-FileCopyrightText: 2026 Conque contributors
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# Full cycle as an unprivileged user with sudo: install, checks, second run, uninstall.
+# Usage: scenario.sh <pack> <theme>
+# shellcheck disable=SC2016,SC2088 # zsh code is single-quoted on purpose; ~ only appears in messages
+
+set -Eeuo pipefail
+
+readonly PACK="$1" THEME="$2"
+readonly CONQUE=/src/bin/conque
+readonly DATA="$HOME/.local/share/conque"
+
+fail() {
+	echo "FAIL: $*" >&2
+	exit 1
+}
+pass() { echo "ok: $*"; }
+
+same_file() { [[ "$(sha256sum <"$1")" == "$(sha256sum <"$2")" ]]; }
+
+login_shell() { getent passwd "$(id -un)" | cut -d: -f7; }
+
+# Runs a check inside an interactive zsh, as a new terminal would.
+zsh_check() { # description zsh-condition
+	if zsh -i -c "$2" </dev/null >/dev/null 2>&1; then
+		pass "$1"
+	else
+		fail "$1"
+	fi
+}
+
+expected_extensions() {
+	case "$PACK" in
+	essential) echo "zsh-completions zsh-autosuggestions zsh-syntax-highlighting zsh-history-substring-search" ;;
+	comfort) echo "zsh-completions fzf fzf-tab zoxide zsh-autosuggestions zsh-syntax-highlighting zsh-history-substring-search" ;;
+	full) echo "zsh-completions fzf fzf-tab zoxide eza bat zsh-autosuggestions zsh-abbr zsh-syntax-highlighting zsh-history-substring-search" ;;
+	esac
+}
+
+check_installed() {
+	grep -q 'Managed by Conque' "$HOME/.zshrc" || fail "~/.zshrc is managed by Conque"
+	pass "~/.zshrc written"
+	[[ "$(login_shell)" == */zsh ]] || fail "login shell is zsh (got $(login_shell))"
+	pass "login shell is zsh"
+	same_file "$HOME/.bashrc" /tmp/bashrc.orig || fail "~/.bashrc untouched"
+	pass "bash configuration untouched"
+	grep -A1 '^\[status\]' "$DATA/starship.toml" | grep -q 'disabled = false' || fail "status module enabled"
+	pass "starship status module enabled"
+
+	zsh_check "features match the pack" "[[ \"\${CONQUE_FEATURES[*]}\" == '$(expected_extensions)' ]]"
+	zsh_check "history settings" '[[ -o sharehistory && -o histignorealldups && -o histignorespace ]]'
+	zsh_check "starship prompt" '[[ $PROMPT == *starship* ]]'
+	zsh_check "mkcd and extract" '(( $+functions[mkcd] && $+functions[extract] ))'
+	zsh_check "zshrc.local loaded" '[[ $CONQUE_LOCAL_OK == 1 ]]'
+	zsh_check "autosuggestions" '(( $+functions[_zsh_autosuggest_start] ))'
+	zsh_check "syntax highlighting" '(( $+functions[_zsh_highlight] ))'
+	zsh_check "history substring search" '(( $+functions[history-substring-search-up] ))'
+	zsh_check "completions in fpath" '[[ ${(j: :)fpath} == *zsh-completions/src* ]]'
+	if [[ "$PACK" != essential ]]; then
+		zsh_check "fzf" '(( $+commands[fzf] && $+widgets[fzf-history-widget] ))'
+		zsh_check "fzf-tab" '(( $+functions[enable-fzf-tab] ))'
+		zsh_check "zoxide" '(( $+commands[zoxide] && $+functions[z] ))'
+	fi
+	if [[ "$PACK" == full ]]; then
+		zsh_check "eza" '(( $+commands[eza] )) && [[ $(alias ls) == *eza* ]]'
+		zsh_check "bat" '(( $+commands[bat] )) && [[ $(alias cat) == *bat* ]]'
+		zsh_check "zsh-abbr" '(( $+functions[abbr] ))'
+	fi
+	if [[ "$THEME" == plain ]]; then
+		[[ ! -d "$HOME/.local/share/fonts/conque" ]] || fail "no font for the plain theme"
+		pass "no font installed for the plain theme"
+	else
+		ls "$HOME"/.local/share/fonts/conque/JetBrainsMonoNerdFont-*.ttf >/dev/null || fail "Nerd Font installed"
+		pass "Nerd Font installed"
+	fi
+
+	# Starting a shell must not use the network: fake network tools record any call.
+	local spy
+	spy="$(mktemp -d)"
+	for tool in curl wget git; do
+		printf '#!/bin/sh\necho %s >>%s/calls\n' "$tool" "$spy" >"$spy/$tool"
+		chmod +x "$spy/$tool"
+	done
+	PATH="$spy:$PATH" zsh -i -c 'cd /tmp; exit' </dev/null >/dev/null 2>&1 || true
+	[[ ! -e "$spy/calls" ]] || fail "no network tool called at startup ($(cat "$spy/calls"))"
+	pass "no network tool called at startup"
+	rm -rf "$spy"
+
+	# extract and mkcd do their job.
+	local work
+	work="$(mktemp -d)"
+	(
+		cd "$work"
+		mkdir payload && echo hello >payload/file && tar -czf payload.tar.gz payload && rm -r payload
+		zsh -i -c 'extract payload.tar.gz && mkcd a/b && pwd >../../where' </dev/null >/dev/null 2>&1
+	)
+	[[ "$(cat "$work/payload/file")" == hello ]] || fail "extract unpacks tar.gz"
+	[[ "$(cat "$work/where")" == "$work/a/b" ]] || fail "mkcd enters the new directory"
+	pass "extract and mkcd work"
+	rm -rf "$work"
+}
+
+# Setup: a personal ~/.zshrc and ~/.zshrc.local that Conque must preserve.
+printf '# my own zshrc\nalias hello=world\n' >"$HOME/.zshrc"
+printf 'export CONQUE_LOCAL_OK=1\n' >"$HOME/.zshrc.local"
+cp "$HOME/.zshrc" /tmp/zshrc.orig
+cp "$HOME/.zshrc.local" /tmp/zshrc.local.orig
+touch "$HOME/.bashrc"
+cp "$HOME/.bashrc" /tmp/bashrc.orig
+original_shell="$(login_shell)"
+
+echo "-- first install"
+"$CONQUE" install --pack "$PACK" --theme "$THEME" --yes
+check_installed
+
+echo "-- second run (update)"
+"$CONQUE" install --pack "$PACK" --theme "$THEME" --yes
+check_installed
+same_file "$DATA/state/files/0" /tmp/zshrc.orig || fail "second run keeps the original backup"
+pass "second run keeps the original backup"
+
+echo "-- uninstall (installed copy)"
+"$DATA/app/bin/conque" uninstall --yes
+same_file "$HOME/.zshrc" /tmp/zshrc.orig || fail "~/.zshrc restored"
+pass "~/.zshrc restored"
+same_file "$HOME/.zshrc.local" /tmp/zshrc.local.orig || fail "~/.zshrc.local untouched"
+pass "~/.zshrc.local untouched"
+[[ "$(login_shell)" == "$original_shell" ]] || fail "login shell restored (got $(login_shell))"
+pass "login shell restored"
+[[ ! -e "$DATA" ]] || fail "Conque data removed"
+[[ ! -e "$HOME/.local/share/fonts/conque" ]] || fail "font removed"
+pass "Conque files removed"
+same_file "$HOME/.bashrc" /tmp/bashrc.orig || fail "~/.bashrc untouched after uninstall"
+pass "bash configuration untouched after uninstall"

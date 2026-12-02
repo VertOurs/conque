@@ -40,7 +40,8 @@ run_distro() {
 		return 1
 	fi
 	echo "==> $distro ($image)"
-	"$(engine)" run --rm --volume "$ROOT:/src:ro,z" "$image" \
+	"$(engine)" run --rm --volume "$ROOT:/src:ro,z" \
+		--env CONQUE_TEST_CASES="${CONQUE_TEST_CASES:-}" "$image" \
 		bash /src/tests/distro/run.sh
 }
 
