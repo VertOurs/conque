@@ -106,6 +106,9 @@ Votre configuration bash reste intacte."
 	["theme.minimal"]="Sobre et lisible : des segments simples avec des icônes Nerd Font."
 	["theme.plain"]="Aucune icône : fonctionne dans tout terminal sans police particulière."
 	["warn.theme_renamed"]="le thème « %s » est remplacé par « %s »."
+	["ui.gallery_font_hint"]="Aperçu des thèmes. Des carrés à la place des icônes signifient que votre terminal n'utilise pas encore la police JetBrainsMono Nerd Font."
+	["ui.keep_theme"]="Garder ce thème ?"
+	["ui.review_list"]="Revoir la liste"
 	["cli.usage"]="Utilisation : conque <commande> [options]
 
 Commandes :

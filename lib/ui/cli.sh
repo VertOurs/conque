@@ -77,6 +77,46 @@ ui_default_theme() {
 	printf '%s\n' "${theme:-$CONQUE_DEFAULT_THEME}"
 }
 
+# Pinned Starship used by the theme previews: the installed one if it is the
+# pinned version, else a verified download into a temporary directory, deleted
+# on exit (see ui_gum_cleanup).
+UI_STARSHIP=""
+UI_STARSHIP_DIR=""
+ui_starship_ensure() {
+	[[ -n "$UI_STARSHIP" ]] && return 0
+	if conque_binary_current starship "$(conque_bin_dir)"; then
+		UI_STARSHIP="$(conque_bin_dir)/starship"
+		return 0
+	fi
+	UI_STARSHIP_DIR="$(mktemp -d)"
+	trap ui_gum_cleanup EXIT
+	conque_install_binary starship "$UI_STARSHIP_DIR"
+	UI_STARSHIP="$UI_STARSHIP_DIR/starship"
+}
+
+ui_term_width() {
+	local width
+	width="$(tput cols 2>/dev/null)" || width=""
+	printf '%s\n' "${width:-${COLUMNS:-80}}"
+}
+
+# One theme: its name, its sentence and its real prompt.
+ui_show_theme() { # theme
+	printf '\n\033[1m%s\033[0m  %s\n' "$1" "$(msg "theme.$1")"
+	conque_theme_preview "$1" "$UI_STARSHIP" "$(ui_term_width)"
+}
+
+# Every theme, in menu order, after a note about the font.
+ui_show_gallery() {
+	local theme
+	ui_starship_ensure
+	printf '%s\n' "$(msg ui.gallery_font_hint)"
+	while IFS= read -r theme; do
+		ui_show_theme "$theme"
+	done < <(conque_theme_ids)
+	printf '\n'
+}
+
 # Prints the resolved extension list of the plan, one per line.
 ui_plan_extensions() {
 	local -a ids

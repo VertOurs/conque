@@ -106,6 +106,9 @@ Your bash configuration stays untouched."
 	["theme.minimal"]="Sober and readable: plain segments with Nerd Font icons."
 	["theme.plain"]="No icons at all: works in any terminal without a special font."
 	["warn.theme_renamed"]="the \"%s\" theme is replaced by \"%s\"."
+	["ui.gallery_font_hint"]="Theme previews. Squares instead of icons mean that your terminal does not use the JetBrainsMono Nerd Font yet."
+	["ui.keep_theme"]="Keep this theme?"
+	["ui.review_list"]="Review the list"
 	["cli.usage"]="Usage: conque <command> [options]
 
 Commands:

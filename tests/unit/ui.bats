@@ -34,6 +34,19 @@ FAKE
 	chmod +x "$UI_GUM"
 	export REPLIES CALLS
 	ui_has_tty() { return 0; }
+	# Fake pinned Starship for the previews: a preset, then a prompt naming the theme.
+	UI_STARSHIP="$BATS_TEST_TMPDIR/starship"
+	cat >"$UI_STARSHIP" <<'FAKE'
+#!/usr/bin/env bash
+case "$1" in
+preset) printf 'format = "$directory$character"\n# preset %s\n' "$2" ;;
+prompt)
+	[[ " $* " == *" --right "* ]] && exit 0
+	printf 'PROMPT[%s] in %s\n' "$(sed -n 's/^# preset //p' "$STARSHIP_CONFIG")" "${PWD##*/}"
+	;;
+esac
+FAKE
+	chmod +x "$UI_STARSHIP"
 	export CONQUE_OS_RELEASE="$CONQUE_ROOT/tests/fixtures/os-release/fedora"
 	conque_install() { echo "$*" >"$BATS_TEST_TMPDIR/installed"; }
 }
@@ -41,21 +54,21 @@ FAKE
 replies() { printf '%s\n' "$@" >"$REPLIES"; }
 
 @test "pack mode installs the chosen pack and theme after confirmation" {
-	replies pack comfort plain
+	replies pack comfort plain keep
 	ui_install
 	[ "$(cat "$BATS_TEST_TMPDIR/installed")" = "plain zsh-completions fzf fzf-tab zoxide zsh-autosuggestions zsh-syntax-highlighting zsh-history-substring-search" ]
 	grep -q '^confirm ' "$CALLS"
 }
 
 @test "custom mode installs the selected extensions with dependencies" {
-	replies custom 'fzf-tab\nzsh-autosuggestions' tokyo-night
+	replies custom 'fzf-tab\nzsh-autosuggestions' tokyo-night keep
 	ui_install
 	[ "$(cat "$BATS_TEST_TMPDIR/installed")" = "tokyo-night fzf fzf-tab zsh-autosuggestions" ]
 	grep -q -- '--no-limit' "$CALLS"
 }
 
 @test "declining the summary installs nothing" {
-	replies pack full tokyo-night
+	replies pack full tokyo-night keep
 	CONFIRM=1 run ui_install
 	[ "$status" -eq 0 ]
 	[[ "$output" == *"nothing was changed"* ]]
@@ -70,14 +83,14 @@ replies() { printf '%s\n' "$@" >"$REPLIES"; }
 }
 
 @test "menus show the explanation of each extension" {
-	replies custom zsh-autosuggestions plain
+	replies custom zsh-autosuggestions plain keep
 	ui_install
 	grep -q 'zsh-autosuggestions: Suggests the rest of a command' "$CALLS"
 }
 
 @test "menus follow the French locale" {
 	conque_i18n_load fr
-	replies pack essential plain
+	replies pack essential plain keep
 	ui_install
 	grep -q 'Quel pack' "$CALLS"
 	grep -q 'Appliquer ces changements' "$CALLS"
@@ -174,7 +187,7 @@ cancelled_cleanly() {
 
 @test "Esc or Ctrl+C on the confirmation cancels" {
 	for code in 1 130; do
-		replies pack comfort tokyo-night
+		replies pack comfort tokyo-night keep
 		CONFIRM=$code run ui_install
 		cancelled_cleanly
 	done
@@ -207,7 +220,7 @@ cancelled_cleanly() {
 	UI_GUM_DIR="$BATS_TEST_TMPDIR/gumdir"
 	mkdir -p "$UI_GUM_DIR"
 	cp "$UI_GUM" "$UI_GUM_DIR/gum"
-	replies pack comfort plain
+	replies pack comfort plain keep
 	ui_install
 	conque_binary_current gum "$(ui_gum_kept_dir)"
 }
@@ -247,4 +260,88 @@ cancelled_cleanly() {
 @test "a first install without --theme uses tokyo-night" {
 	ui_install --yes --pack essential
 	[[ "$(cat "$BATS_TEST_TMPDIR/installed")" == "tokyo-night "* ]]
+}
+
+@test "the gallery shows the font note, then every theme with its sentence and its prompt" {
+	replies pack essential tokyo-night keep
+	run ui_install
+	[ "$status" -eq 0 ]
+	[[ "$output" == *"Squares instead of icons mean that your terminal does not use the JetBrainsMono Nerd Font yet."* ]]
+	for theme in $(conque_theme_ids); do
+		[[ "$output" == *"$theme"*"$(msg "theme.$theme")"* ]]
+	done
+	[[ "$output" == *"PROMPT[tokyo-night] in my-project"* ]]
+	[[ "$output" == *"PROMPT[plain-text-symbols] in my-project"* ]]
+	grep -q -- '--selected tokyo-night: ' "$CALLS"
+}
+
+@test "the chosen theme is shown again before \"Keep this theme?\"" {
+	replies pack essential jetpack keep
+	run ui_install
+	[ "$status" -eq 0 ]
+	# Gallery (once per theme) plus the chosen one again.
+	[ "$(grep -c 'PROMPT\[jetpack\]' <<<"$output")" -eq 2 ]
+	grep -q '^choose --header Keep this theme?' "$CALLS"
+	[[ "$(cat "$BATS_TEST_TMPDIR/installed")" == "jetpack "* ]]
+}
+
+@test "\"Review the list\" shows the gallery and the menu again" {
+	replies pack essential jetpack review minimal keep
+	run ui_install
+	[ "$status" -eq 0 ]
+	[ "$(grep -c 'Squares instead of icons' <<<"$output")" -eq 2 ]
+	[ "$(grep -c '^choose --header Which prompt theme?' "$CALLS")" -eq 2 ]
+	[[ "$(cat "$BATS_TEST_TMPDIR/installed")" == "minimal "* ]]
+}
+
+@test "Esc or Ctrl+C on \"Keep this theme?\" cancels" {
+	for key in ESC CTRL_C; do
+		replies pack essential jetpack "$key"
+		run ui_install
+		cancelled_cleanly
+	done
+}
+
+@test "the theme questions follow the French locale" {
+	conque_i18n_load fr
+	replies pack essential plain keep
+	run ui_install
+	[[ "$output" == *"Des carrés à la place des icônes"* ]]
+	grep -q '^choose --header Garder ce thème ?' "$CALLS"
+	grep -q 'Revoir la liste|review' "$CALLS"
+}
+
+@test "--yes shows no preview" {
+	run ui_install --yes --pack essential
+	[ "$status" -eq 0 ]
+	[[ "$output" != *"PROMPT["* ]]
+	[[ "$output" != *"Squares instead of icons"* ]]
+}
+
+@test "the previews use the installed Starship when it is the pinned one" {
+	UI_STARSHIP=""
+	bin="$(conque_bin_dir)"
+	mkdir -p "$bin"
+	printf '#!/bin/sh\n' >"$bin/starship"
+	chmod +x "$bin/starship"
+	conque_binary_entry starship | cut -f2 >"$bin/.starship.sha256"
+	curl() {
+		echo "unexpected download" >&2
+		return 22
+	}
+	ui_starship_ensure
+	[ "$UI_STARSHIP" = "$bin/starship" ]
+}
+
+@test "without an installed Starship, the previews download it into a temporary directory" {
+	UI_STARSHIP=""
+	conque_install_binary() {
+		printf '#!/bin/sh\n' >"$2/$1"
+		chmod +x "$2/$1"
+	}
+	ui_starship_ensure
+	[[ "$UI_STARSHIP" == "$UI_STARSHIP_DIR/starship" ]]
+	[[ "$UI_STARSHIP_DIR" != "$HOME"* ]]
+	ui_gum_cleanup
+	[ ! -e "$UI_STARSHIP_DIR" ]
 }
