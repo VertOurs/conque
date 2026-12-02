@@ -70,7 +70,7 @@ in
     checkShell "essential"
       {
         pack = "essential";
-        theme = "icons";
+        theme = "tokyo-night";
       }
       "zsh-completions zsh-autosuggestions zsh-syntax-highlighting zsh-history-substring-search"
       essentialChecks;
@@ -79,7 +79,7 @@ in
     checkShell "comfort"
       {
         pack = "comfort";
-        theme = "brackets";
+        theme = "minimal";
       }
       "zsh-completions fzf fzf-tab zoxide zsh-autosuggestions zsh-syntax-highlighting zsh-history-substring-search"
       (

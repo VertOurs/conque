@@ -62,7 +62,7 @@ let
         export HOME="$TMPDIR"
         source ${../lib/conque/config.sh}
         starship preset ${theme.preset} > starship.toml
-        conque_starship_enable_status starship.toml
+        conque_starship_patch starship.toml
         mv starship.toml "$out"
       '';
 
@@ -97,8 +97,8 @@ in
 
     theme = lib.mkOption {
       type = lib.types.enum catalog.themeIds;
-      default = "icons";
-      description = "Prompt theme: icons, brackets (both need the Nerd Font, installed by the module) or plain.";
+      default = "tokyo-night";
+      description = "Prompt theme: tokyo-night, gruvbox-rainbow, catppuccin-powerline, pastel-powerline, jetpack, minimal (all need the Nerd Font, installed by the module) or plain.";
     };
 
     # Read-only, for checks and for users who want to inspect the result.

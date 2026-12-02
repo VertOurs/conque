@@ -147,3 +147,52 @@ setup() {
 	# The installed clones stay in place until the update succeeds.
 	[ -d "$from/github.com/a/kept/.git" ]
 }
+
+# A preset reduced to its top-level lines, then one table.
+preset_file() { # top-level lines...
+	local file="$BATS_TEST_TMPDIR/preset.toml"
+	{
+		printf '%s\n' "$@"
+		printf '\n[git_status]\nformat = "[$all_status]($style)"\n'
+	} >"$file"
+	printf '%s\n' "$file"
+}
+
+@test "a preset format without exit code and duration gets them on the right" {
+	# Like tokyo-night: its own format, neither $status nor $cmd_duration.
+	file="$(preset_file '"$schema" = "https://starship.rs/config-schema.json"' 'format = "$directory$git_branch$git_status\n$character"')"
+	conque_starship_patch "$file"
+	grep -qxF 'right_format = "$cmd_duration$status"' "$file"
+	grep -qxF 'disabled = false' "$file"
+}
+
+@test "only the missing module is added" {
+	# Like catppuccin-powerline: the duration is already in the format.
+	file="$(preset_file 'format = "$directory$cmd_duration$line_break$character"')"
+	conque_starship_keep_status_and_duration "$file"
+	grep -qxF 'right_format = "$status"' "$file"
+}
+
+@test "an existing right_format receives the missing module" {
+	file="$(preset_file 'format = "$character"' 'right_format = "$directory$status"')"
+	conque_starship_keep_status_and_duration "$file"
+	grep -qxF 'right_format = "$directory$status$cmd_duration"' "$file"
+	[ "$(grep -c '^right_format' "$file")" -eq 1 ]
+}
+
+@test "presets with Starship's default format or \$all are left as they are" {
+	file="$(preset_file '"$schema" = "x"')"
+	cp "$file" "$file.orig"
+	conque_starship_keep_status_and_duration "$file"
+	cmp "$file" "$file.orig"
+	file="$(preset_file 'format = "$all"')"
+	cp "$file" "$file.orig"
+	conque_starship_keep_status_and_duration "$file"
+	cmp "$file" "$file.orig"
+}
+
+@test "git_status in a format does not count as the exit code" {
+	file="$(preset_file 'format = "$git_status$cmd_duration$character"')"
+	conque_starship_keep_status_and_duration "$file"
+	grep -qxF 'right_format = "$status"' "$file"
+}

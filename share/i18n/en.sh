@@ -21,7 +21,7 @@ declare -gA CONQUE_I18N_EN=(
 	["error.pin_mismatch"]="%s does not match its pinned commit."
 	["error.zsh_check"]="zsh failed to start with the new configuration; your login shell was not changed."
 	["error.unknown_pack"]="unknown pack: %s (essential, comfort or full)."
-	["error.unknown_theme"]="unknown theme: %s (icons, brackets or plain)."
+	["error.unknown_theme"]="unknown theme: %s (see conque install --help)."
 	["error.unknown_extension"]="unknown extension: %s."
 	["error.missing_value"]="option %s needs a value."
 	["error.needs_yes"]="no terminal available for questions: use --yes with --pack or --extensions and --theme."
@@ -69,9 +69,6 @@ Your bash configuration stays untouched."
 	["ext.zsh-abbr"]="Abbreviations that expand when you press space (non-commercial license)"
 	["ext.zsh-syntax-highlighting"]="Colours commands as you type: green if valid and red if not"
 	["ext.zsh-history-substring-search"]="Type part of a command then use the arrow keys to search history"
-	["theme.icons"]="icons: Starship with Nerd Font icons (installs JetBrainsMono Nerd Font)"
-	["theme.brackets"]="brackets: segments in brackets with icons (installs JetBrainsMono Nerd Font)"
-	["theme.plain"]="plain: text only with no special font needed"
 	["phase.preflight"]="system detection"
 	["phase.packages"]="base packages"
 	["phase.backup"]="backup of the current configuration"
@@ -101,6 +98,14 @@ Your bash configuration stays untouched."
 	["restore.item_files"]="removal of the Conque files (backup included: do it last)"
 	["restore.backup"]="Backup: %s (backup.tsv lists each file and the copies are in files/)."
 	["error.pacman_install"]="pacman could not install: %s. Your package database is probably out of date: update the system with \"sudo pacman -Syu\", then run Conque again."
+	["theme.tokyo-night"]="Deep blue and violet powerline blocks, easy on the eyes at night."
+	["theme.gruvbox-rainbow"]="A warm retro rainbow in Gruvbox colours, one block per segment."
+	["theme.catppuccin-powerline"]="Soft Catppuccin pastels in rounded powerline blocks."
+	["theme.pastel-powerline"]="A gradient of pastel powerline blocks, from pink to blue."
+	["theme.jetpack"]="Light and airy: a short prompt on the left and the details on the right."
+	["theme.minimal"]="Sober and readable: plain segments with Nerd Font icons."
+	["theme.plain"]="No icons at all: works in any terminal without a special font."
+	["warn.theme_renamed"]="the \"%s\" theme is replaced by \"%s\"."
 	["cli.usage"]="Usage: conque <command> [options]
 
 Commands:
@@ -111,7 +116,8 @@ Commands:
 Options for install:
   --pack <name>          essential, comfort or full
   --extensions <a,b,c>   choose extensions one by one instead of a pack
-  --theme <name>         icons, brackets or plain
+  --theme <name>         tokyo-night (default), gruvbox-rainbow, catppuccin-powerline,
+                         pastel-powerline, jetpack, minimal or plain
   --yes                  do not ask anything, use the options above
   -h, --help             show this help"
 )

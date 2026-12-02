@@ -48,14 +48,14 @@ replies() { printf '%s\n' "$@" >"$REPLIES"; }
 }
 
 @test "custom mode installs the selected extensions with dependencies" {
-	replies custom 'fzf-tab\nzsh-autosuggestions' icons
+	replies custom 'fzf-tab\nzsh-autosuggestions' tokyo-night
 	ui_install
-	[ "$(cat "$BATS_TEST_TMPDIR/installed")" = "icons fzf fzf-tab zsh-autosuggestions" ]
+	[ "$(cat "$BATS_TEST_TMPDIR/installed")" = "tokyo-night fzf fzf-tab zsh-autosuggestions" ]
 	grep -q -- '--no-limit' "$CALLS"
 }
 
 @test "declining the summary installs nothing" {
-	replies pack full icons
+	replies pack full tokyo-night
 	CONFIRM=1 run ui_install
 	[ "$status" -eq 0 ]
 	[[ "$output" == *"nothing was changed"* ]]
@@ -150,7 +150,7 @@ cancelled_cleanly() {
 
 @test "Esc or Ctrl+C in the pack menu cancels instead of taking the default pack" {
 	for key in ESC CTRL_C; do
-		replies pack "$key" icons
+		replies pack "$key" tokyo-night
 		run ui_install
 		cancelled_cleanly
 	done
@@ -158,7 +158,7 @@ cancelled_cleanly() {
 
 @test "Esc or Ctrl+C in the extensions menu cancels" {
 	for key in ESC CTRL_C; do
-		replies custom "$key" icons
+		replies custom "$key" tokyo-night
 		run ui_install
 		cancelled_cleanly
 	done
@@ -174,7 +174,7 @@ cancelled_cleanly() {
 
 @test "Esc or Ctrl+C on the confirmation cancels" {
 	for code in 1 130; do
-		replies pack comfort icons
+		replies pack comfort tokyo-night
 		CONFIRM=$code run ui_install
 		cancelled_cleanly
 	done
@@ -215,4 +215,36 @@ cancelled_cleanly() {
 @test "an install with --yes keeps no gum" {
 	ui_install --yes
 	[ ! -e "$(ui_gum_kept_dir)" ]
+}
+
+@test "--theme icons and brackets are accepted as minimal with a warning" {
+	for old in icons brackets; do
+		run ui_install --yes --pack essential --theme "$old"
+		[ "$status" -eq 0 ]
+		[[ "$output" == *"the \"$old\" theme is replaced by \"minimal\""* ]]
+		[[ "$(cat "$BATS_TEST_TMPDIR/installed")" == "minimal "* ]]
+	done
+}
+
+@test "an unknown theme is refused" {
+	run ui_install --yes --theme neon
+	[ "$status" -eq 1 ]
+	[[ "$output" == *"unknown theme: neon"* ]]
+}
+
+@test "a rerun keeps the installed theme, icons and brackets becoming minimal" {
+	mkdir -p "$(conque_state_dir)"
+	for old in icons brackets; do
+		printf 'version\t0.1.0\ntheme\t%s\nextensions\t\n' "$old" >"$(conque_state_dir)/install.tsv"
+		ui_install --yes --pack essential
+		[[ "$(cat "$BATS_TEST_TMPDIR/installed")" == "minimal "* ]]
+	done
+	printf 'theme\tjetpack\n' >"$(conque_state_dir)/install.tsv"
+	ui_install --yes --pack essential
+	[[ "$(cat "$BATS_TEST_TMPDIR/installed")" == "jetpack "* ]]
+}
+
+@test "a first install without --theme uses tokyo-night" {
+	ui_install --yes --pack essential
+	[[ "$(cat "$BATS_TEST_TMPDIR/installed")" == "tokyo-night "* ]]
 }

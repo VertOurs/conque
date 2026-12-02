@@ -54,9 +54,27 @@ ui_parse_install_options() {
 	if [[ -n "$UI_PACK" ]] && ! conque_is_pack "$UI_PACK"; then
 		conque_die "$(msg error.unknown_pack "$UI_PACK")"
 	fi
-	if [[ -n "$UI_THEME" ]] && ! conque_is_theme "$UI_THEME"; then
-		conque_die "$(msg error.unknown_theme "$UI_THEME")"
+	if [[ -n "$UI_THEME" ]]; then
+		ui_resolve_theme_option
 	fi
+}
+
+# --theme accepts the former ids icons and brackets, with a warning.
+ui_resolve_theme_option() {
+	local theme
+	theme="$(conque_theme_canonical "$UI_THEME")" || conque_die "$(msg error.unknown_theme "$UI_THEME")"
+	if [[ "$theme" != "$UI_THEME" ]]; then
+		conque_warn "$(msg warn.theme_renamed "$UI_THEME" "$theme")"
+		UI_THEME="$theme"
+	fi
+}
+
+# Theme used without a --theme option: the installed one (a rerun keeps it,
+# former ids becoming their new theme), else the default.
+ui_default_theme() {
+	local theme
+	theme="$(conque_installed_theme)"
+	printf '%s\n' "${theme:-$CONQUE_DEFAULT_THEME}"
 }
 
 # Prints the resolved extension list of the plan, one per line.
@@ -88,7 +106,7 @@ ui_install() {
 	local -a extensions
 	mapfile -t extensions < <(ui_plan_extensions)
 	((${#extensions[@]})) || exit 1
-	conque_run_logged install conque_install "${UI_THEME:-$CONQUE_DEFAULT_THEME}" "${extensions[@]}"
+	conque_run_logged install conque_install "${UI_THEME:-$(ui_default_theme)}" "${extensions[@]}"
 	ui_gum_keep
 }
 

@@ -96,7 +96,7 @@ ui_choose_theme() {
 	local theme
 	local -a options=()
 	while IFS= read -r theme; do
-		options+=("$(msg "theme.$theme")|$theme")
+		options+=("$theme: $(msg "theme.$theme")|$theme")
 	done < <(conque_theme_ids)
 	ui_choose "$(msg ui.theme_header)" "${options[@]}"
 }
