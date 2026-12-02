@@ -29,6 +29,7 @@ FAKE
 	chmod +x "$UI_GUM"
 	export REPLIES CALLS
 	ui_has_tty() { return 0; }
+	export CONQUE_OS_RELEASE="$CONQUE_ROOT/tests/fixtures/os-release/fedora"
 	conque_install() { echo "$*" >"$BATS_TEST_TMPDIR/installed"; }
 }
 
@@ -114,4 +115,13 @@ replies() { printf '%s\n' "$@" >"$REPLIES"; }
 	[[ "$UI_GUM_DIR" != "$(conque_home)"* ]]
 	ui_gum_cleanup
 	[ ! -e "$UI_GUM_DIR" ]
+}
+
+@test "an unsupported system is refused before any menu" {
+	export CONQUE_OS_RELEASE="$CONQUE_ROOT/tests/fixtures/os-release/nixos"
+	replies pack essential plain
+	run ui_install
+	[ "$status" -eq 1 ]
+	[[ "$output" == *"Home Manager module"* ]]
+	[ ! -s "$CALLS" ]
 }

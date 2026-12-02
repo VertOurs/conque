@@ -78,6 +78,8 @@ ui_install() {
 	ui_parse_install_options "$@"
 	if ((! UI_YES)); then
 		ui_has_tty || conque_die "$(msg error.needs_yes)"
+		# Refuse unsupported systems before asking any question.
+		conque_preflight >/dev/null
 		if ! ui_interactive_plan; then
 			conque_info "$(msg ui.cancelled)"
 			return 0
