@@ -7,8 +7,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 ## Resume here
 
-- Current milestone: 1 (Fedora end-to-end slice), code and tests committed.
-- Next step: CI green on Fedora, then milestone 2 (apt and pacman adapters).
+- Current milestone: 2 (apt and Arch), adapters committed, waiting for the CI matrix.
+- Next step: milestone 3 (gum interface).
 - Details: `docs/internal/STATE.md`.
 
 ## v1
@@ -21,11 +21,11 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 ### Milestone 1: end-to-end slice on Fedora
 
-- [ ] dnf adapter and distribution detection
-- [ ] Pinned binary downloads verified by SHA-256
-- [ ] Essential pack with antidote and Starship, generated config
-- [ ] Backup, uninstall and login shell restore
-- [ ] Container test: install, second run, uninstall on Fedora
+- [x] dnf adapter and distribution detection
+- [x] Pinned binary downloads verified by SHA-256
+- [x] Essential pack with antidote and Starship, generated config
+- [x] Backup, uninstall and login shell restore
+- [x] Container test: install, second run, uninstall on Fedora
 
 ### Milestone 2: apt and Arch
 
