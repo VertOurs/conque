@@ -15,7 +15,6 @@ declare -A IMAGES=(
 	[fedora]="registry.fedoraproject.org/fedora:44"
 	[debian]="docker.io/library/debian:13"
 	[ubuntu]="docker.io/library/ubuntu:24.04"
-	[mint]="docker.io/linuxmintd/mint22.3-amd64:latest"
 	[archlinux]="docker.io/library/archlinux:latest"
 )
 readonly DEFAULT_DISTROS=(fedora debian ubuntu archlinux)

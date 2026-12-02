@@ -23,7 +23,7 @@ case " $ID ${ID_LIKE:-} " in
 	apt-get update -qq >/dev/null
 	apt-get install -y -qq sudo >/dev/null
 	;;
-*" arch "*) pacman -Sy --noconfirm --needed sudo >/dev/null ;;
+*" arch "*) pacman -Syu --noconfirm --needed sudo >/dev/null ;;
 *)
 	echo "no test preparation for $ID" >&2
 	exit 1

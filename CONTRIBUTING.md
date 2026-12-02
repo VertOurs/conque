@@ -14,7 +14,7 @@ scripts/setup-dev.sh   # pinned shellcheck, shfmt, bats-core in .tools/, plus th
 scripts/check.sh       # everything CI checks, in under two minutes
 ```
 
-`scripts/test-distros.sh [fedora|debian|ubuntu|mint|archlinux]` runs the end-to-end
+`scripts/test-distros.sh [fedora|debian|ubuntu|archlinux]` runs the end-to-end
 scenarios in throwaway containers (docker or podman). Never run the installer on your own
 machine while developing.
 
