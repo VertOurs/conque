@@ -23,12 +23,13 @@ back. It targets Linux users who want a good terminal without spending an evenin
 
 | Command | Behaviour |
 | --- | --- |
-| `conque install` | Interactive (gum): pack or extension by extension, theme, summary, confirmation. |
+| `conque install` | Interactive (gum): pack or extension by extension, theme gallery and theme, summary, confirmation. |
 | `conque install --yes [--pack P \| --extensions a,b] [--theme T]` | Same core, no questions, no gum. |
+| `conque --preview-themes` | Shows every theme with its real prompt, then quits. Installs and writes nothing. |
 | `conque uninstall` | Restores the backed up files and the original login shell, removes Conque files. |
 | `conque version`, `conque --help` | Information. |
 
-Defaults: pack `essential`, theme `icons`. Running `install` again is safe and acts as an
+Defaults: pack `essential`, theme `tokyo-night` (or the installed theme on a rerun). Running `install` again is safe and acts as an
 update; it never overwrites the first backup.
 
 ## Packs
@@ -46,12 +47,24 @@ zsh-abbr is offered only one by one, never in a pack, because of its non-commerc
 
 | Theme | Starship preset | Needs a Nerd Font |
 | --- | --- | --- |
-| icons | nerd-font-symbols | yes |
-| brackets | bracketed-segments | yes |
+| tokyo-night | tokyo-night | yes |
+| gruvbox-rainbow | gruvbox-rainbow | yes |
+| catppuccin-powerline | catppuccin-powerline | yes |
+| pastel-powerline | pastel-powerline | yes |
+| jetpack | jetpack | yes |
+| minimal | nerd-font-symbols | yes |
 | plain | plain-text-symbols | no |
 
-The `status` module is enabled on top of each preset, so the prompt always shows the git
-branch, the duration of the last command and its error code. If the font cannot be installed,
+The `status` module is enabled on top of each preset, and a preset format that leaves out
+`$cmd_duration` or `$status` gets them before its prompt symbol (or on the right when it has
+none), so the prompt always shows the git branch, the duration of the last command and its
+error code. The former `icons` and `brackets` themes are accepted and become `minimal` with a
+warning; an install with one of them moves to `minimal` on the next run.
+
+Before the theme menu, the interactive installer shows a gallery: each theme with its
+sentence and its real prompt, rendered by the pinned Starship in a temporary git
+repository with a simulated duration and error code. After the choice it shows the chosen
+theme again and asks to keep it or review the list. No gallery with `--yes`. If the font cannot be installed,
 Conque falls back to `plain` and says so.
 
 ## What install does
