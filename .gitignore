@@ -1,3 +1,10 @@
 # Claude Code: personal settings and unattended-run state
 .claude/settings.local.json
 .claude/run-started-at
+# Developer tools installed by scripts/setup-dev.sh
+.tools/
+# Coverage reports
+coverage/
+# Nix build outputs
+result
+result-*

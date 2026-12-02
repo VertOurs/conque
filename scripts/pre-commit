@@ -1,0 +1,8 @@
+#!/usr/bin/env bash
+# SPDX-FileCopyrightText: 2026 Conque contributors
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# Git pre-commit hook, installed by scripts/setup-dev.sh.
+
+set -Eeuo pipefail
+exec bash "$(git rev-parse --show-toplevel)/scripts/check.sh"
