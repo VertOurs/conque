@@ -373,3 +373,9 @@ cancelled_cleanly() {
 	run ui_main --help
 	[[ "$output" == *"--preview-themes"* ]]
 }
+
+@test "the version is the latest release in the changelog" {
+	latest="$(sed -n 's/^## \[\([0-9][0-9.]*\)\] - .*/\1/p' "$CONQUE_ROOT/CHANGELOG.md" | head -n 1)"
+	run ui_main version
+	[ "$output" = "conque $latest" ]
+}

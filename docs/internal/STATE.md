@@ -25,7 +25,7 @@ Last update: 2026-12-02.
   command goes to the log, `usermod` is found in sbin on Debian, VHS demo in the README.
 
 - Release v0.1.0 (2026-12-02): public repository, tag `v0.1.0` and GitHub release.
-- 0.2.0 themes (branch `feat/themes-preview`, pull request open, not merged): seven themes
+- Release v0.2.0 (2026-12-02, pull request #4, tag `v0.2.0`, GitHub release): seven themes
   from the Starship 1.27.0 presets, `tokyo-night` by default, `icons` and `brackets` mapped
   to `minimal`; gallery with real prompts before the theme menu (`lib/conque/preview.sh`
   renders, the interface displays); `conque --preview-themes`; README pictures from
@@ -34,7 +34,6 @@ Last update: 2026-12-02.
 
 ## Next
 
-- Review and merge the 0.2.0 pull request, then date 0.2.0 in the CHANGELOG and release it.
 - Maintenance: pinned version bumps (`share/binaries.tsv`,
   `share/extensions.tsv`, the Nix hashes) and bug fixes.
 - Ideas not planned are listed under "Out of scope" in `ROADMAP.md`.

@@ -6,7 +6,7 @@
 # Core modules never talk to the user interactively; see docs/ARCHITECTURE.md.
 
 # shellcheck disable=SC2034 # read by the command line layer
-readonly CONQUE_VERSION="0.1.0"
+readonly CONQUE_VERSION="0.2.0"
 
 # Root of the Conque source tree (bin/, lib/, share/).
 conque_root() {
