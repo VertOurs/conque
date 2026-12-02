@@ -53,6 +53,11 @@ conque_bundle_plugins() { # ids...
 	rm -rf "$home/plugins"
 	conque_render_bundle_lists "$home" "$@"
 	for list in plugins-pre plugins; do
+		# antidote fails on an empty list (for example no fpath plugin selected).
+		if [[ ! -s "$home/$list.txt" ]]; then
+			: >"$home/$list.zsh"
+			continue
+		fi
 		ANTIDOTE_HOME="$home/plugins" zsh -fc \
 			'source "$1/antidote.zsh" && antidote bundle <"$2" >"$3"' \
 			conque "$home/antidote" "$home/$list.txt" "$home/$list.zsh.new"

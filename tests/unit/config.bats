@@ -72,3 +72,17 @@ setup() {
 	grep -q 'disabled = false' "$file"
 	[ ! -e "$file.new" ]
 }
+
+@test "an empty bundle list gives an empty file without calling antidote" {
+	# Fake zsh records each antidote run and writes a bundle line.
+	zsh() {
+		echo "$5" >>"$BATS_TEST_TMPDIR/bundled"
+		echo "source plugin" >"$6"
+	}
+	conque_bundle_plugins zsh-abbr
+	[ ! -s "$(conque_home)/plugins-pre.zsh" ]
+	[ -e "$(conque_home)/plugins-pre.zsh" ]
+	[ "$(cat "$(conque_home)/plugins.zsh")" = "source plugin" ]
+	[ "$(wc -l <"$BATS_TEST_TMPDIR/bundled")" -eq 1 ]
+	grep -q 'plugins.txt$' "$BATS_TEST_TMPDIR/bundled"
+}
