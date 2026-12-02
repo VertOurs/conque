@@ -152,7 +152,9 @@ check_log_done
 check_installed
 
 echo "-- second run (update)"
-"$CONQUE" install "${INSTALL_ARGS[@]}" --theme "$THEME" --yes
+"$CONQUE" install "${INSTALL_ARGS[@]}" --theme "$THEME" --yes 2>&1 | tee /tmp/second-run.log
+! grep -q 'Installing base packages' /tmp/second-run.log || fail "a second run installs no package"
+pass "a second run installs no package"
 check_log_done
 check_installed
 same_file "$DATA/state/files/0" /tmp/zshrc.orig || fail "second run keeps the original backup"

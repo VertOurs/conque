@@ -57,3 +57,5 @@ uses [Semantic Versioning](https://semver.org/).
 - A rerun without network and without a new selection succeeds: plugins already cloned at
   their pinned commit, the installed font and the gum kept by the last interactive install
   are reused; only new or changed plugins are cloned.
+- Debian and Ubuntu: `usermod` is found in `/usr/sbin` although it is not in a normal user's
+  PATH, so a second run no longer installs packages with sudo.

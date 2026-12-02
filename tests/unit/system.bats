@@ -7,6 +7,8 @@ setup() {
 	load_core
 	FAKE_BIN="$BATS_TEST_TMPDIR/fakebin"
 	mkdir -p "$FAKE_BIN"
+	# The host's sbin directories must not satisfy the requirement checks.
+	export CONQUE_SBIN_DIRS="$BATS_TEST_TMPDIR/no-sbin"
 }
 
 provide() {
@@ -233,4 +235,16 @@ FAKE
 	conque_font_installed() { return 0; }
 	conque_install_font
 	[ "$(cat "$(conque_font_dir)/.conque-font.sha256")" = "$(conque_binary_entry nerd-font | cut -f2)" ]
+}
+
+@test "usermod in an sbin directory outside PATH is not missing" {
+	sbin="$BATS_TEST_TMPDIR/sbin"
+	mkdir -p "$sbin"
+	printf '#!/bin/sh\n' >"$sbin/usermod"
+	chmod +x "$sbin/usermod"
+	provide zsh git curl tar gzip xz fc-cache find
+	PATH="$FAKE_BIN" CONQUE_SBIN_DIRS="$sbin" run conque_missing_requirements
+	[ -z "$output" ]
+	PATH="$FAKE_BIN" run conque_missing_requirements
+	[ "$(echo "$output" | tr '\n' ' ')" = "usermod ca-certificates " ]
 }
