@@ -40,3 +40,9 @@ uses [Semantic Versioning](https://semver.org/).
 - Development: pinned shellcheck, shfmt and bats-core, `scripts/check.sh`, pre-commit hook,
   container tests on four distributions, `nix flake check`, CI on every pull request.
 - Line coverage of `lib/` enforced at 80 % in CI.
+
+### Fixed
+
+- An update that cannot clone the plugins (no network) no longer breaks the installed
+  shell: plugins are cloned into a staging directory and replace the installed ones only
+  when every clone succeeded.

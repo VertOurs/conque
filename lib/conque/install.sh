@@ -46,21 +46,41 @@ conque_install_antidote() {
 }
 
 # Clones the pinned plugins and generates the static files sourced by zsh.
-# Plugins are cloned again on every run, so a changed pin always applies.
+# Plugins are cloned again on every run, so a changed pin always applies. The
+# clones go to a staging directory: the plugins and files in use are replaced
+# only once every clone succeeded, so a failed update (no network) leaves the
+# current install working.
 conque_bundle_plugins() { # ids...
-	local home list
+	local home stage list content
 	home="$(conque_home)"
-	rm -rf "$home/plugins"
+	stage="$home/plugins.new"
+	rm -rf "$stage" "$home/plugins.old"
 	conque_render_bundle_lists "$home" "$@"
 	for list in plugins-pre plugins; do
 		# antidote fails on an empty list (for example no fpath plugin selected).
 		if [[ ! -s "$home/$list.txt" ]]; then
-			: >"$home/$list.zsh"
+			: >"$home/$list.zsh.new"
 			continue
 		fi
-		ANTIDOTE_HOME="$home/plugins" zsh -fc \
+		ANTIDOTE_HOME="$stage" zsh -fc \
 			'source "$1/antidote.zsh" && antidote bundle <"$2" >"$3"' \
 			conque "$home/antidote" "$home/$list.txt" "$home/$list.zsh.new"
+	done
+	mkdir -p "$stage"
+	if [[ -e "$home/plugins" ]]; then
+		mv "$home/plugins" "$home/plugins.old"
+	fi
+	mv "$stage" "$home/plugins"
+	rm -rf "$home/plugins.old"
+	# antidote writes absolute paths, with a literal $HOME for paths under the
+	# home directory: point both forms to the final directory.
+	for list in plugins-pre plugins; do
+		content="$(<"$home/$list.zsh.new")"
+		content="${content//"$stage/"/"$home/plugins/"}"
+		if [[ "$stage" == "$HOME"/* ]]; then
+			content="${content//"\$HOME${stage#"$HOME"}/"/"\$HOME${home#"$HOME"}/plugins/"}"
+		fi
+		printf '%s\n' "$content" >"$home/$list.zsh.new"
 		mv "$home/$list.zsh.new" "$home/$list.zsh"
 	done
 }

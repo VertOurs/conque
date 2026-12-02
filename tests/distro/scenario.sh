@@ -48,9 +48,12 @@ expected_extensions() {
 	esac
 }
 
-check_installed() {
+check_log_done() {
 	grep -q 'Done.' "$HOME/.local/state/conque/install.log" || fail "install log written"
 	pass "install log written"
+}
+
+check_installed() {
 	grep -q 'Managed by Conque' "$HOME/.zshrc" || fail "~/.zshrc is managed by Conque"
 	pass "~/.zshrc written"
 	[[ "$(login_shell)" == */zsh ]] || fail "login shell is zsh (got $(login_shell))"
@@ -145,13 +148,35 @@ original_shell="$(login_shell)"
 
 echo "-- first install"
 "$CONQUE" install "${INSTALL_ARGS[@]}" --theme "$THEME" --yes
+check_log_done
 check_installed
 
 echo "-- second run (update)"
 "$CONQUE" install "${INSTALL_ARGS[@]}" --theme "$THEME" --yes
+check_log_done
 check_installed
 same_file "$DATA/state/files/0" /tmp/zshrc.orig || fail "second run keeps the original backup"
 pass "second run keeps the original backup"
+
+echo "-- update without network"
+# zsh without a terminal prints the same harmless notices (zle) every time:
+# the shell after the failed update must print exactly what it printed before.
+before="$(zsh -i -c exit </dev/null 2>&1 >/dev/null)"
+# Downloads and clones go through a proxy that refuses every connection.
+if https_proxy=http://127.0.0.1:9 HTTPS_PROXY=http://127.0.0.1:9 \
+	"$CONQUE" install "${INSTALL_ARGS[@]}" --theme "$THEME" --yes >/tmp/offline.log 2>&1; then
+	fail "an update without network fails"
+fi
+grep -q 'Installation failed at step: zsh plugins' /tmp/offline.log || {
+	cat /tmp/offline.log
+	fail "an update without network fails at the plugins step"
+}
+pass "an update without network fails at the plugins step"
+after="$(zsh -i -c exit </dev/null 2>&1 >/dev/null)"
+[[ "$after" == "$before" ]] || fail "a new zsh starts without error after a failed update ($after)"
+pass "a new zsh starts without error after a failed update"
+grep -q 'Installation failed' "$HOME/.local/state/conque/install.log" || fail "the failed update is in the log"
+check_installed
 
 echo "-- uninstall (installed copy)"
 "$DATA/app/bin/conque" uninstall --yes

@@ -37,7 +37,7 @@ DRIVER
 	run bash "$DRIVER"
 	[ "$status" -eq 7 ]
 	[[ "$output" == *"Installation failed at step: zsh plugins (antidote)"* ]]
-	[[ "$output" == *'Command: ANTIDOTE_HOME="$home/plugins" zsh -fc'* ]]
+	[[ "$output" == *'Command: ANTIDOTE_HOME="$stage" zsh -fc'* ]]
 	[[ "$output" == *"Exit code: 7"* ]]
 	log="$BATS_TEST_TMPDIR/home/.local/state/conque/install.log"
 	[[ "$output" == *"Full log: $log"* ]]

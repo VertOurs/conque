@@ -80,9 +80,52 @@ setup() {
 		echo "source plugin" >"$6"
 	}
 	conque_bundle_plugins zsh-abbr
-	[ ! -s "$(conque_home)/plugins-pre.zsh" ]
+	[ "$(cat "$(conque_home)/plugins-pre.zsh")" = "" ]
 	[ -e "$(conque_home)/plugins-pre.zsh" ]
 	[ "$(cat "$(conque_home)/plugins.zsh")" = "source plugin" ]
 	[ "$(wc -l <"$BATS_TEST_TMPDIR/bundled")" -eq 1 ]
 	grep -q 'plugins.txt$' "$BATS_TEST_TMPDIR/bundled"
+}
+
+@test "plugins are cloned aside and point to the final directory" {
+	home="$(conque_home)"
+	mkdir -p "$home/plugins/old-plugin"
+	# Fake zsh: antidote clones into ANTIDOTE_HOME and writes absolute paths.
+	# Like antidote, it writes paths under the home directory with a literal $HOME.
+	zsh() {
+		mkdir -p "$ANTIDOTE_HOME/github.com/x/y"
+		echo "source \"$ANTIDOTE_HOME/github.com/x/y/y.plugin.zsh\"" >"$6"
+		echo "fpath+=( \"\$HOME${ANTIDOTE_HOME#"$HOME"}/github.com/x/y\" )" >>"$6"
+	}
+	conque_bundle_plugins zsh-autosuggestions zsh-completions
+	[ -d "$home/plugins/github.com/x/y" ]
+	[ ! -e "$home/plugins/old-plugin" ]
+	[ ! -e "$home/plugins.new" ]
+	[ "$(sed -n 1p "$home/plugins.zsh")" = "source \"$home/plugins/github.com/x/y/y.plugin.zsh\"" ]
+	[ "$(sed -n 2p "$home/plugins.zsh")" = "fpath+=( \"\$HOME/.local/share/conque/plugins/github.com/x/y\" )" ]
+	! grep -q 'plugins.new' "$home/plugins-pre.zsh" "$home/plugins.zsh"
+}
+
+@test "a failed plugin update leaves the installed plugins and files in place" {
+	home="$(conque_home)"
+	mkdir -p "$home/plugins/github.com/x/y"
+	echo 'source "installed"' >"$home/plugins.zsh"
+	echo 'fpath+=( "installed" )' >"$home/plugins-pre.zsh"
+	# No network: the first clone works, the second one fails.
+	zsh() {
+		if [[ "$5" == *plugins.txt ]]; then
+			echo "fatal: unable to access github.com" >&2
+			return 128
+		fi
+		mkdir -p "$ANTIDOTE_HOME/partial"
+		echo 'fpath+=( "partial" )' >"$6"
+	}
+	# Strict mode, as in bin/conque: the failed clone stops the update.
+	export -f zsh
+	run bash -c 'set -Eeuo pipefail; source "$CONQUE_ROOT/tests/helpers.bash"; load_core; conque_bundle_plugins zsh-autosuggestions zsh-completions'
+	[ "$status" -eq 128 ]
+	[ -d "$home/plugins/github.com/x/y" ]
+	[ ! -e "$home/plugins/partial" ]
+	[ "$(cat "$home/plugins.zsh")" = 'source "installed"' ]
+	[ "$(cat "$home/plugins-pre.zsh")" = 'fpath+=( "installed" )' ]
 }
