@@ -88,7 +88,7 @@ ui_install() {
 	local -a extensions
 	mapfile -t extensions < <(ui_plan_extensions)
 	((${#extensions[@]})) || exit 1
-	conque_install "${UI_THEME:-$CONQUE_DEFAULT_THEME}" "${extensions[@]}"
+	conque_install_logged "${UI_THEME:-$CONQUE_DEFAULT_THEME}" "${extensions[@]}"
 }
 
 ui_uninstall() {

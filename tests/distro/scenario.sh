@@ -49,6 +49,8 @@ expected_extensions() {
 }
 
 check_installed() {
+	grep -q 'Done.' "$HOME/.local/state/conque/install.log" || fail "install log written"
+	pass "install log written"
 	grep -q 'Managed by Conque' "$HOME/.zshrc" || fail "~/.zshrc is managed by Conque"
 	pass "~/.zshrc written"
 	[[ "$(login_shell)" == */zsh ]] || fail "login shell is zsh (got $(login_shell))"
@@ -146,6 +148,7 @@ pass "~/.zshrc.local untouched"
 [[ "$(login_shell)" == "$original_shell" ]] || fail "login shell restored (got $(login_shell))"
 pass "login shell restored"
 [[ ! -e "$DATA" ]] || fail "Conque data removed"
+[[ ! -e "$HOME/.local/state/conque" ]] || fail "install log removed"
 [[ ! -e "$HOME/.local/share/fonts/conque" ]] || fail "font removed"
 pass "Conque files removed"
 same_file "$HOME/.bashrc" /tmp/bashrc.orig || fail "~/.bashrc untouched after uninstall"

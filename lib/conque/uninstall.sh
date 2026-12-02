@@ -21,6 +21,6 @@ conque_uninstall() {
 		conque_set_login_shell "$shell"
 	fi
 	conque_remove_font
-	rm -rf "$home"
+	rm -rf "$home" "$(dirname "$(conque_log_file)")"
 	conque_info "$(msg step.uninstalled)"
 }

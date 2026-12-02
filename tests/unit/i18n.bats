@@ -54,6 +54,12 @@ setup() {
 	[ "$missing" -eq 0 ]
 }
 
+@test "every install step has a name" {
+	while IFS= read -r phase; do
+		[ -n "${CONQUE_MESSAGES["phase.$phase"]:-}" ]
+	done < <(grep -rhoE 'conque_step [a-z_]+' "$CONQUE_ROOT/lib/conque/install.sh" | awk '{print $2}' | sort -u)
+}
+
 @test "every pack, extension and theme has a description" {
 	for pack in essential comfort full; do
 		[ -n "${CONQUE_MESSAGES["pack.$pack"]:-}" ]

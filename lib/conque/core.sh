@@ -34,6 +34,10 @@ conque_warn() { printf '%s %s\n' "$(msg log.warning)" "$*" >&2; }
 
 conque_die() {
 	printf '%s %s\n' "$(msg log.error)" "$*" >&2
+	# Tells the install error trap that this failure is already explained.
+	if [[ -n "${CONQUE_FAILED_MARK:-}" ]]; then
+		: >"$CONQUE_FAILED_MARK"
+	fi
 	exit 1
 }
 
