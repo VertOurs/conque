@@ -67,10 +67,35 @@ setup() {
 }
 
 @test "themes map to Starship presets" {
-	[ "$(conque_theme_preset icons)" = "nerd-font-symbols" ]
-	[ "$(conque_theme_preset brackets)" = "bracketed-segments" ]
+	[ "$(conque_theme_preset tokyo-night)" = "tokyo-night" ]
+	[ "$(conque_theme_preset minimal)" = "nerd-font-symbols" ]
 	[ "$(conque_theme_preset plain)" = "plain-text-symbols" ]
-	conque_theme_needs_font icons
+	conque_theme_needs_font tokyo-night
 	! conque_theme_needs_font plain
 	! conque_is_theme neon
+	[ "$CONQUE_DEFAULT_THEME" = "tokyo-night" ]
+}
+
+@test "the theme catalog is complete: seven themes in menu order" {
+	[ "$(conque_theme_ids | tr '\n' ' ')" = "tokyo-night gruvbox-rainbow catppuccin-powerline pastel-powerline jetpack minimal plain " ]
+}
+
+@test "every theme uses a preset of the pinned Starship and says if it needs the font" {
+	# tests/fixtures/starship-presets.txt: output of `starship preset --list` on 1.27.0.
+	local id preset font
+	while IFS=$'\t' read -r id preset font _; do
+		grep -qxF "$preset" "$CONQUE_ROOT/tests/fixtures/starship-presets.txt"
+		[[ "$font" == yes || "$font" == no ]]
+	done < <(conque_table themes.tsv)
+	grep -q "Starship $(conque_binary_entry starship | cut -f1)" "$CONQUE_ROOT/tests/fixtures/starship-presets.txt"
+}
+
+@test "icons and brackets become minimal, unknown themes are refused" {
+	[ "$(conque_theme_canonical icons)" = "minimal" ]
+	[ "$(conque_theme_canonical brackets)" = "minimal" ]
+	[ "$(conque_theme_canonical jetpack)" = "jetpack" ]
+	! conque_theme_canonical neon
+	conque_theme_is_former icons
+	! conque_theme_is_former minimal
+	! conque_is_theme icons
 }

@@ -106,7 +106,7 @@ provide() {
 
 @test "icon themes fall back to plain when the font cannot be installed" {
 	conque_install_font() { return 1; }
-	run conque_apply_font icons
+	run conque_apply_font tokyo-night
 	[ "${lines[-1]}" = "plain" ]
 	[[ "$output" == *"plain theme"* ]]
 }
@@ -167,12 +167,12 @@ FAKE
 
 @test "the final message advises the font only for an icon theme with the font installed" {
 	conque_font_installed() { return 0; }
-	[[ "$(conque_done_message icons)" == *"JetBrainsMono Nerd Font"* ]]
+	[[ "$(conque_done_message tokyo-night)" == *"JetBrainsMono Nerd Font"* ]]
 	[[ "$(conque_done_message plain)" != *"Nerd Font"* ]]
 	conque_font_installed() { return 1; }
-	[[ "$(conque_done_message icons)" != *"Nerd Font"* ]]
-	[[ "$(conque_done_message brackets)" != *"Nerd Font"* ]]
-	[[ "$(conque_done_message icons)" == "Done. Open a new terminal to use zsh." ]]
+	[[ "$(conque_done_message tokyo-night)" != *"Nerd Font"* ]]
+	[[ "$(conque_done_message minimal)" != *"Nerd Font"* ]]
+	[[ "$(conque_done_message tokyo-night)" == "Done. Open a new terminal to use zsh." ]]
 }
 
 @test "a failed font download falls back to the plain theme without stopping" {
@@ -182,7 +182,7 @@ FAKE
 	# Strict mode and a failure mark, as in a real install.
 	export -f curl
 	CONQUE_FAILED_MARK="$BATS_TEST_TMPDIR/.failed"
-	run bash -c 'set -Eeuo pipefail; source "$CONQUE_ROOT/tests/helpers.bash"; load_core; CONQUE_FAILED_MARK="$1"; conque_apply_font icons; echo "still running"' _ "$CONQUE_FAILED_MARK"
+	run bash -c 'set -Eeuo pipefail; source "$CONQUE_ROOT/tests/helpers.bash"; load_core; CONQUE_FAILED_MARK="$1"; conque_apply_font tokyo-night; echo "still running"' _ "$CONQUE_FAILED_MARK"
 	[ "$status" -eq 0 ]
 	[ "${lines[-2]}" = "plain" ]
 	[ "${lines[-1]}" = "still running" ]
@@ -203,7 +203,7 @@ FAKE
 			shift
 		done
 	}
-	run conque_apply_font icons
+	run conque_apply_font tokyo-night
 	[ "$status" -eq 0 ]
 	[ "${lines[-1]}" = "plain" ]
 	grep -q 'extraction failed' "$CONQUE_LOG_FILE"

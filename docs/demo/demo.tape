@@ -25,7 +25,7 @@ Type "clear" Enter
 Sleep 500ms
 Show
 
-Type "./conque/bin/conque install --yes --pack full --theme icons"
+Type "./conque/bin/conque install --yes --pack full --theme tokyo-night"
 Sleep 800ms
 Enter
 Wait+Screen@300s /Done\./

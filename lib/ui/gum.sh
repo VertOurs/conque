@@ -13,6 +13,7 @@ ui_has_tty() { [[ -t 0 && -t 1 ]]; }
 
 ui_gum_cleanup() {
 	[[ -n "$UI_GUM_DIR" ]] && rm -rf "$UI_GUM_DIR"
+	[[ -n "${UI_STARSHIP_DIR:-}" ]] && rm -rf "$UI_STARSHIP_DIR"
 	return 0
 }
 
@@ -92,13 +93,35 @@ ui_choose_extensions() {
 		--label-delimiter '|' --selected "${selected[*]}" "${options[@]}"
 }
 
+# The current theme (installed one, else the default) is preselected.
 ui_choose_theme() {
-	local theme
+	local theme current
 	local -a options=()
+	current="$(ui_default_theme)"
 	while IFS= read -r theme; do
-		options+=("$(msg "theme.$theme")|$theme")
+		options+=("$theme: $(msg "theme.$theme")|$theme")
 	done < <(conque_theme_ids)
-	ui_choose "$(msg ui.theme_header)" "${options[@]}"
+	ui_gum choose --header "$(msg ui.theme_header)" --label-delimiter '|' \
+		--selected "$current: $(msg "theme.$current")" "${options[@]}"
+}
+
+# Gallery, menu, then the chosen theme again with "Keep this theme?". Prints
+# the kept theme; fails when the user cancels.
+ui_pick_theme() {
+	local theme keep
+	ui_show_gallery >&2
+	while :; do
+		theme="$(ui_choose_theme)" || return 1
+		[[ -n "$theme" ]] || return 1
+		ui_show_theme "$theme" >&2
+		keep="$(ui_choose "$(msg ui.keep_theme)" "$(msg ui.yes)|keep" "$(msg ui.review_list)|review")" || return 1
+		case "$keep" in
+		keep) break ;;
+		review) ui_show_gallery >&2 ;;
+		*) return 1 ;;
+		esac
+	done
+	printf '%s\n' "$theme"
 }
 
 # Prints the summary shown before confirmation.
@@ -138,7 +161,7 @@ ui_interactive_plan() {
 		esac
 	fi
 	if [[ -z "$UI_THEME" ]]; then
-		theme="$(ui_choose_theme)" || return 1
+		theme="$(ui_pick_theme)" || return 1
 		[[ -n "$theme" ]] || return 1
 		UI_THEME="$theme"
 	fi

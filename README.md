@@ -21,7 +21,7 @@ a Starship prompt, a Nerd Font for icons, and a clean way back.
 
 The demo is recorded from [`docs/demo/demo.tape`](docs/demo/demo.tape) with
 [VHS](https://github.com/charmbracelet/vhs) in a throwaway container: `scripts/demo.sh`
-regenerates it.
+regenerates it, with the theme pictures below.
 
 ## Install
 
@@ -34,7 +34,8 @@ git clone --depth 1 https://github.com/VertOurs/conque.git
 ```
 
 The interactive installer asks
-for a pack (or extensions one by one), a theme, shows a summary and waits for your
+for a pack (or extensions one by one), then shows every theme with its real prompt and
+asks for one, shows a summary and waits for your
 confirmation before writing anything. Then open a new terminal and set its font to
 **JetBrainsMono Nerd Font** if you picked a theme with icons. Conque installs the font but
 never changes your terminal settings.
@@ -43,7 +44,7 @@ Without questions, for scripts:
 
 ```sh
 ./conque/bin/conque install --yes --pack comfort --theme plain
-./conque/bin/conque install --yes --extensions zsh-autosuggestions,fzf-tab --theme icons
+./conque/bin/conque install --yes --extensions zsh-autosuggestions,fzf-tab --theme jetpack
 ```
 
 Running `conque install` again updates to the versions pinned in your copy of Conque.
@@ -68,13 +69,58 @@ downloads it from its author but does not redistribute it.
 
 ## Themes
 
-| Theme | Starship preset | Font |
-| --- | --- | --- |
-| `icons` (default) | `nerd-font-symbols` | JetBrainsMono Nerd Font, installed for you |
-| `brackets` | `bracketed-segments` | JetBrainsMono Nerd Font, installed for you |
-| `plain` | `plain-text-symbols` | none, for terminals without a Nerd Font |
+| Theme | Starship preset | Font | Look |
+| --- | --- | --- | --- |
+| `tokyo-night` (default) | `tokyo-night` | JetBrainsMono Nerd Font, installed for you | Deep blue and violet powerline blocks, easy on the eyes at night. |
+| `gruvbox-rainbow` | `gruvbox-rainbow` | JetBrainsMono Nerd Font, installed for you | A warm retro rainbow in Gruvbox colours, one block per segment. |
+| `catppuccin-powerline` | `catppuccin-powerline` | JetBrainsMono Nerd Font, installed for you | Soft Catppuccin pastels in rounded powerline blocks. |
+| `pastel-powerline` | `pastel-powerline` | JetBrainsMono Nerd Font, installed for you | A gradient of pastel powerline blocks, from pink to blue. |
+| `jetpack` | `jetpack` | JetBrainsMono Nerd Font, installed for you | Light and airy: a short prompt on the left and the details on the right. |
+| `minimal` | `nerd-font-symbols` | JetBrainsMono Nerd Font, installed for you | Sober and readable: plain segments with Nerd Font icons. |
+| `plain` | `plain-text-symbols` | none, for terminals without a Nerd Font | No icons at all: works in any terminal without a special font. |
 
 Every theme shows the git branch, the duration of the last command and its error code.
+The former `icons` and `brackets` themes are still accepted: they become `minimal`, with a
+warning, and an existing install moves to `minimal` on the next run.
+
+To see the themes in your own terminal, with your font, without installing anything:
+
+```sh
+./conque/bin/conque --preview-themes
+```
+
+Squares instead of icons mean that the terminal does not use the JetBrainsMono Nerd Font yet.
+
+Each picture below shows the prompt in a git repository with a modified file, after a
+command that failed after 3 seconds:
+
+**tokyo-night**
+
+![The tokyo-night prompt in a git repository after a command that failed after 3 seconds](docs/demo/themes/tokyo-night.png)
+
+**gruvbox-rainbow**
+
+![The gruvbox-rainbow prompt in a git repository after a command that failed after 3 seconds](docs/demo/themes/gruvbox-rainbow.png)
+
+**catppuccin-powerline**
+
+![The catppuccin-powerline prompt in a git repository after a command that failed after 3 seconds](docs/demo/themes/catppuccin-powerline.png)
+
+**pastel-powerline**
+
+![The pastel-powerline prompt in a git repository after a command that failed after 3 seconds](docs/demo/themes/pastel-powerline.png)
+
+**jetpack**
+
+![The jetpack prompt in a git repository after a command that failed after 3 seconds](docs/demo/themes/jetpack.png)
+
+**minimal**
+
+![The minimal prompt in a git repository after a command that failed after 3 seconds](docs/demo/themes/minimal.png)
+
+**plain**
+
+![The plain prompt in a git repository after a command that failed after 3 seconds](docs/demo/themes/plain.png)
 
 ## Also included
 
@@ -113,7 +159,7 @@ On NixOS, use the flake instead of the installer (which refuses to run there):
           programs.conque = {
             enable = true;
             pack = "comfort";        # or: extensions = [ "fzf-tab" "zsh-autosuggestions" ];
-            theme = "icons";         # icons, brackets or plain
+            theme = "tokyo-night";   # or any theme above
           };
         }
       ];

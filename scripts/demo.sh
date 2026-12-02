@@ -2,7 +2,8 @@
 # SPDX-FileCopyrightText: 2026 Conque contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 #
-# Regenerates docs/demo/demo.gif from docs/demo/demo.tape with the official VHS
+# Regenerates docs/demo/demo.gif (demo.tape) and the theme pictures in
+# docs/demo/themes/ (themes.tape) with the official VHS
 # image, pinned by digest, in a throwaway container. The recording only sees
 # this repository (read-only) and a neutral user and host name: "demo".
 # Needs podman or docker, and network access for the install shown in the demo.
@@ -23,4 +24,4 @@ fi
 "$engine" run --rm --hostname demo --cap-add SYS_ADMIN --entrypoint bash \
 	-v "$root:/src:ro,z" -v "$root/docs/demo:/out:z" \
 	"$VHS_IMAGE" /src/docs/demo/record.sh
-echo "Written: docs/demo/demo.gif"
+echo "Written: docs/demo/demo.gif and docs/demo/themes/*.png"

@@ -28,3 +28,19 @@ setup() {
 	[ -s "$CONQUE_ROOT/docs/demo/demo.gif" ]
 	grep -q '(docs/demo/demo.gif)' "$CONQUE_ROOT/README.md"
 }
+
+@test "the README shows one picture per theme, recorded with the demo" {
+	tape="$CONQUE_ROOT/docs/demo/themes.tape"
+	grep -q '^Type "su - demo" Enter$' "$tape"
+	grep -q 'vhs /src/docs/demo/themes.tape' "$CONQUE_ROOT/docs/demo/record.sh"
+	for theme in $(awk -F '\t' '!/^#/ && NF { print $1 }' "$CONQUE_ROOT/share/themes.tsv"); do
+		grep -q -- "--theme $theme " "$tape"
+		grep -q "^Screenshot themes/$theme.png$" "$tape"
+		[ -s "$CONQUE_ROOT/docs/demo/themes/$theme.png" ]
+		grep -q "(docs/demo/themes/$theme.png)" "$CONQUE_ROOT/README.md"
+	done
+}
+
+@test "the demo uses the default theme" {
+	grep -q -- '--theme tokyo-night"$' "$CONQUE_ROOT/docs/demo/demo.tape"
+}

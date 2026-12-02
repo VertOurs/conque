@@ -130,6 +130,15 @@ conque_apply_font() { # theme
 	printf '%s\n' "$theme"
 }
 
+# Prints the theme of the current install, with former ids (icons, brackets)
+# mapped to their new theme. Prints nothing when Conque is not installed.
+conque_installed_theme() {
+	local theme
+	theme="$(awk -F'\t' '$1 == "theme" { print $2 }' "$(conque_state_dir)/install.tsv" 2>/dev/null)" || return 0
+	[[ -n "$theme" ]] || return 0
+	conque_theme_canonical "$theme" || true
+}
+
 conque_write_install_record() { # theme ids...
 	local theme="$1"
 	shift

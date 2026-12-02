@@ -37,6 +37,12 @@ let
     id = builtins.elemAt columns 0;
     preset = builtins.elemAt columns 1;
     needsFont = builtins.elemAt columns 2 == "yes";
+    # Former theme ids that now mean this one (icons, brackets -> minimal).
+    formerIds =
+      let
+        value = builtins.elemAt columns 3;
+      in
+      if value == "-" then [ ] else lib.splitString "," value;
   }) (readTable ../share/themes.tsv);
 in
 {
@@ -45,6 +51,10 @@ in
   extensionIds = map (e: e.id) extensions;
   themeIds = map (t: t.id) themes;
   themeById = id: lib.findFirst (t: t.id == id) null themes;
+  formerThemeIds = lib.concatMap (t: t.formerIds) themes;
+  # The current id for a theme id or a former one.
+  canonicalTheme =
+    id: (lib.findFirst (t: t.id == id || builtins.elem id t.formerIds) { inherit id; } themes).id;
 
   # "individual" extensions are never part of a pack.
   packExtensions =

@@ -21,7 +21,7 @@ declare -gA CONQUE_I18N_FR=(
 	["error.pin_mismatch"]="%s ne correspond pas à son commit épinglé."
 	["error.zsh_check"]="zsh ne démarre pas avec la nouvelle configuration ; le shell de connexion n'a pas été changé."
 	["error.unknown_pack"]="pack inconnu : %s (essential, comfort ou full)."
-	["error.unknown_theme"]="thème inconnu : %s (icons, brackets ou plain)."
+	["error.unknown_theme"]="thème inconnu : %s (voir conque install --help)."
 	["error.unknown_extension"]="extension inconnue : %s."
 	["error.missing_value"]="l'option %s attend une valeur."
 	["error.needs_yes"]="aucun terminal pour poser les questions : utilisez --yes avec --pack ou --extensions et --theme."
@@ -69,9 +69,6 @@ Votre configuration bash reste intacte."
 	["ext.zsh-abbr"]="Abréviations qui se déploient à l'appui sur espace (licence non commerciale)"
 	["ext.zsh-syntax-highlighting"]="Colore les commandes pendant la frappe : vert si valide et rouge sinon"
 	["ext.zsh-history-substring-search"]="Tapez un morceau de commande puis les flèches pour chercher dans l'historique"
-	["theme.icons"]="icons : Starship avec icônes Nerd Font (installe JetBrainsMono Nerd Font)"
-	["theme.brackets"]="brackets : segments entre crochets avec icônes (installe JetBrainsMono Nerd Font)"
-	["theme.plain"]="plain : texte seul sans police spéciale"
 	["phase.preflight"]="détection du système"
 	["phase.packages"]="paquets de base"
 	["phase.backup"]="sauvegarde de la configuration actuelle"
@@ -101,6 +98,17 @@ Votre configuration bash reste intacte."
 	["restore.item_files"]="suppression des fichiers de Conque (sauvegarde comprise : en dernier)"
 	["restore.backup"]="Sauvegarde : %s (backup.tsv liste chaque fichier et les copies sont dans files/)."
 	["error.pacman_install"]="pacman n'a pas pu installer : %s. Votre base de paquets est sans doute périmée : mettez le système à jour avec « sudo pacman -Syu », puis relancez Conque."
+	["theme.tokyo-night"]="Des blocs powerline bleu nuit et violet, reposants pour les yeux le soir."
+	["theme.gruvbox-rainbow"]="Un arc-en-ciel rétro et chaleureux aux couleurs Gruvbox, un bloc par segment."
+	["theme.catppuccin-powerline"]="Les pastels doux de Catppuccin en blocs powerline arrondis."
+	["theme.pastel-powerline"]="Un dégradé de blocs powerline pastel, du rose au bleu."
+	["theme.jetpack"]="Léger et aéré : une invite courte à gauche et les détails à droite."
+	["theme.minimal"]="Sobre et lisible : des segments simples avec des icônes Nerd Font."
+	["theme.plain"]="Aucune icône : fonctionne dans tout terminal sans police particulière."
+	["warn.theme_renamed"]="le thème « %s » est remplacé par « %s »."
+	["ui.gallery_font_hint"]="Aperçu des thèmes. Des carrés à la place des icônes signifient que votre terminal n'utilise pas encore la police JetBrainsMono Nerd Font."
+	["ui.keep_theme"]="Garder ce thème ?"
+	["ui.review_list"]="Revoir la liste"
 	["cli.usage"]="Utilisation : conque <commande> [options]
 
 Commandes :
@@ -111,7 +119,9 @@ Commandes :
 Options d'install :
   --pack <nom>           essential, comfort ou full
   --extensions <a,b,c>   choisir les extensions une par une au lieu d'un pack
-  --theme <nom>          icons, brackets ou plain
+  --theme <nom>          tokyo-night (par défaut), gruvbox-rainbow, catppuccin-powerline,
+                         pastel-powerline, jetpack, minimal ou plain
+  --preview-themes       affiche l'aperçu des thèmes, puis quitte sans rien installer
   --yes                  ne rien demander, utiliser les options ci-dessus
   -h, --help             affiche cette aide"
 )

@@ -17,7 +17,8 @@ let
   selected = catalog.resolve (
     if cfg.extensions != null then cfg.extensions else catalog.packExtensions cfg.pack
   );
-  theme = catalog.themeById cfg.theme;
+  themeId = catalog.canonicalTheme cfg.theme;
+  theme = catalog.themeById themeId;
 
   fetchPlugin =
     extension:
@@ -62,7 +63,7 @@ let
         export HOME="$TMPDIR"
         source ${../lib/conque/config.sh}
         starship preset ${theme.preset} > starship.toml
-        conque_starship_enable_status starship.toml
+        conque_starship_patch starship.toml
         mv starship.toml "$out"
       '';
 
@@ -96,9 +97,16 @@ in
     };
 
     theme = lib.mkOption {
-      type = lib.types.enum catalog.themeIds;
-      default = "icons";
-      description = "Prompt theme: icons, brackets (both need the Nerd Font, installed by the module) or plain.";
+      type = lib.types.enum (catalog.themeIds ++ catalog.formerThemeIds);
+      default = "tokyo-night";
+      description = "Prompt theme: tokyo-night, gruvbox-rainbow, catppuccin-powerline, pastel-powerline, jetpack, minimal (all need the Nerd Font, installed by the module) or plain. The former icons and brackets themes are accepted and become minimal, with a warning.";
+    };
+
+    resolvedTheme = lib.mkOption {
+      type = lib.types.str;
+      readOnly = true;
+      default = themeId;
+      description = "Theme actually used, after the former theme names are mapped.";
     };
 
     # Read-only, for checks and for users who want to inspect the result.
@@ -111,6 +119,10 @@ in
   };
 
   config = lib.mkIf cfg.enable {
+    warnings = lib.optional (
+      themeId != cfg.theme
+    ) "programs.conque.theme: \"${cfg.theme}\" is now called \"${themeId}\".";
+
     home.packages = [
       pkgs.starship
     ]

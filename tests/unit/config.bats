@@ -147,3 +147,79 @@ setup() {
 	# The installed clones stay in place until the update succeeds.
 	[ -d "$from/github.com/a/kept/.git" ]
 }
+
+# A preset reduced to its top-level lines, then one table.
+preset_file() { # top-level lines...
+	local file="$BATS_TEST_TMPDIR/preset.toml"
+	{
+		printf '%s\n' "$@"
+		printf '\n[git_status]\nformat = "[$all_status]($style)"\n'
+	} >"$file"
+	printf '%s\n' "$file"
+}
+
+@test "a preset format without exit code and duration gets them before the prompt symbol" {
+	# Like tokyo-night: its own format, neither $status nor $cmd_duration.
+	file="$(preset_file '"$schema" = "https://starship.rs/config-schema.json"' 'format = "$directory$git_branch$git_status\n$character"')"
+	conque_starship_patch "$file"
+	grep -qxF 'format = "$directory$git_branch$git_status\n$cmd_duration$status$character"' "$file"
+	! grep -q '^right_format' "$file"
+	grep -qxF 'disabled = false' "$file"
+}
+
+@test "a format without a prompt symbol gets them on the right" {
+	# Like pastel-powerline: no $character in its format.
+	file="$(preset_file 'format = "$directory$git_branch$time"')"
+	conque_starship_keep_status_and_duration "$file"
+	[ "$(head -n 1 "$file")" = 'right_format = "$cmd_duration$status"' ]
+}
+
+@test "only the missing module is added" {
+	# Like catppuccin-powerline: the duration is already in the format.
+	file="$(preset_file 'format = "$directory$cmd_duration$line_break$character"')"
+	conque_starship_keep_status_and_duration "$file"
+	grep -qxF 'format = "$directory$cmd_duration$line_break$status$character"' "$file"
+}
+
+@test "an existing right_format receives the missing module" {
+	file="$(preset_file 'format = "$directory"' 'right_format = "$directory$status"')"
+	conque_starship_keep_status_and_duration "$file"
+	grep -qxF 'right_format = "$directory$status$cmd_duration"' "$file"
+	[ "$(grep -c '^right_format' "$file")" -eq 1 ]
+}
+
+@test "presets with Starship's default format or \$all are left as they are" {
+	file="$(preset_file '"$schema" = "x"')"
+	cp "$file" "$file.orig"
+	conque_starship_keep_status_and_duration "$file"
+	cmp "$file" "$file.orig"
+	file="$(preset_file 'format = "$all"')"
+	cp "$file" "$file.orig"
+	conque_starship_keep_status_and_duration "$file"
+	cmp "$file" "$file.orig"
+}
+
+@test "git_status in a format does not count as the exit code" {
+	file="$(preset_file 'format = "$git_status$cmd_duration$character"')"
+	conque_starship_keep_status_and_duration "$file"
+	grep -qxF 'format = "$git_status$cmd_duration$status$character"' "$file"
+}
+
+@test "a multi-line format with lines starting with [ is read to its end" {
+	# Like catppuccin-powerline: the duration is on a later line of the format.
+	file="$BATS_TEST_TMPDIR/preset.toml"
+	cat >"$file" <<'TOML'
+format = """
+[](red)\
+$directory\
+[](bg:peach fg:red)\
+$cmd_duration\
+$character"""
+
+[cmd_duration]
+format = " in $duration "
+TOML
+	conque_starship_keep_status_and_duration "$file"
+	grep -qxF '$status$character"""' "$file"
+	! grep -q '^right_format' "$file"
+}

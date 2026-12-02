@@ -1,8 +1,15 @@
 # SPDX-FileCopyrightText: 2026 Conque contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 #
-# Themes: Starship presets checked with `starship preset --list` on Starship 1.27.0.
-# Columns: id, starship preset, needs a Nerd Font (yes|no)
-icons	nerd-font-symbols	yes
-brackets	bracketed-segments	yes
-plain	plain-text-symbols	no
+# Themes, in the order of the menu and the gallery. Each one is a Starship
+# preset, checked with `starship preset --list` on the pinned Starship 1.27.0.
+# "needs font" is yes when the preset prints Nerd Font glyphs (private use
+# area), checked on the output of `starship preset <name>`.
+# Columns: id, starship preset, needs a Nerd Font (yes|no), former ids (or -)
+tokyo-night	tokyo-night	yes	-
+gruvbox-rainbow	gruvbox-rainbow	yes	-
+catppuccin-powerline	catppuccin-powerline	yes	-
+pastel-powerline	pastel-powerline	yes	-
+jetpack	jetpack	yes	-
+minimal	nerd-font-symbols	yes	icons,brackets
+plain	plain-text-symbols	no	-

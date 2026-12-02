@@ -9,6 +9,7 @@ UI_PACK=""
 UI_EXTENSIONS=""
 UI_THEME=""
 UI_YES=0
+UI_PREVIEW_ONLY=0
 
 ui_usage() {
 	msg cli.usage
@@ -41,6 +42,10 @@ ui_parse_install_options() {
 			UI_YES=1
 			shift
 			;;
+		--preview-themes)
+			UI_PREVIEW_ONLY=1
+			shift
+			;;
 		-h | --help)
 			ui_usage
 			exit 0
@@ -54,9 +59,67 @@ ui_parse_install_options() {
 	if [[ -n "$UI_PACK" ]] && ! conque_is_pack "$UI_PACK"; then
 		conque_die "$(msg error.unknown_pack "$UI_PACK")"
 	fi
-	if [[ -n "$UI_THEME" ]] && ! conque_is_theme "$UI_THEME"; then
-		conque_die "$(msg error.unknown_theme "$UI_THEME")"
+	if [[ -n "$UI_THEME" ]]; then
+		ui_resolve_theme_option
 	fi
+}
+
+# --theme accepts the former ids icons and brackets, with a warning.
+ui_resolve_theme_option() {
+	local theme
+	theme="$(conque_theme_canonical "$UI_THEME")" || conque_die "$(msg error.unknown_theme "$UI_THEME")"
+	if [[ "$theme" != "$UI_THEME" ]]; then
+		conque_warn "$(msg warn.theme_renamed "$UI_THEME" "$theme")"
+		UI_THEME="$theme"
+	fi
+}
+
+# Theme used without a --theme option: the installed one (a rerun keeps it,
+# former ids becoming their new theme), else the default.
+ui_default_theme() {
+	local theme
+	theme="$(conque_installed_theme)"
+	printf '%s\n' "${theme:-$CONQUE_DEFAULT_THEME}"
+}
+
+# Pinned Starship used by the theme previews: the installed one if it is the
+# pinned version, else a verified download into a temporary directory, deleted
+# on exit (see ui_gum_cleanup).
+UI_STARSHIP=""
+UI_STARSHIP_DIR=""
+ui_starship_ensure() {
+	[[ -n "$UI_STARSHIP" ]] && return 0
+	if conque_binary_current starship "$(conque_bin_dir)"; then
+		UI_STARSHIP="$(conque_bin_dir)/starship"
+		return 0
+	fi
+	UI_STARSHIP_DIR="$(mktemp -d)"
+	trap ui_gum_cleanup EXIT
+	conque_install_binary starship "$UI_STARSHIP_DIR"
+	UI_STARSHIP="$UI_STARSHIP_DIR/starship"
+}
+
+ui_term_width() {
+	local width
+	width="$(tput cols 2>/dev/null)" || width=""
+	printf '%s\n' "${width:-${COLUMNS:-80}}"
+}
+
+# One theme: its name, its sentence and its real prompt.
+ui_show_theme() { # theme
+	printf '\n\033[1m%s\033[0m  %s\n' "$1" "$(msg "theme.$1")"
+	conque_theme_preview "$1" "$UI_STARSHIP" "$(ui_term_width)"
+}
+
+# Every theme, in menu order, after a note about the font.
+ui_show_gallery() {
+	local theme
+	ui_starship_ensure
+	printf '%s\n' "$(msg ui.gallery_font_hint)"
+	while IFS= read -r theme; do
+		ui_show_theme "$theme"
+	done < <(conque_theme_ids)
+	printf '\n'
 }
 
 # Prints the resolved extension list of the plan, one per line.
@@ -74,8 +137,18 @@ ui_plan_extensions() {
 	printf '%s\n' "$unknown"
 }
 
+# --preview-themes: the gallery only. Nothing is installed or written; the
+# pinned Starship, if not installed, goes to a temporary directory.
+ui_preview_themes() {
+	ui_show_gallery
+}
+
 ui_install() {
 	ui_parse_install_options "$@"
+	if ((UI_PREVIEW_ONLY)); then
+		ui_preview_themes
+		return 0
+	fi
 	if ((! UI_YES)); then
 		ui_has_tty || conque_die "$(msg error.needs_yes)"
 		# Refuse unsupported systems before asking any question.
@@ -88,7 +161,7 @@ ui_install() {
 	local -a extensions
 	mapfile -t extensions < <(ui_plan_extensions)
 	((${#extensions[@]})) || exit 1
-	conque_run_logged install conque_install "${UI_THEME:-$CONQUE_DEFAULT_THEME}" "${extensions[@]}"
+	conque_run_logged install conque_install "${UI_THEME:-$(ui_default_theme)}" "${extensions[@]}"
 	ui_gum_keep
 }
 
@@ -123,6 +196,7 @@ ui_main() {
 	"" | -h | --help | help) ui_usage ;;
 	version | --version) printf 'conque %s\n' "$CONQUE_VERSION" ;;
 	install) ui_install "$@" ;;
+	--preview-themes) ui_preview_themes ;;
 	uninstall) ui_uninstall "$@" ;;
 	*) conque_die "$(msg error.unknown_command "$command")" ;;
 	esac

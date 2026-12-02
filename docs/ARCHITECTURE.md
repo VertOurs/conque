@@ -21,6 +21,7 @@ lib/conque/             core: no questions, no gum, plain messages on stderr
   system.sh             base packages, login shell, Nerd Font
   backup.sh             one-time backup and restore
   config.sh             antidote bundle lists, config.zsh, ~/.zshrc, Starship config
+  preview.sh            theme previews: real Starship prompts in a temporary git repository
   install.sh            install and update orchestration
   uninstall.sh          restore and cleanup
 share/

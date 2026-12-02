@@ -11,6 +11,27 @@ uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- Five colored themes from the Starship presets: `tokyo-night` (the new default),
+  `gruvbox-rainbow`, `catppuccin-powerline`, `pastel-powerline` and `jetpack`, plus
+  `minimal` (Nerd Font symbols) and `plain`. Each one has a sentence in English and French.
+- Theme gallery before the theme menu: every theme with its real prompt rendered by the
+  pinned Starship, then "Keep this theme?" (Yes / Review the list).
+- `conque --preview-themes` shows the gallery and quits without installing or writing
+  anything.
+- README gallery with one picture per theme, recorded with VHS in the demo container
+  (`scripts/demo.sh`).
+
+### Changed
+
+- The `icons` and `brackets` themes are replaced by `minimal`. Both names are still
+  accepted, by the installer and the Home Manager module, with a warning; an existing
+  install moves to `minimal` on the next run.
+- Every theme shows the duration and the exit code of the last command: they are added
+  before the prompt symbol when a preset leaves them out.
+- The demo GIF uses the `tokyo-night` theme.
+
 ## [0.1.0] - 2026-12-02
 
 ### Added

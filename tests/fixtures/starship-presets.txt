@@ -1,0 +1,17 @@
+# SPDX-FileCopyrightText: 2026 Conque contributors
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# Output of `starship preset --list` on Starship 1.27.0, the pinned version.
+bracketed-segments
+catppuccin-powerline
+gruvbox-rainbow
+jetpack
+nerd-font-symbols
+no-empty-icons
+no-nerd-font
+no-runtime-versions
+pastel-powerline
+plain-text-symbols
+pure-preset
+tokyo-night
+

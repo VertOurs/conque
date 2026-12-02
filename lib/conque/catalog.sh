@@ -7,7 +7,7 @@
 # shellcheck disable=SC2034 # defaults read by the interface layer
 readonly CONQUE_DEFAULT_PACK="essential"
 # shellcheck disable=SC2034
-readonly CONQUE_DEFAULT_THEME="icons"
+readonly CONQUE_DEFAULT_THEME="tokyo-night"
 
 # Prints the data lines of a share/ table, without comments.
 conque_table() {
@@ -99,6 +99,20 @@ conque_is_theme() {
 
 conque_theme_preset() {
 	conque_table themes.tsv | awk -F'\t' -v id="$1" '$1 == id { print $2 }'
+}
+
+# Prints the current id of a theme id or of a former one (icons, brackets).
+# Fails for an unknown id.
+conque_theme_canonical() { # id
+	conque_table themes.tsv | awk -F'\t' -v id="$1" '
+		$1 == id { print $1; found = 1; exit }
+		$4 != "-" { n = split($4, old, ","); for (i = 1; i <= n; i++) if (old[i] == id) { print $1; found = 1; exit } }
+		END { exit !found }'
+}
+
+# True for a former theme id that now maps to another theme.
+conque_theme_is_former() { # id
+	! conque_is_theme "$1" && conque_theme_canonical "$1" >/dev/null
 }
 
 conque_theme_needs_font() {
