@@ -7,8 +7,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 ## Resume here
 
-- Current milestone: 3 (gum interface) committed, waiting for CI; milestone 4 (NixOS) next.
-- Next step: Home Manager module with packs and themes.
+- Current milestone: 4 (NixOS) committed, waiting for CI; milestone 5 (polish) next.
+- Next step: README, CHANGELOG, cleanup, run report.
 - Details: `docs/internal/STATE.md`.
 
 ## v1
@@ -34,8 +34,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 ### Milestone 3: gum interface
 
-- [ ] Pinned gum, pack or per-extension menus with explanations
-- [ ] Theme menu, summary and confirmation, English and French
+- [x] Pinned gum, pack or per-extension menus with explanations
+- [x] Theme menu, summary and confirmation, English and French
 
 ### Milestone 4: NixOS
 
