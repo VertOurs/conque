@@ -11,6 +11,8 @@ uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-02
+
 ### Added
 
 - Five colored themes from the Starship presets: `tokyo-night` (the new default),
@@ -79,5 +81,6 @@ uses [Semantic Versioning](https://semver.org/).
 - A rerun needs no sudo when nothing is missing (`usermod` is found in `/usr/sbin` on Debian
   and Ubuntu).
 
-[Unreleased]: https://github.com/VertOurs/conque/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/VertOurs/conque/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/VertOurs/conque/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/VertOurs/conque/releases/tag/v0.1.0

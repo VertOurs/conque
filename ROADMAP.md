@@ -9,8 +9,9 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 - v0.1.0 released on 2026-12-02 (tag `v0.1.0`, GitHub release): milestones 0 to 5 done,
   manual test on a real Fedora 44 GNOME desktop, pre-release review fixed, CI green.
-- 0.2.0 in progress: Starship themes with a preview gallery (`feat/themes-preview`).
-- Then: maintenance only (pinned version bumps, bug fixes).
+- v0.2.0 released on 2026-12-02 (tag `v0.2.0`, GitHub release): Starship themes with a
+  preview gallery, `tokyo-night` by default.
+- Next step: maintenance only (pinned version bumps, bug fixes).
 - Details: `docs/internal/STATE.md`.
 
 ## v1
@@ -62,7 +63,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 - [x] `conque --preview-themes`
 - [x] README gallery recorded with VHS
 - [x] Home Manager module with the same themes and aliases
-- [ ] Release 0.2.0
+- [x] Release 0.2.0
 
 ## Out of scope
 
