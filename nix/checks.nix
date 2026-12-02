@@ -1,7 +1,8 @@
 # SPDX-FileCopyrightText: 2026 Conque contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
 #
-# Builds a Home Manager configuration that uses the module.
+# Flake checks: one Home Manager configuration per pack, each started in an
+# interactive zsh inside the build sandbox, which has no network.
 {
   pkgs,
   home-manager,
@@ -18,11 +19,105 @@ let
           home.username = "conque";
           home.homeDirectory = "/home/conque";
           home.stateVersion = "26.11";
-          programs.conque = settings;
+          programs.conque = settings // {
+            enable = true;
+          };
         }
       ];
     }).activationPackage;
+
+  # Starts zsh with the generated ~/.zshrc and runs the same checks as the containers.
+  checkShell =
+    name: settings: expected: extraChecks:
+    let
+      home = mkHome settings;
+    in
+    pkgs.runCommand "conque-check-${name}" { nativeBuildInputs = [ pkgs.zsh ]; } ''
+      export HOME="$TMPDIR/home" TERM=dumb
+      mkdir -p "$HOME"
+      cp ${home}/home-files/.zshrc "$HOME/.zshrc"
+      echo 'export CONQUE_LOCAL_OK=1' > "$HOME/.zshrc.local"
+      export PATH="${home}/home-path/bin:$PATH"
+
+      check() {
+        if zsh -i -c "$2" </dev/null >/dev/null 2>&1; then
+          echo "ok: $1"
+        else
+          echo "FAIL: $1"
+          zsh -i -c "$2" </dev/null || true
+          exit 1
+        fi
+      }
+
+      check "features" '[[ "''${CONQUE_FEATURES[*]}" == "${expected}" ]]'
+      check "history" '[[ -o sharehistory && -o histignorealldups && -o histignorespace ]]'
+      check "starship prompt" '[[ $PROMPT == *starship* ]]'
+      check "status module" 'grep -A1 "^\[status\]" "$STARSHIP_CONFIG" | grep -q "disabled = false"'
+      check "mkcd and extract" '(( $+functions[mkcd] && $+functions[extract] ))'
+      check "zshrc.local" '[[ $CONQUE_LOCAL_OK == 1 ]]'
+      ${extraChecks}
+      touch "$out"
+    '';
+  essentialChecks = ''
+    check "autosuggestions" '(( $+functions[_zsh_autosuggest_start] ))'
+    check "syntax highlighting" '(( $+functions[_zsh_highlight] ))'
+    check "history substring search" '(( $+functions[history-substring-search-up] ))'
+    check "completions" '[[ ''${(j: :)fpath} == *zsh-completions*/src* ]]'
+  '';
 in
 {
-  default = mkHome { enable = true; };
+  essential =
+    checkShell "essential"
+      {
+        pack = "essential";
+        theme = "icons";
+      }
+      "zsh-completions zsh-autosuggestions zsh-syntax-highlighting zsh-history-substring-search"
+      essentialChecks;
+
+  comfort =
+    checkShell "comfort"
+      {
+        pack = "comfort";
+        theme = "brackets";
+      }
+      "zsh-completions fzf fzf-tab zoxide zsh-autosuggestions zsh-syntax-highlighting zsh-history-substring-search"
+      (
+        essentialChecks
+        + ''
+          check "fzf-tab" '(( $+functions[enable-fzf-tab] ))'
+          check "zoxide" '(( $+functions[z] ))'
+        ''
+      );
+
+  full =
+    checkShell "full"
+      {
+        pack = "full";
+        theme = "plain";
+      }
+      "zsh-completions fzf fzf-tab zoxide eza bat zsh-autosuggestions zsh-abbr zsh-syntax-highlighting zsh-history-substring-search"
+      (
+        essentialChecks
+        + ''
+          check "eza" '[[ $(alias ls) == *eza* ]]'
+          check "bat" '[[ $(alias cat) == *bat* ]]'
+          check "zsh-abbr" '(( $+functions[abbr] ))'
+        ''
+      );
+
+  custom =
+    checkShell "custom"
+      {
+        extensions = [
+          "fzf-tab"
+          "zsh-autosuggestions"
+        ];
+        theme = "plain";
+      }
+      "fzf fzf-tab zsh-autosuggestions"
+      ''
+        check "fzf-tab" '(( $+functions[enable-fzf-tab] ))'
+        check "autosuggestions" '(( $+functions[_zsh_autosuggest_start] ))'
+      '';
 }
