@@ -96,13 +96,13 @@ in
         pack = "full";
         theme = "plain";
       }
-      "zsh-completions fzf fzf-tab zoxide eza bat zsh-autosuggestions zsh-abbr zsh-syntax-highlighting zsh-history-substring-search"
+      "zsh-completions fzf fzf-tab zoxide eza bat zsh-autosuggestions zsh-syntax-highlighting zsh-history-substring-search"
       (
         essentialChecks
         + ''
           check "eza" '[[ $(alias ls) == *eza* ]]'
           check "bat" '[[ $(alias cat) == *bat* ]]'
-          check "zsh-abbr" '(( $+functions[abbr] ))'
+          check "zsh-abbr not in the pack" '(( ! $+functions[abbr] ))'
         ''
       );
 
@@ -112,12 +112,14 @@ in
         extensions = [
           "fzf-tab"
           "zsh-autosuggestions"
+          "zsh-abbr"
         ];
         theme = "plain";
       }
-      "fzf fzf-tab zsh-autosuggestions"
+      "fzf fzf-tab zsh-autosuggestions zsh-abbr"
       ''
         check "fzf-tab" '(( $+functions[enable-fzf-tab] ))'
         check "autosuggestions" '(( $+functions[_zsh_autosuggest_start] ))'
+        check "zsh-abbr" '(( $+functions[abbr] ))'
       '';
 }

@@ -37,9 +37,10 @@ update; it never overwrites the first backup.
 | --- | --- |
 | essential | zsh-autosuggestions, zsh-syntax-highlighting, zsh-completions, zsh-history-substring-search |
 | comfort | essential + fzf, fzf-tab, zoxide |
-| full | comfort + eza, bat, zsh-abbr |
+| full | comfort + eza, bat |
 
 Choosing extensions one by one adds required dependencies (fzf-tab needs fzf).
+zsh-abbr is offered only one by one, never in a pack, because of its non-commercial license.
 
 ## Themes
 

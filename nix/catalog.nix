@@ -46,8 +46,12 @@ in
   themeIds = map (t: t.id) themes;
   themeById = id: lib.findFirst (t: t.id == id) null themes;
 
+  # "individual" extensions are never part of a pack.
   packExtensions =
-    pack: map (e: e.id) (lib.filter (e: packRank.${e.pack} <= packRank.${pack}) extensions);
+    pack:
+    map (e: e.id) (
+      lib.filter (e: e.pack != "individual" && packRank.${e.pack} <= packRank.${pack}) extensions
+    );
 
   # Adds dependencies and returns the catalog entries in load order.
   resolve =

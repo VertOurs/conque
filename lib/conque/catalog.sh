@@ -54,6 +54,8 @@ conque_pack_extensions() {
 	local rank
 	rank="$(conque_pack_rank "$1")" || return 1
 	conque_table extensions.tsv | while IFS=$'\t' read -r id pack _; do
+		# "individual" extensions are never part of a pack.
+		[[ "$pack" == individual ]] && continue
 		if (($(conque_pack_rank "$pack") <= rank)); then
 			printf '%s\n' "$id"
 		fi

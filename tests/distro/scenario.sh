@@ -35,7 +35,7 @@ expected_extensions() {
 	case "$PACK" in
 	essential) echo "zsh-completions zsh-autosuggestions zsh-syntax-highlighting zsh-history-substring-search" ;;
 	comfort) echo "zsh-completions fzf fzf-tab zoxide zsh-autosuggestions zsh-syntax-highlighting zsh-history-substring-search" ;;
-	full) echo "zsh-completions fzf fzf-tab zoxide eza bat zsh-autosuggestions zsh-abbr zsh-syntax-highlighting zsh-history-substring-search" ;;
+	full) echo "zsh-completions fzf fzf-tab zoxide eza bat zsh-autosuggestions zsh-syntax-highlighting zsh-history-substring-search" ;;
 	esac
 }
 
@@ -66,7 +66,7 @@ check_installed() {
 	if [[ "$PACK" == full ]]; then
 		zsh_check "eza" '(( $+commands[eza] )) && [[ $(alias ls) == *eza* ]]'
 		zsh_check "bat" '(( $+commands[bat] )) && [[ $(alias cat) == *bat* ]]'
-		zsh_check "zsh-abbr" '(( $+functions[abbr] ))'
+		zsh_check "zsh-abbr not in the pack" '(( ! $+functions[abbr] ))'
 	fi
 	if [[ "$THEME" == plain ]]; then
 		[[ ! -d "$HOME/.local/share/fonts/conque" ]] || fail "no font for the plain theme"

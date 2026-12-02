@@ -2,7 +2,8 @@
 # SPDX-License-Identifier: GPL-3.0-or-later
 #
 # Extension catalog. Line order is load order.
-# Columns: id, pack (smallest pack that includes it), kind (plugin|fpath|bin),
+# Columns: id, pack (smallest pack that includes it, or "individual" for extensions
+#          offered only one by one), kind (plugin|fpath|bin),
 #          source (owner/repo for plugins, binary name otherwise), version,
 #          pin (full commit SHA for plugins, - otherwise), requires (comma list or -)
 zsh-completions	essential	fpath	zsh-users/zsh-completions	0.36.0	28c5bdcaf81bb89e56d0df8267d822c3b8aed9e0	-
@@ -12,6 +13,6 @@ zoxide	comfort	bin	zoxide	0.10.0	-	-
 eza	full	bin	eza	0.23.5	-	-
 bat	full	bin	bat	0.27.0	-	-
 zsh-autosuggestions	essential	plugin	zsh-users/zsh-autosuggestions	0.7.1	e52ee8ca55bcc56a17c828767a3f98f22a68d4eb	-
-zsh-abbr	full	plugin	olets/zsh-abbr	6.5.2	4facba32711875fb2049720a0f6d6d5c3b56b986	-
+zsh-abbr	individual	plugin	olets/zsh-abbr	6.5.2	4facba32711875fb2049720a0f6d6d5c3b56b986	-
 zsh-syntax-highlighting	essential	plugin	zsh-users/zsh-syntax-highlighting	0.8.0	db085e4661f6aafd24e5acb5b2e17e4dd5dddf3e	-
 zsh-history-substring-search	essential	plugin	zsh-users/zsh-history-substring-search	1.1.0	400e58a87f72ecec14f783fbd29bc6be4ff1641c	-

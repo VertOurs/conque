@@ -13,8 +13,17 @@ setup() {
 	full="$(conque_pack_extensions full | sort | tr '\n' ' ')"
 	[ "$essential" = "zsh-autosuggestions zsh-completions zsh-history-substring-search zsh-syntax-highlighting " ]
 	[ "$comfort" = "fzf fzf-tab zoxide zsh-autosuggestions zsh-completions zsh-history-substring-search zsh-syntax-highlighting " ]
-	[ "$(conque_pack_extensions full | wc -l)" -eq 10 ]
-	[[ "$full" == *"bat eza fzf"* && "$full" == *zsh-abbr* ]]
+	[ "$(conque_pack_extensions full | wc -l)" -eq 9 ]
+	[[ "$full" == *"bat eza fzf"* ]]
+}
+
+@test "zsh-abbr is offered only one by one, never in a pack" {
+	[ "$(conque_extension_field zsh-abbr pack)" = "individual" ]
+	for pack in essential comfort full; do
+		! conque_pack_extensions "$pack" | grep -qx zsh-abbr
+	done
+	run conque_resolve_extensions zsh-abbr
+	[ "$output" = "zsh-abbr" ]
 }
 
 @test "unknown pack is rejected" {
