@@ -59,3 +59,5 @@ uses [Semantic Versioning](https://semver.org/).
   are reused; only new or changed plugins are cloned.
 - Debian and Ubuntu: `usermod` is found in `/usr/sbin` although it is not in a normal user's
   PATH, so a second run no longer installs packages with sudo.
+- README demo (GIF) recorded with VHS from `docs/demo/demo.tape` in a throwaway container;
+  `scripts/demo.sh` regenerates it with the official image pinned by digest.

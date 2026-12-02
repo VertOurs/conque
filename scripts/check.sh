@@ -83,7 +83,7 @@ check_spdx() {
 			echo "missing SPDX header: $f"
 			bad=1
 		fi
-	done < <(repo_files | grep -E '\.(sh|bash|bats|zsh|nix|ya?ml|tsv|toml)$|^bin/conque$|^scripts/pre-commit$|(^|/)Dockerfile$' || true)
+	done < <(repo_files | grep -E '\.(sh|bash|bats|zsh|nix|ya?ml|tsv|toml|tape)$|^bin/conque$|^scripts/pre-commit$|(^|/)Dockerfile$' || true)
 	((bad == 0)) || fail spdx
 }
 
