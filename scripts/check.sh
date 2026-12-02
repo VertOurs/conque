@@ -10,7 +10,7 @@ set -Eeuo pipefail
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 readonly ROOT
 # Coverage threshold for lib/, decided in docs/adr/0005-coverage-threshold.md.
-readonly COVERAGE_MIN=60
+readonly COVERAGE_MIN=80
 
 cd "$ROOT"
 export PATH="$ROOT/.tools/bin:$PATH"

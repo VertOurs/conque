@@ -17,7 +17,7 @@ are covered by `scripts/test-distros.sh`, not by the unit tests that kcov measur
 ## Decision
 
 - `scripts/check.sh` measures the line coverage of `lib/` produced by the unit tests when
-  kcov is installed, and fails below **60 %**.
+  kcov is installed, and fails below **80 %**.
 - kcov is not packaged for Ubuntu 24.04, so CI runs `scripts/check.sh` inside the official
   kcov image (Debian based), pinned by digest. Locally, coverage is skipped with a message
   when kcov is missing.
@@ -25,5 +25,6 @@ are covered by `scripts/test-distros.sh`, not by the unit tests that kcov measur
 
 ## Consequences
 
-- 60 % leaves room for the privileged and network paths while forcing tests on the logic
-  (detection, catalog, planning, rendering, backup and restore).
+- The threshold started at 60 % and was raised to 80 % after v1 measured 94 %. It leaves
+  room for the privileged and network paths while forcing tests on the logic (detection,
+  catalog, planning, rendering, backup and restore).
