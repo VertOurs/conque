@@ -159,7 +159,7 @@ On NixOS, use the flake instead of the installer (which refuses to run there):
           programs.conque = {
             enable = true;
             pack = "comfort";        # or: extensions = [ "fzf-tab" "zsh-autosuggestions" ];
-            theme = "icons";         # icons, brackets or plain
+            theme = "tokyo-night";   # or any theme above
           };
         }
       ];

@@ -9,9 +9,10 @@
   module,
 }:
 let
-  mkHome =
+  inherit (pkgs) lib;
+  mkConfiguration =
     settings:
-    (home-manager.lib.homeManagerConfiguration {
+    home-manager.lib.homeManagerConfiguration {
       inherit pkgs;
       modules = [
         module
@@ -24,7 +25,22 @@ let
           };
         }
       ];
-    }).activationPackage;
+    };
+  mkHome = settings: (mkConfiguration settings).activationPackage;
+
+  # Evaluates a configuration with a former theme name: it must resolve to
+  # minimal, with a warning, like the Bash installer.
+  aliasCheck =
+    former:
+    let
+      config = (mkConfiguration { theme = former; }).config;
+      ok =
+        config.programs.conque.resolvedTheme == "minimal"
+        && builtins.any (w: lib.hasInfix "\"${former}\" is now called \"minimal\"" w) config.warnings;
+    in
+    pkgs.runCommand "conque-check-theme-${former}" { } (
+      if ok then "touch $out" else "echo 'theme ${former} does not map to minimal'; exit 1"
+    );
 
   # Starts zsh with the generated ~/.zshrc and runs the same checks as the containers.
   checkShell =
@@ -66,6 +82,9 @@ let
   '';
 in
 {
+  theme-icons = aliasCheck "icons";
+  theme-brackets = aliasCheck "brackets";
+
   essential =
     checkShell "essential"
       {
