@@ -1,0 +1,19 @@
+# SPDX-FileCopyrightText: 2026 Conque contributors
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# Pinned downloads, verified by SHA-256 before use (docs/adr/0003).
+# Digests: GitHub release asset digests, checked 2026-12-02.
+# Columns: name, kind (bin|font), version, arch (x86_64|aarch64|any), sha256, url
+gum	bin	2.0.2	x86_64	d842e06d93dbed90af48cb8dd10698db6f22e331fc40346bb37bbc753109edc2	https://github.com/charmbracelet/gum/releases/download/v2.0.2/gum_2.0.2_Linux_x86_64.tar.gz
+gum	bin	2.0.2	aarch64	8ebf8b54ec1e8c81f2bb58b59ff9b70998186a4d11375f0cf357b80e0ccfa1d5	https://github.com/charmbracelet/gum/releases/download/v2.0.2/gum_2.0.2_Linux_arm64.tar.gz
+starship	bin	1.27.0	x86_64	10c8eb4cb3b761d9bf59ea828444c2dab36c900b7d69a69e08814b286969df89	https://github.com/starship/starship/releases/download/v1.27.0/starship-x86_64-unknown-linux-musl.tar.gz
+starship	bin	1.27.0	aarch64	341f5cbf24699fa0b27ec88965ad25f862ea09e15d35a543fd6ffdff1d2aa00d	https://github.com/starship/starship/releases/download/v1.27.0/starship-aarch64-unknown-linux-musl.tar.gz
+fzf	bin	0.75.0	x86_64	0d6640f83582d991cf429754baad64b07e3a4e439a6019670f4b91da1314141c	https://github.com/junegunn/fzf/releases/download/v0.75.0/fzf-0.75.0-linux_amd64.tar.gz
+fzf	bin	0.75.0	aarch64	bd0717badb6a5620387e014bb94209aac4d9eab6ab77b5348eabb0833aeb4d59	https://github.com/junegunn/fzf/releases/download/v0.75.0/fzf-0.75.0-linux_arm64.tar.gz
+zoxide	bin	0.10.0	x86_64	2d93385b99f3e82cf2701609a1bffcad863fbeb75aa3fe7eb6be4d29be68b1ae	https://github.com/ajeetdsouza/zoxide/releases/download/v0.10.0/zoxide-0.10.0-x86_64-unknown-linux-musl.tar.gz
+zoxide	bin	0.10.0	aarch64	f1f16c5d6298d63dee467eedea1cdcd8490e43e493bea43acd416dc9033ef641	https://github.com/ajeetdsouza/zoxide/releases/download/v0.10.0/zoxide-0.10.0-aarch64-unknown-linux-musl.tar.gz
+eza	bin	0.23.5	x86_64	e06eebab74b73d6b7d51a796a353824b001bea82df077706382e100815d28904	https://github.com/eza-community/eza/releases/download/v0.23.5/eza_x86_64-unknown-linux-musl.tar.gz
+eza	bin	0.23.5	aarch64	40b87ae8628aa2ff0f0d2dc24ab52f689631366385c3da630bae745671fd71ec	https://github.com/eza-community/eza/releases/download/v0.23.5/eza_aarch64-unknown-linux-gnu.tar.gz
+bat	bin	0.27.0	x86_64	350b244087c555d316f82c3c2ee45e3273b4dac2530890be892452eb8aa3d22c	https://github.com/sharkdp/bat/releases/download/v0.27.0/bat-v0.27.0-x86_64-unknown-linux-musl.tar.gz
+bat	bin	0.27.0	aarch64	4a071fc6bcf3cd6eca70981b172cf0f0e25ba8caa286daddaf4303576172f9bd	https://github.com/sharkdp/bat/releases/download/v0.27.0/bat-v0.27.0-aarch64-unknown-linux-musl.tar.gz
+nerd-font	font	3.5.1	any	04d5e8f903693f9dd13e16f867e994834e681eb3c72c0d337a770dcda09010cf	https://github.com/ryanoasis/nerd-fonts/releases/download/v3.5.1/JetBrainsMono.tar.xz
