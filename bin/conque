@@ -15,6 +15,8 @@ for module in core i18n os catalog fetch system backup config install uninstall;
 done
 # shellcheck source=lib/ui/cli.sh
 source "$CONQUE_ROOT/lib/ui/cli.sh"
+# shellcheck source=lib/ui/gum.sh
+source "$CONQUE_ROOT/lib/ui/gum.sh"
 
 conque_i18n_load
 conque_load_adapters

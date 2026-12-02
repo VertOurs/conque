@@ -77,7 +77,11 @@ ui_plan_extensions() {
 ui_install() {
 	ui_parse_install_options "$@"
 	if ((! UI_YES)); then
-		conque_die "$(msg error.needs_yes)"
+		ui_has_tty || conque_die "$(msg error.needs_yes)"
+		if ! ui_interactive_plan; then
+			conque_info "$(msg ui.cancelled)"
+			return 0
+		fi
 	fi
 	local -a extensions
 	mapfile -t extensions < <(ui_plan_extensions)
@@ -86,9 +90,13 @@ ui_install() {
 }
 
 ui_uninstall() {
+	local yes=0
 	while (($#)); do
 		case "$1" in
-		-y | --yes) shift ;;
+		-y | --yes)
+			yes=1
+			shift
+			;;
 		-h | --help)
 			ui_usage
 			exit 0
@@ -96,6 +104,12 @@ ui_uninstall() {
 		*) conque_die "$(msg error.unknown_option "$1")" ;;
 		esac
 	done
+	if ((! yes)) && conque_is_installed && ui_has_tty; then
+		if ! ui_interactive_uninstall_confirm; then
+			conque_info "$(msg ui.cancelled)"
+			return 0
+		fi
+	fi
 	conque_uninstall
 }
 

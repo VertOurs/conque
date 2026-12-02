@@ -1,0 +1,117 @@
+#!/usr/bin/env bats
+# SPDX-FileCopyrightText: 2026 Conque contributors
+# SPDX-License-Identifier: GPL-3.0-or-later
+#
+# Interactive flow with a fake gum that answers from a script of replies.
+
+setup() {
+	load ../helpers
+	load_core
+	source "$CONQUE_ROOT/lib/ui/cli.sh"
+	source "$CONQUE_ROOT/lib/ui/gum.sh"
+	REPLIES="$BATS_TEST_TMPDIR/replies"
+	CALLS="$BATS_TEST_TMPDIR/calls"
+	: >"$CALLS"
+	UI_GUM="$BATS_TEST_TMPDIR/gum"
+	cat >"$UI_GUM" <<'FAKE'
+#!/usr/bin/env bash
+# Fake gum: logs its arguments, answers choose with the next reply, confirm with CONFIRM.
+printf '%s\n' "$*" >>"$CALLS"
+case "$1" in
+choose)
+	reply="$(head -n 1 "$REPLIES")"
+	sed -i 1d "$REPLIES"
+	printf '%b\n' "$reply"
+	;;
+confirm) exit "${CONFIRM:-0}" ;;
+esac
+FAKE
+	chmod +x "$UI_GUM"
+	export REPLIES CALLS
+	ui_has_tty() { return 0; }
+	conque_install() { echo "$*" >"$BATS_TEST_TMPDIR/installed"; }
+}
+
+replies() { printf '%s\n' "$@" >"$REPLIES"; }
+
+@test "pack mode installs the chosen pack and theme after confirmation" {
+	replies pack comfort plain
+	ui_install
+	[ "$(cat "$BATS_TEST_TMPDIR/installed")" = "plain zsh-completions fzf fzf-tab zoxide zsh-autosuggestions zsh-syntax-highlighting zsh-history-substring-search" ]
+	grep -q '^confirm ' "$CALLS"
+}
+
+@test "custom mode installs the selected extensions with dependencies" {
+	replies custom 'fzf-tab\nzsh-autosuggestions' icons
+	ui_install
+	[ "$(cat "$BATS_TEST_TMPDIR/installed")" = "icons fzf fzf-tab zsh-autosuggestions" ]
+	grep -q -- '--no-limit' "$CALLS"
+}
+
+@test "declining the summary installs nothing" {
+	replies pack full icons
+	CONFIRM=1 run ui_install
+	[ "$status" -eq 0 ]
+	[[ "$output" == *"nothing was changed"* ]]
+	[ ! -e "$BATS_TEST_TMPDIR/installed" ]
+}
+
+@test "options given on the command line skip their menus" {
+	replies
+	ui_install --pack essential --theme plain
+	[ "$(cut -d' ' -f1 "$BATS_TEST_TMPDIR/installed")" = "plain" ]
+	! grep -q '^choose' "$CALLS"
+}
+
+@test "menus show the explanation of each extension" {
+	replies custom zsh-autosuggestions plain
+	ui_install
+	grep -q 'zsh-autosuggestions: Suggests the rest of a command' "$CALLS"
+}
+
+@test "menus follow the French locale" {
+	conque_i18n_load fr
+	replies pack essential plain
+	ui_install
+	grep -q 'Quel pack' "$CALLS"
+	grep -q 'Appliquer ces changements' "$CALLS"
+}
+
+@test "--yes never calls gum" {
+	UI_GUM="$BATS_TEST_TMPDIR/missing-gum"
+	ui_install --yes --pack essential
+	[ -s "$BATS_TEST_TMPDIR/installed" ]
+	[ ! -s "$CALLS" ]
+}
+
+@test "without a terminal and without --yes install refuses" {
+	ui_has_tty() { return 1; }
+	run ui_install
+	[ "$status" -eq 1 ]
+	[[ "$output" == *"--yes"* ]]
+}
+
+@test "uninstall asks for confirmation when installed" {
+	conque_is_installed() { return 0; }
+	conque_uninstall() { touch "$BATS_TEST_TMPDIR/uninstalled"; }
+	CONFIRM=1 run ui_uninstall
+	[ ! -e "$BATS_TEST_TMPDIR/uninstalled" ]
+	CONFIRM=0 ui_uninstall
+	[ -e "$BATS_TEST_TMPDIR/uninstalled" ]
+}
+
+@test "gum is fetched once into a temporary directory" {
+	UI_GUM=""
+	conque_install_binary() {
+		printf '#!/bin/sh\n' >"$2/$1"
+		chmod +x "$2/$1"
+		echo "$1" >>"$BATS_TEST_TMPDIR/fetched"
+	}
+	ui_gum_ensure
+	ui_gum_ensure
+	[ "$(cat "$BATS_TEST_TMPDIR/fetched")" = "gum" ]
+	[[ "$UI_GUM" == "$UI_GUM_DIR/gum" ]]
+	[[ "$UI_GUM_DIR" != "$(conque_home)"* ]]
+	ui_gum_cleanup
+	[ ! -e "$UI_GUM_DIR" ]
+}

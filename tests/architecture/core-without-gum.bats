@@ -21,7 +21,7 @@ setup() {
 }
 
 @test "gum is only called from lib/ui" {
-	run bash -c "grep -rlw gum '$CONQUE_ROOT/bin' '$CONQUE_ROOT/lib' | grep -v '/lib/ui/'"
+	run bash -c "grep -rnw gum '$CONQUE_ROOT/bin' '$CONQUE_ROOT/lib' | grep -v -e '/lib/ui/' -e 'lib/ui/gum.sh'"
 	echo "$output"
 	[ -z "$output" ]
 }

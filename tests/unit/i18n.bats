@@ -53,3 +53,24 @@ setup() {
 	done < <(grep -rhoE '\bmsg [a-z_]+\.[a-z_.]+' "$CONQUE_ROOT/bin" "$CONQUE_ROOT/lib" | awk '{print $2}' | sort -u)
 	[ "$missing" -eq 0 ]
 }
+
+@test "every pack, extension and theme has a description" {
+	for pack in essential comfort full; do
+		[ -n "${CONQUE_MESSAGES["pack.$pack"]:-}" ]
+	done
+	while IFS= read -r id; do
+		[ -n "${CONQUE_MESSAGES["ext.$id"]:-}" ]
+	done < <(conque_extension_ids)
+	while IFS= read -r id; do
+		[ -n "${CONQUE_MESSAGES["theme.$id"]:-}" ]
+	done < <(conque_theme_ids)
+}
+
+@test "extension descriptions have no comma (gum --selected is comma separated)" {
+	for lang in en fr; do
+		conque_i18n_load "$lang"
+		while IFS= read -r id; do
+			[[ "${CONQUE_MESSAGES["ext.$id"]}" != *,* ]]
+		done < <(conque_extension_ids)
+	done
+}
