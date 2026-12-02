@@ -7,8 +7,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 ## Resume here
 
-- Current milestone: 2 (apt and Arch), adapters committed, waiting for the CI matrix.
-- Next step: milestone 3 (gum interface).
+- Current milestone: 3 (gum interface) committed, waiting for CI; milestone 4 (NixOS) next.
+- Next step: Home Manager module with packs and themes.
 - Details: `docs/internal/STATE.md`.
 
 ## v1
@@ -29,8 +29,8 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 ### Milestone 2: apt and Arch
 
-- [ ] apt and pacman adapters, Linux Mint detection test
-- [ ] Container matrix green for the three packs
+- [x] apt and pacman adapters, Linux Mint detection test
+- [x] Container matrix green for the three packs
 
 ### Milestone 3: gum interface
 
