@@ -41,6 +41,16 @@ SPDX-License-Identifier: GPL-3.0-or-later
 - Erreurs d'installation : ajouté après revue. Un piège ERR affiche l'étape, la commande, le code de sortie, le journal `~/.local/state/conque/install.log` et l'état de la sauvegarde. Le journal est hors de `~/.local/share/conque` pour exister même si l'échec arrive avant, et la désinstallation le supprime. Recommandation : garder.
 - Erreurs de désinstallation : ajouté après revue. Même rapport, plus ce qui est remis en place, ce qui ne l'est pas avec la commande pour finir, et l'emplacement de la sauvegarde. La sauvegarde est supprimée en dernier, seulement si tout le reste a réussi. Recommandation : garder.
 
+## Retours du test manuel (Fedora 44 GNOME)
+
+Corrigés, chacun avec un test :
+
+- Police annoncée en échec alors qu'installée : `fc-list | grep -q` avec pipefail échouait sur SIGPIPE quand la liste de polices est longue. La liste est maintenant lue en entier avant la recherche. Test : faux fc-list de 200 000 lignes.
+- Journal sans la cause : la sortie de fc-cache et de la vérification de zsh partait dans /dev/null. Elle va maintenant dans le journal seul, avec un détail quand la police n'est pas trouvée. Tests : échec de la police et échec de la vérification de zsh.
+- Conseil de police dans le message de fin : affiché seulement si le thème a des icônes et que la police est installée. Test unitaire.
+- Erreur starship à chaque invite après désinstallation dans un zsh resté ouvert : un hook revient à une invite zsh simple si le binaire a disparu, et le message de fin propose `exec /bin/bash -l` (le shell d'origine). Test conteneur Fedora, qui échoue sans le correctif.
+- Non vérifié, à surveiller : dans ce même zsh resté ouvert, zoxide (pack Confort) pourrait aussi signaler son absence à chaque `cd`.
+
 ## Test manuel sur Fedora GNOME
 
 Dans un compte utilisateur de test :
