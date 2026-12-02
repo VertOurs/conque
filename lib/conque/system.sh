@@ -81,8 +81,13 @@ conque_font_installed() {
 
 # Installs the pinned Nerd Font for the current user.
 conque_install_font() {
-	local dir tmp
+	local dir tmp sha
 	dir="$(conque_font_dir)"
+	sha="$(conque_binary_entry nerd-font | cut -f2)"
+	# Already installed from the same pinned archive: nothing to download.
+	if [[ "$(cat "$dir/.conque-font.sha256" 2>/dev/null)" == "$sha" ]] && conque_font_installed; then
+		return 0
+	fi
 	tmp="$(mktemp -d)"
 	# The font is optional: a failed download or extraction falls back to the
 	# plain theme. The cause goes to the log.
@@ -95,6 +100,7 @@ conque_install_font() {
 	rm -rf "$tmp"
 	fc-cache -f "$dir" >>"$(conque_log_target)" 2>&1 || true
 	if conque_font_installed; then
+		printf '%s\n' "$sha" >"$dir/.conque-font.sha256"
 		return 0
 	fi
 	{

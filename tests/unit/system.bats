@@ -213,3 +213,24 @@ FAKE
 	[ "$status" -eq 1 ]
 	[[ "$output" == *"download failed"* ]]
 }
+
+@test "an installed font from the same archive is not downloaded again" {
+	dir="$(conque_font_dir)"
+	mkdir -p "$dir"
+	conque_binary_entry nerd-font | cut -f2 >"$dir/.conque-font.sha256"
+	conque_font_installed() { return 0; }
+	curl() {
+		echo "unexpected download" >&2
+		return 22
+	}
+	run conque_install_font
+	[ "$status" -eq 0 ]
+	[[ "$output" != *"unexpected download"* ]]
+}
+
+@test "an installed font records its archive digest" {
+	conque_fetch_archive() { touch "$2/JetBrainsMonoNerdFont-Regular.ttf"; }
+	conque_font_installed() { return 0; }
+	conque_install_font
+	[ "$(cat "$(conque_font_dir)/.conque-font.sha256")" = "$(conque_binary_entry nerd-font | cut -f2)" ]
+}

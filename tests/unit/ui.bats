@@ -187,3 +187,32 @@ cancelled_cleanly() {
 	[[ "$output" == *"annulé"* ]]
 	[ ! -e "$BATS_TEST_TMPDIR/installed" ]
 }
+
+@test "a gum kept by a previous install is used without download" {
+	UI_GUM=""
+	dir="$(ui_gum_kept_dir)"
+	mkdir -p "$dir"
+	printf '#!/bin/sh\n' >"$dir/gum"
+	chmod +x "$dir/gum"
+	conque_binary_entry gum | cut -f2 >"$dir/.gum.sha256"
+	curl() {
+		echo "unexpected download" >&2
+		return 22
+	}
+	ui_gum_ensure
+	[ "$UI_GUM" = "$dir/gum" ]
+}
+
+@test "a successful interactive install keeps its verified gum" {
+	UI_GUM_DIR="$BATS_TEST_TMPDIR/gumdir"
+	mkdir -p "$UI_GUM_DIR"
+	cp "$UI_GUM" "$UI_GUM_DIR/gum"
+	replies pack comfort plain
+	ui_install
+	conque_binary_current gum "$(ui_gum_kept_dir)"
+}
+
+@test "an install with --yes keeps no gum" {
+	ui_install --yes
+	[ ! -e "$(ui_gum_kept_dir)" ]
+}

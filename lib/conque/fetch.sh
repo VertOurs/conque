@@ -54,13 +54,20 @@ conque_fetch_archive() { # name dest_dir
 	rm -f "$archive"
 }
 
+# True when a directory already holds the pinned version of an executable.
+conque_binary_current() { # name bin_dir
+	local entry
+	entry="$(conque_binary_entry "$1")" || return 1
+	[[ -n "$entry" && -x "$2/$1" && "$(cat "$2/.$1.sha256" 2>/dev/null)" == "$(cut -f2 <<<"$entry")" ]]
+}
+
 # Installs one pinned executable into a directory. Skips work if already installed.
 conque_install_binary() { # name bin_dir
 	local name="$1" bin_dir="$2" entry sha tmp file
 	entry="$(conque_binary_entry "$name")"
 	[[ -n "$entry" ]] || conque_die "$(msg error.no_binary "$name")"
 	sha="$(cut -f2 <<<"$entry")"
-	if [[ -x "$bin_dir/$name" && "$(cat "$bin_dir/.$name.sha256" 2>/dev/null)" == "$sha" ]]; then
+	if conque_binary_current "$name" "$bin_dir"; then
 		return 0
 	fi
 	tmp="$(mktemp -d)"

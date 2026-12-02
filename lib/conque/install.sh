@@ -56,6 +56,7 @@ conque_bundle_plugins() { # ids...
 	stage="$home/plugins.new"
 	rm -rf "$stage" "$home/plugins.old"
 	conque_render_bundle_lists "$home" "$@"
+	conque_reuse_plugin_clones "$home/plugins" "$stage" "$home/plugins-pre.txt" "$home/plugins.txt"
 	for list in plugins-pre plugins; do
 		# antidote fails on an empty list (for example no fpath plugin selected).
 		if [[ ! -s "$home/$list.txt" ]]; then
@@ -83,6 +84,22 @@ conque_bundle_plugins() { # ids...
 		printf '%s\n' "$content" >"$home/$list.zsh.new"
 		mv "$home/$list.zsh.new" "$home/$list.zsh"
 	done
+}
+
+# Copies into the staging directory the clones already at their pinned commit,
+# where antidote finds them and does not clone again: only new or changed
+# plugins need the network.
+conque_reuse_plugin_clones() { # from to lists...
+	local from="$1" to="$2" source pin rest dir
+	shift 2
+	while read -r source pin rest; do
+		[[ -n "$source" ]] || continue
+		dir="github.com/$source"
+		[[ -d "$from/$dir" ]] || continue
+		[[ "$(git -C "$from/$dir" rev-parse HEAD 2>/dev/null)" == "${pin#pin:}" ]] || continue
+		mkdir -p "$to/${dir%/*}"
+		cp -a "$from/$dir" "$to/$dir"
+	done < <(cat "$@")
 }
 
 # Installs selected command line tools and removes the ones no longer selected.

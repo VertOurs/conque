@@ -158,14 +158,30 @@ check_installed
 same_file "$DATA/state/files/0" /tmp/zshrc.orig || fail "second run keeps the original backup"
 pass "second run keeps the original backup"
 
-echo "-- update without network"
+# Downloads and clones go through a proxy that refuses every connection.
+offline() { https_proxy=http://127.0.0.1:9 HTTPS_PROXY=http://127.0.0.1:9 "$@"; }
+
+echo "-- rerun without network, same selection"
+offline "$CONQUE" install "${INSTALL_ARGS[@]}" --theme "$THEME" --yes
+check_log_done
+! grep -q 'could not be installed' "$HOME/.local/state/conque/install.log" ||
+	fail "the rerun without network keeps the theme and its font"
+pass "the rerun without network keeps the theme and its font"
+check_installed
+
+echo "-- update without network that needs a new plugin"
+# A plugin outside the current selection must be cloned: the update fails.
+if [[ " $(expected_extensions) " == *" zsh-abbr "* ]]; then
+	new_plugin=zsh-autosuggestions
+else
+	new_plugin=zsh-abbr
+fi
 # zsh without a terminal prints the same harmless notices (zle) every time:
 # the shell after the failed update must print exactly what it printed before.
 before="$(zsh -i -c exit </dev/null 2>&1 >/dev/null)"
-# Downloads and clones go through a proxy that refuses every connection.
-if https_proxy=http://127.0.0.1:9 HTTPS_PROXY=http://127.0.0.1:9 \
-	"$CONQUE" install "${INSTALL_ARGS[@]}" --theme "$THEME" --yes >/tmp/offline.log 2>&1; then
-	fail "an update without network fails"
+if offline "$CONQUE" install --extensions "$(expected_extensions | tr ' ' ','),$new_plugin" \
+	--theme "$THEME" --yes >/tmp/offline.log 2>&1; then
+	fail "an update without network that needs a new plugin fails"
 fi
 grep -q 'Installation failed at step: zsh plugins' /tmp/offline.log || {
 	cat /tmp/offline.log

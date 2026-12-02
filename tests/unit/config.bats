@@ -129,3 +129,21 @@ setup() {
 	[ "$(cat "$home/plugins.zsh")" = 'source "installed"' ]
 	[ "$(cat "$home/plugins-pre.zsh")" = 'fpath+=( "installed" )' ]
 }
+
+@test "clones already at their pinned commit are reused, others are left to antidote" {
+	from="$BATS_TEST_TMPDIR/plugins" to="$BATS_TEST_TMPDIR/stage"
+	for repo in a/kept b/moved; do
+		git init -q "$from/github.com/$repo"
+		git -C "$from/github.com/$repo" -c user.name=t -c user.email=t@example.invalid \
+			commit -q --allow-empty -m init
+	done
+	kept="$(git -C "$from/github.com/a/kept" rev-parse HEAD)"
+	printf 'a/kept pin:%s\n' "$kept" >"$BATS_TEST_TMPDIR/pre.txt"
+	printf 'b/moved pin:%s\nc/new pin:%s\n' "$(printf '1%.0s' {1..40})" "$kept" >"$BATS_TEST_TMPDIR/main.txt"
+	conque_reuse_plugin_clones "$from" "$to" "$BATS_TEST_TMPDIR/pre.txt" "$BATS_TEST_TMPDIR/main.txt"
+	[ "$(git -C "$to/github.com/a/kept" rev-parse HEAD)" = "$kept" ]
+	[ ! -e "$to/github.com/b/moved" ]
+	[ ! -e "$to/github.com/c/new" ]
+	# The installed clones stay in place until the update succeeds.
+	[ -d "$from/github.com/a/kept/.git" ]
+}

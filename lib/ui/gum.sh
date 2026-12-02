@@ -28,6 +28,11 @@ ui_plain_confirm() { # message
 ui_gum_ensure() {
 	[[ -n "$UI_GUM" ]] && return 0
 	local adapter
+	# A previous install keeps the pinned gum: no download, works offline.
+	if conque_binary_current gum "$(ui_gum_kept_dir)"; then
+		UI_GUM="$(ui_gum_kept_dir)/gum"
+		return 0
+	fi
 	if ! command -v curl >/dev/null || ! command -v tar >/dev/null || ! command -v gzip >/dev/null; then
 		adapter="$(conque_preflight)"
 		ui_plain_confirm "$(msg ui.bootstrap_confirm)" || conque_die "$(msg ui.cancelled)"
@@ -40,6 +45,21 @@ ui_gum_ensure() {
 }
 
 ui_gum() { "$UI_GUM" "$@"; }
+
+# Where a successful interactive install keeps gum, outside the user's PATH,
+# so that the menus of the next run work without network.
+ui_gum_kept_dir() { printf '%s/tools\n' "$(conque_home)"; }
+
+# Called after a successful install: copies the verified gum of this run.
+ui_gum_keep() {
+	local dir entry
+	[[ -n "$UI_GUM_DIR" && -x "$UI_GUM_DIR/gum" ]] || return 0
+	dir="$(ui_gum_kept_dir)"
+	entry="$(conque_binary_entry gum)" || return 0
+	mkdir -p "$dir"
+	install -m 0755 "$UI_GUM_DIR/gum" "$dir/gum"
+	cut -f2 <<<"$entry" >"$dir/.gum.sha256"
+}
 
 # Single choice. Arguments are "label|value" pairs; prints the chosen value.
 ui_choose() { # header options...

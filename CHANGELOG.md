@@ -53,3 +53,6 @@ uses [Semantic Versioning](https://semver.org/).
   writes the cause to the log and uses the plain theme.
 - Esc or Ctrl+C in any menu (mode, pack, extensions, theme, confirmation) cancels with the
   "cancelled" message and writes nothing; Esc in the pack menu used to pick the default pack.
+- A rerun without network and without a new selection succeeds: plugins already cloned at
+  their pinned commit, the installed font and the gum kept by the last interactive install
+  are reused; only new or changed plugins are cloned.
