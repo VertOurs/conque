@@ -81,3 +81,15 @@ DRIVER
 	[[ "$output" == *"not reached"* ]]
 	[[ "$output" != *"failed"* ]]
 }
+
+@test "a failed step leaves the command output in the log, not only the report" {
+	# zsh fails to load the configuration and explains why on stderr.
+	TEST_STUBS='conque_bundle_plugins() { :; }; conque_apply_font() { echo plain; }; conque_render_starship() { :; }; conque_set_login_shell() { :; }
+printf "#!/bin/sh\necho \"zshrc.zsh:12: parse error near done\" >&2\nexit 1\n" >"$BATS_TEST_TMPDIR/fakebin/zsh"
+conque_zsh_path() { echo "$BATS_TEST_TMPDIR/fakebin/zsh"; }' run bash "$DRIVER"
+	[ "$status" -eq 1 ]
+	[[ "$output" == *"zsh failed to start"* ]]
+	log="$BATS_TEST_TMPDIR/home/.local/state/conque/install.log"
+	grep -q 'zshrc.zsh:12: parse error near done' "$log"
+	grep -q 'zsh failed to start' "$log"
+}

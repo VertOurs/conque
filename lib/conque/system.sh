@@ -70,8 +70,13 @@ conque_set_login_shell() { # path
 	conque_run_as_root usermod --shell "$shell" "$(conque_current_user)"
 }
 
+# Reads the whole family list before matching: with pipefail, `fc-list | grep -q`
+# fails when grep exits early and fc-list gets SIGPIPE on a long font list.
 conque_font_installed() {
-	command -v fc-list >/dev/null && fc-list : family | grep -q 'JetBrainsMono Nerd Font'
+	local families
+	command -v fc-list >/dev/null || return 1
+	families="$(fc-list : family 2>>"$(conque_log_target)")" || return 1
+	[[ "$families" == *"JetBrainsMono Nerd Font"* ]]
 }
 
 # Installs the pinned Nerd Font for the current user.
@@ -83,8 +88,16 @@ conque_install_font() {
 	mkdir -p "$dir"
 	find "$tmp" -type f -name 'JetBrainsMonoNerdFont-*.ttf' -exec install -m 0644 {} "$dir/" \;
 	rm -rf "$tmp"
-	fc-cache -f "$dir" >/dev/null 2>&1 || true
-	conque_font_installed
+	fc-cache -f "$dir" >>"$(conque_log_target)" 2>&1 || true
+	if conque_font_installed; then
+		return 0
+	fi
+	{
+		printf 'Font check: fc-list does not list "JetBrainsMono Nerd Font".\n'
+		printf 'Files in %s:\n' "$dir"
+		ls -l "$dir" 2>&1 || true
+	} >>"$(conque_log_target)"
+	return 1
 }
 
 conque_remove_font() {
@@ -92,5 +105,5 @@ conque_remove_font() {
 	dir="$(conque_font_dir)"
 	[[ -d "$dir" ]] || return 0
 	rm -rf "$dir"
-	fc-cache -f >/dev/null 2>&1 || true
+	fc-cache -f >>"$(conque_log_target)" 2>&1 || true
 }

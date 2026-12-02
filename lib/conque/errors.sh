@@ -17,6 +17,8 @@ conque_step() { # phase
 }
 
 # Runs an operation with its output copied to its log file. Returns its status.
+# Both tee and conque_log_target append, so details written only to the log
+# are not overwritten by tee.
 conque_run_logged() { # install|uninstall function args...
 	local kind="$1" log
 	shift
@@ -24,7 +26,15 @@ conque_run_logged() { # install|uninstall function args...
 	mkdir -p "${log%/*}"
 	CONQUE_FAILED_MARK="${log%/*}/.failed"
 	rm -f "$CONQUE_FAILED_MARK"
-	"$@" 2>&1 | tee "$log"
+	: >"$log"
+	CONQUE_LOG_FILE="$log"
+	"$@" 2>&1 | tee -a "$log"
+}
+
+# Where to send output that matters for diagnosis but would clutter the
+# terminal: the current log file, or nowhere outside a logged run.
+conque_log_target() {
+	printf '%s\n' "${CONQUE_LOG_FILE:-/dev/null}"
 }
 
 # Starts reporting failures of an operation. The report ends with

@@ -107,7 +107,7 @@ conque_write_install_record() { # theme ids...
 # status of ~/.zshrc.local must not matter, so the probe is a function that
 # zshrc.zsh defines near its end.
 conque_zsh_loads() { # zsh_path
-	"$1" -i -c 'typeset -f mkcd >/dev/null' </dev/null >/dev/null 2>&1
+	"$1" -i -c 'typeset -f mkcd >/dev/null' </dev/null >>"$(conque_log_target)" 2>&1
 }
 
 # End of the install failure report: whether anything was modified yet.
@@ -155,5 +155,15 @@ conque_install() { # theme ids...
 	conque_step login_shell
 	conque_set_login_shell "$zsh_path"
 	trap - ERR
-	conque_info "$(msg step.done)"
+	conque_info "$(conque_done_message "$theme")"
+}
+
+# Final message. The font advice only makes sense for an icon theme whose
+# font is really installed.
+conque_done_message() { # theme
+	msg step.done
+	if conque_theme_needs_font "$1" && conque_font_installed; then
+		printf ' '
+		msg step.font_hint
+	fi
 }

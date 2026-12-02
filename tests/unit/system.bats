@@ -113,3 +113,46 @@ provide() {
 	chmod +x "$fake"
 	! conque_zsh_loads "$fake"
 }
+
+@test "the font is found in a very long fc-list output with pipefail on" {
+	# A desktop with many fonts: the match comes first, then 200000 more lines.
+	cat >"$FAKE_BIN/fc-list" <<'FAKE'
+#!/usr/bin/env bash
+echo "JetBrainsMono Nerd Font"
+for ((i = 0; i < 200000; i++)); do echo "Some Other Font $i"; done
+FAKE
+	chmod +x "$FAKE_BIN/fc-list"
+	set -o pipefail
+	PATH="$FAKE_BIN:$PATH" conque_font_installed
+}
+
+@test "the font is not found when fc-list does not list it" {
+	printf '#!/bin/sh\necho "DejaVu Sans"\n' >"$FAKE_BIN/fc-list"
+	chmod +x "$FAKE_BIN/fc-list"
+	set -o pipefail
+	! PATH="$FAKE_BIN:$PATH" conque_font_installed
+}
+
+@test "a failed font install writes its cause to the log" {
+	export CONQUE_LOG_FILE="$BATS_TEST_TMPDIR/install.log"
+	: >"$CONQUE_LOG_FILE"
+	conque_fetch_archive() { touch "$2/JetBrainsMonoNerdFont-Regular.ttf"; }
+	printf '#!/bin/sh\necho "fc-cache: cannot write cache" >&2\nexit 1\n' >"$FAKE_BIN/fc-cache"
+	printf '#!/bin/sh\necho "DejaVu Sans"\n' >"$FAKE_BIN/fc-list"
+	chmod +x "$FAKE_BIN/fc-cache" "$FAKE_BIN/fc-list"
+	PATH="$FAKE_BIN:$PATH" run conque_install_font
+	[ "$status" -eq 1 ]
+	grep -q 'fc-cache: cannot write cache' "$CONQUE_LOG_FILE"
+	grep -q 'fc-list does not list "JetBrainsMono Nerd Font"' "$CONQUE_LOG_FILE"
+	grep -q 'JetBrainsMonoNerdFont-Regular.ttf' "$CONQUE_LOG_FILE"
+}
+
+@test "the final message advises the font only for an icon theme with the font installed" {
+	conque_font_installed() { return 0; }
+	[[ "$(conque_done_message icons)" == *"JetBrainsMono Nerd Font"* ]]
+	[[ "$(conque_done_message plain)" != *"Nerd Font"* ]]
+	conque_font_installed() { return 1; }
+	[[ "$(conque_done_message icons)" != *"Nerd Font"* ]]
+	[[ "$(conque_done_message brackets)" != *"Nerd Font"* ]]
+	[[ "$(conque_done_message icons)" == "Done. Open a new terminal to use zsh." ]]
+}
