@@ -51,3 +51,5 @@ uses [Semantic Versioning](https://semver.org/).
   again.
 - A failed download or extraction of the Nerd Font no longer stops the install: Conque warns,
   writes the cause to the log and uses the plain theme.
+- Esc or Ctrl+C in any menu (mode, pack, extensions, theme, confirmation) cancels with the
+  "cancelled" message and writes nothing; Esc in the pack menu used to pick the default pack.

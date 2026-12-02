@@ -94,26 +94,37 @@ ui_summary() { # theme ids...
 }
 
 # Fills UI_PACK, UI_EXTENSIONS and UI_THEME from the menus, then asks for confirmation.
-# Returns 1 when the user cancels.
+# Returns 1 when the user cancels. gum exits with 1 on Esc and 130 on Ctrl+C,
+# and prints nothing: every answer is checked explicitly, because this function
+# runs in a condition, where `set -e` does not apply.
 ui_interactive_plan() {
-	local mode extensions
+	local mode extensions pack theme
 	ui_gum_ensure
 	ui_gum style --bold --padding "1 2" --border rounded "$(msg ui.welcome)"
 	if [[ -z "$UI_PACK" && -z "$UI_EXTENSIONS" ]]; then
-		mode="$(ui_choose "$(msg ui.mode_header)" "$(msg ui.mode_pack)|pack" "$(msg ui.mode_custom)|custom")"
-		if [[ "$mode" == custom ]]; then
-			extensions="$(ui_choose_extensions)"
+		mode="$(ui_choose "$(msg ui.mode_header)" "$(msg ui.mode_pack)|pack" "$(msg ui.mode_custom)|custom")" || return 1
+		case "$mode" in
+		custom)
+			extensions="$(ui_choose_extensions)" || return 1
 			[[ -n "$extensions" ]] || return 1
 			UI_EXTENSIONS="${extensions//$'\n'/,}"
-		else
-			UI_PACK="$(ui_choose_pack)"
-		fi
+			;;
+		pack)
+			pack="$(ui_choose_pack)" || return 1
+			[[ -n "$pack" ]] || return 1
+			UI_PACK="$pack"
+			;;
+		*) return 1 ;;
+		esac
 	fi
-	[[ -n "$UI_THEME" ]] || UI_THEME="$(ui_choose_theme)"
-	[[ -n "$UI_THEME" ]] || return 1
+	if [[ -z "$UI_THEME" ]]; then
+		theme="$(ui_choose_theme)" || return 1
+		[[ -n "$theme" ]] || return 1
+		UI_THEME="$theme"
+	fi
 	local -a resolved
 	mapfile -t resolved < <(ui_plan_extensions)
-	ui_gum style --padding "1 2" --border normal "$(ui_summary "$UI_THEME" "${resolved[@]}")"
+	ui_gum style --padding "1 2" --border normal "$(ui_summary "$UI_THEME" "${resolved[@]}")" || return 1
 	ui_gum confirm "$(msg ui.confirm)" --affirmative "$(msg ui.yes)" --negative "$(msg ui.no)"
 }
 

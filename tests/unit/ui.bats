@@ -21,6 +21,11 @@ case "$1" in
 choose)
 	reply="$(head -n 1 "$REPLIES")"
 	sed -i 1d "$REPLIES"
+	# Esc and Ctrl+C: gum prints nothing and exits with 1 or 130.
+	case "$reply" in
+	ESC) exit 1 ;;
+	CTRL_C) exit 130 ;;
+	esac
 	printf '%b\n' "$reply"
 	;;
 confirm) exit "${CONFIRM:-0}" ;;
@@ -124,4 +129,61 @@ replies() { printf '%s\n' "$@" >"$REPLIES"; }
 	[ "$status" -eq 1 ]
 	[[ "$output" == *"Home Manager module"* ]]
 	[ ! -s "$CALLS" ]
+}
+
+# Cancelling any menu: nothing installed, nothing written, the cancel message.
+cancelled_cleanly() {
+	[ "$status" -eq 0 ]
+	[[ "$output" == *"cancelled, nothing was changed."* ]]
+	[ ! -e "$BATS_TEST_TMPDIR/installed" ]
+	[ ! -e "$HOME/.local/share/conque" ]
+	[ ! -e "$HOME/.local/state/conque" ]
+}
+
+@test "Esc or Ctrl+C in the mode menu cancels" {
+	for key in ESC CTRL_C; do
+		replies "$key"
+		run ui_install
+		cancelled_cleanly
+	done
+}
+
+@test "Esc or Ctrl+C in the pack menu cancels instead of taking the default pack" {
+	for key in ESC CTRL_C; do
+		replies pack "$key" icons
+		run ui_install
+		cancelled_cleanly
+	done
+}
+
+@test "Esc or Ctrl+C in the extensions menu cancels" {
+	for key in ESC CTRL_C; do
+		replies custom "$key" icons
+		run ui_install
+		cancelled_cleanly
+	done
+}
+
+@test "Esc or Ctrl+C in the theme menu cancels" {
+	for key in ESC CTRL_C; do
+		replies pack comfort "$key"
+		run ui_install
+		cancelled_cleanly
+	done
+}
+
+@test "Esc or Ctrl+C on the confirmation cancels" {
+	for code in 1 130; do
+		replies pack comfort icons
+		CONFIRM=$code run ui_install
+		cancelled_cleanly
+	done
+}
+
+@test "the cancel message follows the French locale" {
+	conque_i18n_load fr
+	replies pack ESC
+	run ui_install
+	[[ "$output" == *"annulé"* ]]
+	[ ! -e "$BATS_TEST_TMPDIR/installed" ]
 }
