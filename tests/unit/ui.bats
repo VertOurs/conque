@@ -379,3 +379,51 @@ cancelled_cleanly() {
 	run ui_main version
 	[ "$output" = "conque $latest" ]
 }
+
+# First interactive install: gum and Starship are both fetched into temporary
+# directories, by the real ui_gum_ensure and ui_starship_ensure.
+first_install_setup() {
+	FAKE_GUM="$UI_GUM"
+	FAKE_STARSHIP="$UI_STARSHIP"
+	UI_GUM=""
+	UI_STARSHIP=""
+	conque_install_binary() {
+		case "$1" in
+		gum) cp "$FAKE_GUM" "$2/gum" ;;
+		starship) cp "$FAKE_STARSHIP" "$2/starship" ;;
+		esac
+	}
+}
+
+@test "a first interactive install keeps gum until the confirmation" {
+	first_install_setup
+	replies pack comfort plain keep
+	ui_install
+	[ "$(cat "$BATS_TEST_TMPDIR/installed")" = "plain zsh-completions fzf fzf-tab zoxide zsh-autosuggestions zsh-syntax-highlighting zsh-history-substring-search" ]
+	grep -q '^confirm ' "$CALLS"
+	ui_gum_cleanup
+	[ ! -e "$UI_GUM_DIR" ]
+	[ ! -e "$UI_STARSHIP_DIR" ]
+}
+
+@test "a subshell does not delete the temporary gum and Starship of its parent" {
+	first_install_setup
+	ui_gum_ensure
+	ui_starship_ensure
+	(
+		trap ui_gum_cleanup EXIT
+		exit 0
+	)
+	[ -x "$UI_GUM_DIR/gum" ]
+	[ -x "$UI_STARSHIP_DIR/starship" ]
+}
+
+@test "a gum that cannot run is an error, not a cancellation" {
+	replies pack
+	rm -f "$UI_GUM"
+	run ui_install
+	[ "$status" -ne 0 ]
+	[[ "$output" != *"cancelled"* ]]
+	[[ "$output" == *"gum could not run"* ]]
+	[ ! -e "$BATS_TEST_TMPDIR/installed" ]
+}
