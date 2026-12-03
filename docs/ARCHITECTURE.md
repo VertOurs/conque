@@ -30,6 +30,7 @@ share/
   themes.tsv            theme id to Starship preset
   binaries.tsv          pinned downloads with SHA-256 digests
   zsh/zshrc.zsh         zsh configuration shared by the installer and the Nix module
+  zsh/maj.zsh           maj, the system update function, sourced by zshrc.zsh (ADR 0007)
   i18n/{en,fr}.sh       messages
 nix/                    Home Manager module, catalog reader, plugin hashes, flake checks
 tests/

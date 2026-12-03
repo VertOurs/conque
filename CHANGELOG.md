@@ -17,6 +17,10 @@ uses [Semantic Versioning](https://semver.org/).
   (base packages, root access, backup, tools with their versions, plugins with their
   commits, theme, font, files written, login shell), then quits. It asks nothing, writes
   nothing, downloads nothing and never calls sudo.
+- `maj`, a shell function that updates the whole system with the commands of the
+  distribution, as numbered steps: apt, dnf, pacman, NixOS (channels or flake), then
+  Flatpak and Snap when installed. `maj --dry-run` prints the steps, `maj --yes` asks
+  nothing. Available with the installer and with the Home Manager module.
 
 ## [0.3.0] - 2026-12-03
 

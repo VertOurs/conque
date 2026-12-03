@@ -49,13 +49,15 @@ Last update: 2026-12-03.
 - 0.3.0 was validated in containers only (real gum in a pseudo-terminal on the four
   distributions). The manual check on a real desktop (Fedora GNOME interactive install
   first) is still to do.
-- Not decided: Solus and aerynOS adapters, a system update helper (see "Not
-  supported" in the README and "Out of scope" in `ROADMAP.md`).
+- Unreleased on `main` or in review: `install --dry-run` (ADR 0006) and the `maj` system
+  update function (ADR 0007).
+- Not decided: Solus and aerynOS adapters (see "Out of scope" in `ROADMAP.md`).
 - Maintenance: pinned version bumps (`share/binaries.tsv`,
   `share/extensions.tsv`, the Nix hashes) and bug fixes.
 
 ## Known gaps
 
+- The NixOS steps of `maj` are tested with fake commands only, never on a real NixOS.
 - The real gum is driven end to end only along the default path (Enter in every menu);
   the other menu paths are tested with a fake gum.
 - aarch64 is exercised by one CI job (Debian, full pack) only.

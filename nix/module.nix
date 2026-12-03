@@ -73,7 +73,7 @@ let
     typeset -g CONQUE_PLUGINS_PRE=${pluginsPre}
     typeset -g CONQUE_PLUGINS=${plugins}
     export STARSHIP_CONFIG=${starshipConfig}
-    source ${../share/zsh/zshrc.zsh}
+    source ${../share/zsh}/zshrc.zsh
   '';
 in
 {
