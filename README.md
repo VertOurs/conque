@@ -141,6 +141,8 @@ command that failed after 3 seconds:
 
 - History shared between terminals, without duplicates; commands starting with a space are not saved.
 - `mkcd <dir>` creates a directory and enters it; `extract <archive>` unpacks tar, zip, 7z, rar, gz, bz2, xz and zst files.
+- `maj` updates the whole system with the commands of your distribution, as numbered steps:
+  see [Updating the system](#updating-the-system).
 - `~/.zshrc.local` is loaded last if it exists. Put your own settings there: Conque never modifies it.
 - `~/.zshrc` itself belongs to Conque and is rewritten by every `conque install`. If something
   changed it since (installers of other tools often append a line), Conque keeps a dated
@@ -148,6 +150,37 @@ command that failed after 3 seconds:
 - A `~/.zshrc` that is a symbolic link is replaced by a regular file; the file it pointed to
   is not modified, and `conque uninstall` puts the link back.
 - Starting a shell never uses the network.
+
+## Updating the system
+
+`maj` (short for "mise à jour", update in French) runs the update commands of the
+distribution it finds in `/etc/os-release`, one numbered step after the other:
+
+| System | Steps |
+| --- | --- |
+| Debian, Ubuntu, Linux Mint | `sudo apt update`, then `sudo apt full-upgrade` |
+| Fedora | `sudo dnf upgrade --refresh` |
+| Arch | `sudo pacman -Syu` |
+| NixOS with `/etc/nixos/flake.nix` | `nix flake update --flake /etc/nixos`, then `sudo nixos-rebuild switch --flake /etc/nixos` |
+| NixOS without a flake | `sudo nixos-rebuild switch --upgrade` |
+
+Then `flatpak update` and `sudo snap refresh` if Flatpak or Snap is installed.
+
+```sh
+maj --dry-run   # print the steps, run nothing
+maj             # update; the package manager shows the changes and asks before applying them
+maj --yes       # update without any question
+```
+
+- Your package manager asks for confirmation as usual. On NixOS, where `nixos-rebuild` never
+  asks, `maj` asks before it starts.
+- `maj` removes nothing on its own: no `autoremove`, no cache cleaning.
+- If a step fails, `maj` stops, names the step and returns its exit code.
+- On NixOS, set `CONQUE_NIXOS_FLAKE` to the directory of your flake if it is not `/etc/nixos`.
+  The NixOS steps are tested with fake commands only, not on a real NixOS yet. Standalone
+  Home Manager (`home-manager switch`) is not handled.
+- It does not update Conque itself: for that, update your copy of Conque and run
+  `conque install` again.
 
 ## Uninstall
 
@@ -207,7 +240,8 @@ users.users.<name>.shell = pkgs.zsh;
 - Distributions without an adapter (openSUSE, Solus, aerynOS, Alpine...): the installer
   stops before changing anything. Image-based Fedora variants (Silverblue, Kinoite) are
   untested.
-- System updates: Conque installs missing base packages and never upgrades your system.
+- System updates outside `maj`: the installer itself installs missing base packages and
+  never upgrades your system. `maj` does not handle image-based systems (`rpm-ostree`).
 - macOS and BSD.
 
 ## How it works

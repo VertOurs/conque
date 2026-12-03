@@ -39,7 +39,9 @@ The core does not change, but several files do:
 3. `scripts/test-distros.sh` (container image) and `tests/distro/run.sh` (how to install
    sudo there).
 4. `.github/workflows/ci.yml`: the distribution in the matrix.
-5. `README.md` and `SPEC.md`: the list of supported systems.
+5. `share/zsh/maj.zsh`: the update commands of the distribution, with a test in
+   `tests/unit/maj.bats` and the expected command in `tests/distro/maj.sh`.
+6. `README.md` and `SPEC.md`: the list of supported systems.
 
 ## Adding an extension
 

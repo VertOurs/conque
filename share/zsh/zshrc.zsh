@@ -152,6 +152,9 @@ extract() {
 	return $rc
 }
 
+# maj: full system update with the commands of the distribution.
+source "${${(%):-%x}:A:h}/maj.zsh"
+
 if (( ${+commands[starship]} )); then
 	eval "$(starship init zsh)"
 	_conque_tools[starship]=${commands[starship]}

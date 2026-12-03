@@ -67,6 +67,7 @@ check_installed() {
 	zsh_check "history settings" '[[ -o sharehistory && -o histignorealldups && -o histignorespace ]]'
 	zsh_check "starship prompt" '[[ $PROMPT == *starship* ]]'
 	zsh_check "mkcd and extract" '(( $+functions[mkcd] && $+functions[extract] ))'
+	zsh_check "maj" '(( $+functions[maj] )) && maj --dry-run | grep -q "^maj: "'
 	# A shell left open after "conque uninstall": starship is gone, the prompt must not fail.
 	zsh_check "prompt survives a removed starship" '
 		bin=${commands[starship]}

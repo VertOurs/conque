@@ -56,4 +56,6 @@ echo "--- scenario French locale"
 sudo -u "$TEST_USER" -H bash /src/tests/distro/french.sh
 echo "--- scenario first interactive install (real gum in a pseudo-terminal)"
 sudo -u "$TEST_USER" -H env LANG=C.UTF-8 bash /src/tests/distro/interactive.sh
+echo "--- scenario maj (system update with the real package manager)"
+sudo -u "$TEST_USER" -H env LANG=C.UTF-8 bash /src/tests/distro/maj.sh
 echo "--- all scenarios passed"

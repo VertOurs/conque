@@ -91,6 +91,13 @@ Conque falls back to `plain` and says so.
 - Shared history across sessions, no duplicates, commands starting with a space not saved.
 - Prompt with git branch, last command duration and error code.
 - `extract <archive>` for common archive formats, `mkcd <dir>` to create and enter a directory.
+- `maj [--dry-run] [--yes]`: full system update with the commands of the distribution, as
+  numbered steps (apt: `apt update`, `apt full-upgrade`; Fedora: `dnf upgrade --refresh`;
+  Arch: `pacman -Syu`; NixOS: `nixos-rebuild switch --upgrade`, or `nix flake update` and
+  `nixos-rebuild switch --flake` when `/etc/nixos/flake.nix` exists; then `flatpak update`
+  and `snap refresh` when installed). The package manager asks for confirmation itself;
+  `maj` asks on NixOS; `--yes` skips the questions. A failed step stops the update with
+  its exit code. Nothing is removed. See ADR 0007.
 - No network access at shell startup.
 
 ## Out of scope

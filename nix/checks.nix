@@ -70,6 +70,7 @@ let
       check "starship prompt" '[[ $PROMPT == *starship* ]]'
       check "status module" 'grep -A1 "^\[status\]" "$STARSHIP_CONFIG" | grep -q "disabled = false"'
       check "mkcd and extract" '(( $+functions[mkcd] && $+functions[extract] ))'
+      check "maj" '(( $+functions[maj] )) && CONQUE_OS_RELEASE=${../tests/fixtures/os-release/nixos} CONQUE_NIXOS_FLAKE=/nonexistent maj --dry-run | grep -q "nixos-rebuild switch --upgrade"'
       check "zshrc.local" '[[ $CONQUE_LOCAL_OK == 1 ]]'
       ${extraChecks}
       touch "$out"
