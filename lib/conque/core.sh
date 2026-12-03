@@ -49,6 +49,16 @@ conque_die() {
 	conque_abort
 }
 
+conque_is_root() { ((EUID == 0)); }
+
+# True when commands can run as root: already root, or sudo accepts the user
+# (sudo -v asks for the password now, if one is needed, and runs nothing).
+conque_root_available() {
+	conque_is_root && return 0
+	command -v sudo >/dev/null || return 1
+	sudo -v
+}
+
 # Runs a command as root: directly when already root, through sudo otherwise.
 conque_run_as_root() {
 	if ((EUID == 0)); then

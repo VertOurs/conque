@@ -18,6 +18,7 @@ if [[ -z "${TEST_REAL_PREFLIGHT:-}" ]]; then
 	conque_preflight() { echo dnf; }
 fi
 conque_ensure_requirements() { :; }
+conque_check_privileges() { CONQUE_KEEP_LOGIN_SHELL=0; }
 conque_login_shell() { echo /bin/bash; }
 conque_sync_binaries() { :; }
 conque_install_antidote() { :; }
@@ -42,7 +43,7 @@ DRIVER
 	[[ "$output" == *"Exit code: 7"* ]]
 	log="$BATS_TEST_TMPDIR/home/.local/state/conque/install.log"
 	[[ "$output" == *"Full log: $log"* ]]
-	[[ "$output" == *"Your previous configuration is intact in $BATS_TEST_TMPDIR/home/.local/share/conque/state."* ]]
+	[[ "$output" == *"The backup of your previous configuration is intact in $BATS_TEST_TMPDIR/home/.local/share/conque/state."* ]]
 	[[ "$output" == *"To go back to it: $CONQUE_ROOT/bin/conque uninstall"* ]]
 	[[ "$output" != *"not reached"* ]]
 	# The log holds the install output, the backup and ~/.zshrc are untouched.
@@ -121,4 +122,20 @@ conque_zsh_path() { echo "$BATS_TEST_TMPDIR/fakebin/zsh"; }' run bash "$DRIVER"
 	'
 	[ "$output" = "PS4=+outer>  TRACE=" ]
 	[ ! -e "$BATS_TEST_TMPDIR/install.trace" ]
+}
+
+@test "a login shell that cannot be changed ends the install with the command to run" {
+	TEST_STUBS='
+		conque_bundle_plugins() { :; }
+		conque_apply_font() { echo plain; }
+		conque_render_starship() { :; }
+		conque_zsh_loads() { return 0; }
+		conque_zsh_path() { echo /usr/bin/zsh; }
+		conque_run_as_root() { echo "sudo: a password is required" >&2; return 1; }
+	' run bash "$DRIVER"
+	[[ "$output" == *"Done."* ]]
+	[[ "$output" == *"your login shell was not changed"* ]]
+	[[ "$output" == *"chsh -s /usr/bin/zsh"* ]]
+	[[ "$output" != *"Installation failed"* ]]
+	grep -q 'Managed by Conque' "$BATS_TEST_TMPDIR/home/.zshrc"
 }
