@@ -20,6 +20,13 @@ setup() {
 	printf '#!/bin/sh\necho "sudo" >>"$CALLS"\nexec "$@"\n' >"$FAKE_BIN/sudo"
 	chmod +x "$FAKE_BIN/sudo"
 	provide apt dnf pacman nix nixos-rebuild
+	# Root (the CI container) runs the commands directly: S is what a root
+	# command adds to the recorded calls, P what it adds to a printed command.
+	if [ "$(id -u)" -eq 0 ]; then
+		S="" P=""
+	else
+		S="sudo|" P="sudo "
+	fi
 }
 
 # Fake commands: record their name and arguments, exit with FAIL_<name> if set.
@@ -48,33 +55,33 @@ calls() { tr '\n' '|' <"$CALLS"; }
 @test "Debian: apt update, then apt full-upgrade, through sudo" {
 	maj debian </dev/null
 	[ "$status" -eq 0 ]
-	[ "$(calls)" = "sudo|apt update|sudo|apt full-upgrade|" ]
+	[ "$(calls)" = "${S}apt update|${S}apt full-upgrade|" ]
 	[[ "${lines[0]}" == "maj: Debian GNU/Linux 13 (trixie), 2 step(s)" ]]
-	[[ "$output" == *"[1/2] Refresh the package lists"*"\$ sudo apt update"* ]]
+	[[ "$output" == *"[1/2] Refresh the package lists"*"\$ ${P}apt update"* ]]
 	[[ "$output" == *"[2/2] Upgrade the system packages"* ]]
 	[[ "${lines[-1]}" == "maj: done." ]]
 }
 
 @test "Ubuntu and Linux Mint use apt, Mint through ID_LIKE" {
 	maj ubuntu
-	[ "$(calls)" = "sudo|apt update|sudo|apt full-upgrade|" ]
+	[ "$(calls)" = "${S}apt update|${S}apt full-upgrade|" ]
 	: >"$CALLS"
 	maj linuxmint
-	[ "$(calls)" = "sudo|apt update|sudo|apt full-upgrade|" ]
+	[ "$(calls)" = "${S}apt update|${S}apt full-upgrade|" ]
 }
 
 @test "Fedora: dnf upgrade --refresh" {
 	maj fedora
 	[ "$status" -eq 0 ]
-	[ "$(calls)" = "sudo|dnf upgrade --refresh|" ]
+	[ "$(calls)" = "${S}dnf upgrade --refresh|" ]
 }
 
 @test "Arch and EndeavourOS: pacman -Syu" {
 	maj arch
-	[ "$(calls)" = "sudo|pacman -Syu|" ]
+	[ "$(calls)" = "${S}pacman -Syu|" ]
 	: >"$CALLS"
 	maj endeavouros
-	[ "$(calls)" = "sudo|pacman -Syu|" ]
+	[ "$(calls)" = "${S}pacman -Syu|" ]
 }
 
 @test "the package manager asks by itself: no assume-yes option without --yes" {
@@ -88,14 +95,14 @@ calls() { tr '\n' '|' <"$CALLS"; }
 	maj debian --yes
 	maj fedora -y
 	maj arch --yes
-	[ "$(calls)" = "sudo|apt update|sudo|apt full-upgrade -y|sudo|dnf upgrade --refresh -y|sudo|pacman -Syu --noconfirm|" ]
+	[ "$(calls)" = "${S}apt update|${S}apt full-upgrade -y|${S}dnf upgrade --refresh -y|${S}pacman -Syu --noconfirm|" ]
 }
 
 @test "--dry-run prints the commands and runs nothing" {
 	maj fedora --dry-run
 	[ "$status" -eq 0 ]
 	[[ "$output" == *"maj: dry run, no command is run."* ]]
-	[[ "$output" == *"\$ sudo dnf upgrade --refresh"* ]]
+	[[ "$output" == *"\$ ${P}dnf upgrade --refresh"* ]]
 	[[ "$output" != *"maj: done."* ]]
 	[ ! -s "$CALLS" ]
 }
@@ -103,15 +110,15 @@ calls() { tr '\n' '|' <"$CALLS"; }
 @test "a failed step stops the update and returns its exit code" {
 	FAIL_apt=100 maj debian
 	[ "$status" -eq 100 ]
-	[ "$(calls)" = "sudo|apt update|" ]
-	[[ "$output" == *"maj: step 1 failed (exit code 100): sudo apt update"* ]]
+	[ "$(calls)" = "${S}apt update|" ]
+	[[ "$output" == *"maj: step 1 failed (exit code 100): ${P}apt update"* ]]
 	[[ "$output" != *"maj: done."* ]]
 }
 
 @test "flatpak and snap are updated when they are installed" {
 	provide flatpak snap
 	maj fedora
-	[ "$(calls)" = "sudo|dnf upgrade --refresh|flatpak update|sudo|snap refresh|" ]
+	[ "$(calls)" = "${S}dnf upgrade --refresh|flatpak update|${S}snap refresh|" ]
 	[[ "$output" == *"[2/3] Update the Flatpak applications"*"[3/3] Update the Snap packages"* ]]
 	: >"$CALLS"
 	maj fedora --yes
@@ -122,7 +129,7 @@ calls() { tr '\n' '|' <"$CALLS"; }
 	export CONQUE_NIXOS_FLAKE="$BATS_TEST_TMPDIR/no-flake"
 	maj nixos <<<"y"
 	[ "$status" -eq 0 ]
-	[ "$(calls)" = "sudo|nixos-rebuild switch --upgrade|" ]
+	[ "$(calls)" = "${S}nixos-rebuild switch --upgrade|" ]
 }
 
 @test "NixOS: anything but yes cancels, and so does no answer" {
@@ -141,7 +148,7 @@ calls() { tr '\n' '|' <"$CALLS"; }
 	touch "$CONQUE_NIXOS_FLAKE/flake.nix"
 	maj nixos --yes
 	[ "$status" -eq 0 ]
-	[ "$(calls)" = "nix flake update --flake $CONQUE_NIXOS_FLAKE|sudo|nixos-rebuild switch --flake $CONQUE_NIXOS_FLAKE|" ]
+	[ "$(calls)" = "nix flake update --flake $CONQUE_NIXOS_FLAKE|${S}nixos-rebuild switch --flake $CONQUE_NIXOS_FLAKE|" ]
 }
 
 @test "NixOS with a flake owned by root: flake update through sudo" {
@@ -152,7 +159,7 @@ calls() { tr '\n' '|' <"$CALLS"; }
 	chmod a-w "$CONQUE_NIXOS_FLAKE"
 	maj nixos --yes
 	chmod u+w "$CONQUE_NIXOS_FLAKE"
-	[ "$(calls)" = "sudo|nix flake update --flake $CONQUE_NIXOS_FLAKE|sudo|nixos-rebuild switch --flake $CONQUE_NIXOS_FLAKE|" ]
+	[ "$(calls)" = "${S}nix flake update --flake $CONQUE_NIXOS_FLAKE|${S}nixos-rebuild switch --flake $CONQUE_NIXOS_FLAKE|" ]
 }
 
 @test "an unsupported distribution is refused and nothing runs" {
@@ -171,7 +178,7 @@ calls() { tr '\n' '|' <"$CALLS"; }
 	[ ! -s "$CALLS" ]
 	maj debian --dry-run
 	[ "$status" -eq 0 ]
-	[[ "$output" == *"\$ sudo apt update"* ]]
+	[[ "$output" == *"\$ ${P}apt update"* ]]
 }
 
 @test "an unknown option is refused with the usage hint" {
@@ -198,7 +205,7 @@ calls() { tr '\n' '|' <"$CALLS"; }
 	export CONQUE_NIXOS_FLAKE="$BATS_TEST_TMPDIR/no-flake"
 	: >"$CALLS"
 	LANG=fr_FR.UTF-8 maj nixos <<<"o"
-	[ "$(calls)" = "sudo|nixos-rebuild switch --upgrade|" ]
+	[ "$(calls)" = "${S}nixos-rebuild switch --upgrade|" ]
 }
 
 @test "no colour codes when the output is not a terminal" {
@@ -211,5 +218,5 @@ calls() { tr '\n' '|' <"$CALLS"; }
 	mkdir -p "$HOME"
 	CONQUE_OS_RELEASE="$(fixture os-release/arch)" run "$ZSH" -f -i -c \
 		'compinit() { : }; source "$CONQUE_ROOT/share/zsh/zshrc.zsh"; path=($1); maj --dry-run' zsh "$FAKE_BIN" </dev/null
-	[[ "$output" == *"\$ sudo pacman -Syu"* ]]
+	[[ "$output" == *"\$ ${P}pacman -Syu"* ]]
 }
