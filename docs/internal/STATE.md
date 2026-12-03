@@ -5,7 +5,7 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 # State
 
-Last update: 2026-12-02.
+Last update: 2026-12-03.
 
 ## Done
 
@@ -32,17 +32,33 @@ Last update: 2026-12-02.
   `docs/demo/themes.tape`; Home Manager aliases. Container scenarios run `tokyo-night` and
   check that `--preview-themes` writes nothing.
 
+## Unreleased (after the audit of 2026-12-02)
+
+- Fixed: the first interactive install cancelled itself in 0.2.0 (temporary gum deleted by
+  an EXIT trap in a subshell); a symlinked `~/.zshrc` was written through; edits made to
+  `~/.zshrc` after the install were lost; a rerun without options went back to the
+  `essential` pack; missing sudo rights were found at the last step only.
+- Hardening: `ZDOTDIR`, `sh bin/conque`, `uninstall` without a terminal, data directory
+  with foreign files, package manager output in the log.
+- Startup: completion dump reused for 24 hours (Ubuntu 24.04, full pack: 0.153 s to 0.067 s).
+- Tests: real gum in a pseudo-terminal and a French run on every distribution, negated
+  assertions made effective, weekly CI, aarch64 runner.
+
 ## Next
 
+- Before the next release: the manual checks on real machines (Fedora GNOME interactive
+  install first), then the version bump, the tag and the GitHub release.
+- Not decided: `--dry-run`, Solus and aerynOS adapters, a system update helper (see "Not
+  supported" in the README and "Out of scope" in `ROADMAP.md`).
 - Maintenance: pinned version bumps (`share/binaries.tsv`,
   `share/extensions.tsv`, the Nix hashes) and bug fixes.
-- Ideas not planned are listed under "Out of scope" in `ROADMAP.md`.
 
 ## Known gaps
 
-- The interactive gum flow is tested with a fake gum and the real gum flags were checked in
-  a pseudo-terminal, but no automated test drives the real menus end to end.
-- aarch64 downloads are pinned but only x86_64 is exercised by the tests.
+- The real gum is driven end to end only along the default path (Enter in every menu);
+  the other menu paths are tested with a fake gum.
+- aarch64 is exercised by one CI job (Debian, full pack) only.
+- Packs are named in four places instead of one table (see `CONTRIBUTING.md`).
 - Changing from an icon theme to `plain` leaves the font installed until uninstall.
 - The gallery shows prompts with the terminal's current font: in a terminal without the
   Nerd Font, icon themes show squares (a line above the gallery says so).

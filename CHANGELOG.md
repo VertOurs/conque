@@ -33,8 +33,12 @@ uses [Semantic Versioning](https://semver.org/).
   on every distribution, a scenario runs in French, CI runs weekly and on an aarch64
   runner, shellcheck covers the test files, Dependabot watches the pinned actions.
 
+- Documentation: login shell on NixOS, what is not supported, what stays after an
+  uninstall, the real list of files to touch for a new distribution or extension.
+
 ### Fixed
 
+- The theme gallery no longer prints bold escape sequences with `NO_COLOR` or into a pipe.
 - With `ZDOTDIR` set (in `~/.zshenv` for example), Conque manages `$ZDOTDIR/.zshrc`, the file
   zsh really reads. It used to write `~/.zshrc`, then fail with "zsh failed to start".
 - `conque uninstall` never deletes a data directory that holds anything else than Conque

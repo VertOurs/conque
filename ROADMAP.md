@@ -11,7 +11,9 @@ SPDX-License-Identifier: GPL-3.0-or-later
   manual test on a real Fedora 44 GNOME desktop, pre-release review fixed, CI green.
 - v0.2.0 released on 2026-12-02 (tag `v0.2.0`, GitHub release): Starship themes with a
   preview gallery, `tokyo-night` by default.
-- Next step: maintenance only (pinned version bumps, bug fixes).
+- Unreleased on `main` or in review: the fixes of the 2026-12-02 audit (interactive first
+  install, `~/.zshrc` safety, rerun keeps the selection, early root check).
+- Next step: manual checks on real machines, then the next release.
 - Details: `docs/internal/STATE.md`.
 
 ## v1
