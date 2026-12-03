@@ -23,6 +23,7 @@ lib/conque/             core: no questions, no gum, plain messages on stderr
   config.sh             antidote bundle lists, config.zsh, ~/.zshrc, Starship config
   preview.sh            theme previews: real Starship prompts in a temporary git repository
   install.sh            install and update orchestration
+  plan.sh               install --dry-run: what an install would do, read-only (ADR 0006)
   uninstall.sh          restore and cleanup
 share/
   extensions.tsv        extension catalog: pack, kind, source, version, pinned commit

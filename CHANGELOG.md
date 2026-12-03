@@ -11,6 +11,13 @@ uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- `conque install --dry-run` (`-n`) prints what the install would do, one line per step
+  (base packages, root access, backup, tools with their versions, plugins with their
+  commits, theme, font, files written, login shell), then quits. It asks nothing, writes
+  nothing, downloads nothing and never calls sudo.
+
 ## [0.3.0] - 2026-12-03
 
 ### Changed

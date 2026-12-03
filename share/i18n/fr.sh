@@ -120,6 +120,29 @@ Votre configuration bash reste intacte."
 	["ui.gallery_font_hint"]="Aperçu des thèmes. Des carrés à la place des icônes signifient que votre terminal n'utilise pas encore la police JetBrainsMono Nerd Font."
 	["ui.keep_theme"]="Garder ce thème ?"
 	["ui.review_list"]="Revoir la liste"
+	["plan.header"]="Simulation : voici ce que ferait « conque install ». Rien n'est installé ni écrit."
+	["plan.system"]="Système : %s (gestionnaire de paquets : %s)."
+	["plan.packages_none"]="Paquets de base : rien à installer."
+	["plan.packages"]="Paquets de base à installer : %s"
+	["plan.root_none"]="Droits root : pas nécessaires."
+	["plan.root_needed"]="Droits root : nécessaires (sudo), pour les paquets de base ou pour changer le shell de connexion."
+	["plan.root_is_root"]="Droits root : lancé en root, c'est donc le compte root lui-même (%s) qui serait configuré."
+	["plan.backup"]="Sauvegarde : %s serait copié dans %s."
+	["plan.backup_absent"]="Sauvegarde : il n'y a pas de %s à sauvegarder ; la désinstallation supprimerait celui qu'écrit Conque."
+	["plan.backup_kept"]="Sauvegarde : déjà faite dans %s, laissée telle quelle."
+	["plan.binary"]="Outil : %s %s, téléchargé depuis %s et vérifié par SHA-256."
+	["plan.binary_current"]="Outil : %s %s, déjà installé."
+	["plan.binary_removed"]="Outil : %s serait supprimé (il n'est plus sélectionné)."
+	["plan.plugin"]="Extension : %s %s au commit %s."
+	["plan.theme"]="Thème : %s (preset Starship %s)."
+	["plan.font_none"]="Police : aucune nécessaire pour ce thème."
+	["plan.font_current"]="Police : JetBrainsMono Nerd Font, déjà installée."
+	["plan.font"]="Police : JetBrainsMono Nerd Font %s, installée dans %s."
+	["plan.files"]="Fichiers écrits : %s et le contenu de %s."
+	["plan.zshrc_edited"]="Note : %s a été modifié depuis que Conque l'a écrit ; une copie datée serait gardée à côté."
+	["plan.login_shell"]="Shell de connexion : changé de %s vers %s."
+	["plan.login_shell_kept"]="Shell de connexion : déjà %s."
+	["plan.footer"]="Pour le faire : relancez la même commande sans --dry-run."
 	["cli.usage"]="Utilisation : conque <commande> [options]
 
 Commandes :
@@ -134,5 +157,6 @@ Options d'install :
                          pastel-powerline, jetpack, minimal ou plain
   --preview-themes       affiche l'aperçu des thèmes, puis quitte sans rien installer
   --yes                  ne rien demander, utiliser les options ci-dessus
+  --dry-run              affiche ce que ferait l'installation, puis quitte sans rien modifier
   -h, --help             affiche cette aide"
 )

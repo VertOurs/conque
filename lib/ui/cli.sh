@@ -10,6 +10,7 @@ UI_EXTENSIONS=""
 UI_THEME=""
 UI_YES=0
 UI_PREVIEW_ONLY=0
+UI_DRY_RUN=0
 
 ui_usage() {
 	msg cli.usage
@@ -44,6 +45,10 @@ ui_parse_install_options() {
 			;;
 		--preview-themes)
 			UI_PREVIEW_ONLY=1
+			shift
+			;;
+		-n | --dry-run)
+			UI_DRY_RUN=1
 			shift
 			;;
 		-h | --help)
@@ -161,6 +166,15 @@ ui_install() {
 	ui_parse_install_options "$@"
 	if ((UI_PREVIEW_ONLY)); then
 		ui_preview_themes
+		return 0
+	fi
+	# --dry-run asks nothing and writes nothing, not even a log: the plan comes
+	# from the options, else from the current install, else from the defaults.
+	if ((UI_DRY_RUN)); then
+		local -a planned
+		mapfile -t planned < <(ui_plan_extensions)
+		((${#planned[@]})) || exit 1
+		conque_install_plan "${UI_THEME:-$(ui_default_theme)}" "${planned[@]}"
 		return 0
 	fi
 	if ((! UI_YES)); then
