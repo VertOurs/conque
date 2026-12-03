@@ -32,7 +32,7 @@ Last update: 2026-12-03.
   `docs/demo/themes.tape`; Home Manager aliases. Container scenarios run `tokyo-night` and
   check that `--preview-themes` writes nothing.
 
-## 0.3.0 (2026-12-03, pull requests #6 to #14, after the audit of 2026-12-02)
+## Release v0.3.0 (2026-12-03, pull requests #6 to #14, tag `v0.3.0`, GitHub release)
 
 - Fixed: the first interactive install cancelled itself in 0.2.0 (temporary gum deleted by
   an EXIT trap in a subshell); a symlinked `~/.zshrc` was written through; edits made to
@@ -46,7 +46,6 @@ Last update: 2026-12-03.
 
 ## Next
 
-- After the merge of the 0.3.0 pull requests: tag `v0.3.0` and the GitHub release.
 - 0.3.0 was validated in containers only (real gum in a pseudo-terminal on the four
   distributions). The manual check on a real desktop (Fedora GNOME interactive install
   first) is still to do.
