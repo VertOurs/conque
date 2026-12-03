@@ -44,6 +44,7 @@ declare -gA CONQUE_I18N_FR=(
 	["ui.bootstrap_confirm"]="Conque a d'abord besoin de curl, tar et gzip de votre distribution pour afficher ses menus. Installer les paquets de base maintenant ?"
 	["ui.cancelled"]="annulé, rien n'a été modifié."
 	["ui.mode_header"]="Comment voulez-vous choisir vos extensions ?"
+	["ui.mode_keep"]="Garder mes extensions actuelles"
 	["ui.mode_pack"]="Prendre un pack tout prêt"
 	["ui.mode_custom"]="Choisir les extensions une par une"
 	["ui.pack_header"]="Quel pack ?"

@@ -139,6 +139,18 @@ conque_installed_theme() {
 	conque_theme_canonical "$theme" || true
 }
 
+# Prints the extensions of the current install, one per line, without the ones
+# that left the catalog. Prints nothing when Conque is not installed.
+conque_installed_extensions() {
+	local line id
+	line="$(awk -F'\t' '$1 == "extensions" { print $2 }' "$(conque_state_dir)/install.tsv" 2>/dev/null)" || return 0
+	for id in $line; do
+		if conque_is_extension "$id"; then
+			printf '%s\n' "$id"
+		fi
+	done
+}
+
 conque_write_install_record() { # theme ids...
 	local theme="$1"
 	shift

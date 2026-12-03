@@ -427,3 +427,57 @@ first_install_setup() {
 	[[ "$output" == *"gum could not run"* ]]
 	[ ! -e "$BATS_TEST_TMPDIR/installed" ]
 }
+
+full_install_record() {
+	mkdir -p "$(conque_state_dir)"
+	printf 'version\t0.2.0\ntheme\tjetpack\nextensions\t%s\n' "$1" >"$(conque_state_dir)/install.tsv"
+}
+
+@test "a rerun with --yes and no choice keeps the installed extensions" {
+	full_install_record "zsh-completions fzf fzf-tab zoxide eza bat zsh-autosuggestions"
+	ui_install --yes
+	[ "$(cat "$BATS_TEST_TMPDIR/installed")" = "jetpack zsh-completions fzf fzf-tab zoxide eza bat zsh-autosuggestions" ]
+}
+
+@test "a rerun with --pack or --extensions replaces the installed extensions" {
+	full_install_record "zsh-completions fzf fzf-tab zoxide eza bat"
+	ui_install --yes --pack essential
+	[ "$(cat "$BATS_TEST_TMPDIR/installed")" = "jetpack zsh-completions zsh-autosuggestions zsh-syntax-highlighting zsh-history-substring-search" ]
+	UI_PACK=""
+	ui_install --yes --extensions bat
+	[ "$(cat "$BATS_TEST_TMPDIR/installed")" = "jetpack bat" ]
+}
+
+@test "an installed extension that left the catalog is dropped on a rerun" {
+	full_install_record "fzf gone-extension bat"
+	ui_install --yes
+	[ "$(cat "$BATS_TEST_TMPDIR/installed")" = "jetpack fzf bat" ]
+}
+
+@test "a first install with --yes and no choice takes the essential pack" {
+	ui_install --yes
+	[ "$(cat "$BATS_TEST_TMPDIR/installed")" = "tokyo-night zsh-completions zsh-autosuggestions zsh-syntax-highlighting zsh-history-substring-search" ]
+}
+
+@test "the interactive rerun offers to keep the current extensions first" {
+	full_install_record "fzf zoxide"
+	replies keep plain keep
+	ui_install
+	[ "$(cat "$BATS_TEST_TMPDIR/installed")" = "plain fzf zoxide" ]
+	grep -q 'Keep my current extensions|keep' "$CALLS"
+}
+
+@test "a first interactive install does not offer to keep extensions" {
+	replies pack essential plain keep
+	ui_install
+	! grep -q '|keep Pick' "$CALLS"
+	! grep -q 'Keep my current extensions' "$CALLS"
+}
+
+@test "the extension menu preselects the installed extensions on a rerun" {
+	full_install_record "fzf zoxide"
+	replies custom "fzf\nzoxide" plain keep
+	ui_install
+	grep -q -- '--selected fzf: [^,]*,zoxide: [^,|]* fzf' "$CALLS" || grep -q -- '--selected fzf: .*,zoxide: ' "$CALLS"
+	! grep -q -- '--selected zsh-completions' "$CALLS"
+}
