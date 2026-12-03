@@ -103,7 +103,7 @@ setup() {
 	[ ! -e "$home/plugins.new" ]
 	[ "$(sed -n 1p "$home/plugins.zsh")" = "source \"$home/plugins/github.com/x/y/y.plugin.zsh\"" ]
 	[ "$(sed -n 2p "$home/plugins.zsh")" = "fpath+=( \"\$HOME/.local/share/conque/plugins/github.com/x/y\" )" ]
-	! grep -q 'plugins.new' "$home/plugins-pre.zsh" "$home/plugins.zsh"
+	refute grep -q 'plugins.new' "$home/plugins-pre.zsh" "$home/plugins.zsh"
 }
 
 @test "a failed plugin update leaves the installed plugins and files in place" {
@@ -163,7 +163,7 @@ preset_file() { # top-level lines...
 	file="$(preset_file '"$schema" = "https://starship.rs/config-schema.json"' 'format = "$directory$git_branch$git_status\n$character"')"
 	conque_starship_patch "$file"
 	grep -qxF 'format = "$directory$git_branch$git_status\n$cmd_duration$status$character"' "$file"
-	! grep -q '^right_format' "$file"
+	refute grep -q '^right_format' "$file"
 	grep -qxF 'disabled = false' "$file"
 }
 
@@ -221,7 +221,7 @@ format = " in $duration "
 TOML
 	conque_starship_keep_status_and_duration "$file"
 	grep -qxF '$status$character"""' "$file"
-	! grep -q '^right_format' "$file"
+	refute grep -q '^right_format' "$file"
 }
 
 @test "a symlinked zshrc is replaced, its target is left alone" {
@@ -263,7 +263,7 @@ TOML
 	[[ "$output" == *"zshrc.conque-saved."* ]]
 	[[ "$output" == *".zshrc.local"* ]]
 	grep -q NVM_DIR "$HOME"/.zshrc.conque-saved.*
-	! grep -q NVM_DIR "$HOME/.zshrc"
+	refute grep -q NVM_DIR "$HOME/.zshrc"
 }
 
 @test "an install made before the digest was recorded compares with the loader" {

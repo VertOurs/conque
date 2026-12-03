@@ -65,7 +65,7 @@ provide() {
 	grep -q 'pacman -S --needed --noconfirm zsh' "$BATS_TEST_TMPDIR/cmds"
 	grep -q 'dnf install -y --setopt=install_weak_deps=False zsh' "$BATS_TEST_TMPDIR/cmds"
 	# pacman never refreshes nor upgrades the system on its own.
-	! grep -qE 'pacman -S[a-z]*[yu]' "$BATS_TEST_TMPDIR/cmds"
+	refute grep -qE 'pacman -S[a-z]*[yu]' "$BATS_TEST_TMPDIR/cmds"
 }
 
 @test "a failed pacman install asks for a system upgrade, then a new run" {
@@ -129,7 +129,7 @@ provide() {
 	fake="$BATS_TEST_TMPDIR/zsh"
 	printf '#!/usr/bin/env bash\neval "$3"\n' >"$fake"
 	chmod +x "$fake"
-	! conque_zsh_loads "$fake"
+	refute conque_zsh_loads "$fake"
 }
 
 @test "the font is found in a very long fc-list output with pipefail on" {
@@ -148,7 +148,7 @@ FAKE
 	printf '#!/bin/sh\necho "DejaVu Sans"\n' >"$FAKE_BIN/fc-list"
 	chmod +x "$FAKE_BIN/fc-list"
 	set -o pipefail
-	! PATH="$FAKE_BIN:$PATH" conque_font_installed
+	PATH="$FAKE_BIN:$PATH" refute conque_font_installed
 }
 
 @test "a failed font install writes its cause to the log" {

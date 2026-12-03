@@ -79,7 +79,7 @@ replies() { printf '%s\n' "$@" >"$REPLIES"; }
 	replies
 	ui_install --pack essential --theme plain
 	[ "$(cut -d' ' -f1 "$BATS_TEST_TMPDIR/installed")" = "plain" ]
-	! grep -q '^choose' "$CALLS"
+	refute grep -q '^choose' "$CALLS"
 }
 
 @test "menus show the explanation of each extension" {
@@ -443,6 +443,7 @@ full_install_record() {
 	full_install_record "zsh-completions fzf fzf-tab zoxide eza bat"
 	ui_install --yes --pack essential
 	[ "$(cat "$BATS_TEST_TMPDIR/installed")" = "jetpack zsh-completions zsh-autosuggestions zsh-syntax-highlighting zsh-history-substring-search" ]
+	# shellcheck disable=SC2034 # read by ui_install
 	UI_PACK=""
 	ui_install --yes --extensions bat
 	[ "$(cat "$BATS_TEST_TMPDIR/installed")" = "jetpack bat" ]
@@ -470,8 +471,8 @@ full_install_record() {
 @test "a first interactive install does not offer to keep extensions" {
 	replies pack essential plain keep
 	ui_install
-	! grep -q '|keep Pick' "$CALLS"
-	! grep -q 'Keep my current extensions' "$CALLS"
+	refute grep -q '|keep Pick' "$CALLS"
+	refute grep -q 'Keep my current extensions' "$CALLS"
 }
 
 @test "the extension menu preselects the installed extensions on a rerun" {
@@ -479,7 +480,7 @@ full_install_record() {
 	replies custom "fzf\nzoxide" plain keep
 	ui_install
 	grep -q -- '--selected fzf: [^,]*,zoxide: [^,|]* fzf' "$CALLS" || grep -q -- '--selected fzf: .*,zoxide: ' "$CALLS"
-	! grep -q -- '--selected zsh-completions' "$CALLS"
+	refute grep -q -- '--selected zsh-completions' "$CALLS"
 }
 
 @test "without a terminal and without --yes uninstall refuses" {

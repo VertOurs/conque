@@ -33,6 +33,7 @@ setup() {
 	tape="$CONQUE_ROOT/docs/demo/themes.tape"
 	grep -q '^Type "su - demo" Enter$' "$tape"
 	grep -q 'vhs /src/docs/demo/themes.tape' "$CONQUE_ROOT/docs/demo/record.sh"
+	# shellcheck disable=SC2013 # one theme id per line, without spaces
 	for theme in $(awk -F '\t' '!/^#/ && NF { print $1 }' "$CONQUE_ROOT/share/themes.tsv"); do
 		grep -q -- "--theme $theme " "$tape"
 		grep -q "^Screenshot themes/$theme.png$" "$tape"

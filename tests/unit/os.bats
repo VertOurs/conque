@@ -7,7 +7,10 @@ setup() {
 	load_core
 }
 
-use_os() { export CONQUE_OS_RELEASE="$(fixture "os-release/$1")"; }
+use_os() {
+	CONQUE_OS_RELEASE="$(fixture "os-release/$1")"
+	export CONQUE_OS_RELEASE
+}
 
 @test "os-release fields are read without quotes" {
 	use_os fedora
@@ -64,7 +67,7 @@ use_os() { export CONQUE_OS_RELEASE="$(fixture "os-release/$1")"; }
 	use_os nixos
 	conque_is_nixos
 	use_os fedora
-	! conque_is_nixos
+	refute conque_is_nixos
 }
 
 @test "architecture names are normalised" {

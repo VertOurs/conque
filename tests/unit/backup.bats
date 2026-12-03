@@ -44,7 +44,7 @@ setup() {
 	mkdir -p "$(conque_state_dir)"
 	touch "$(conque_state_dir)/backup.tsv.partial"
 	echo "mine" >"$HOME/.zshrc"
-	! conque_has_backup
+	refute conque_has_backup
 	conque_backup_once 2>/dev/null
 	conque_has_backup
 }
