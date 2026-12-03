@@ -25,7 +25,22 @@ conque_font_dir() {
 	printf '%s/fonts/conque\n' "${XDG_DATA_HOME:-$HOME/.local/share}"
 }
 
-conque_zshrc_path() { printf '%s/.zshrc\n' "$HOME"; }
+# Directory where zsh reads its .zshrc: ZDOTDIR when the user sets it (most
+# often in ~/.zshenv), else HOME. zsh itself answers, since it reads ~/.zshenv.
+# Before zsh is installed, nobody has set a ZDOTDIR for it.
+conque_zdotdir() {
+	local dir=""
+	if command -v zsh >/dev/null; then
+		dir="$(zsh -c 'print -r -- "${ZDOTDIR:-}"' 2>/dev/null | tail -n 1)" || dir=""
+	fi
+	if [[ "$dir" == /* && -d "$dir" ]]; then
+		printf '%s\n' "$dir"
+	else
+		printf '%s\n' "$HOME"
+	fi
+}
+
+conque_zshrc_path() { printf '%s/.zshrc\n' "$(conque_zdotdir)"; }
 
 conque_current_user() { id -un; }
 

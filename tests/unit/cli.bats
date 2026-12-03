@@ -7,7 +7,7 @@ setup() {
 	export HOME="$BATS_TEST_TMPDIR/home"
 	mkdir -p "$HOME"
 	export LANG=C
-	unset LC_ALL LC_MESSAGES
+	unset LC_ALL LC_MESSAGES ZDOTDIR
 }
 
 @test "version prints the version" {
@@ -82,4 +82,12 @@ setup() {
 	run "$CONQUE_ROOT/bin/conque" uninstall --yes
 	[ "$status" -eq 0 ]
 	[[ "$output" == *"not installed"* ]]
+}
+
+@test "started with a POSIX sh, conque asks for Bash instead of failing on syntax" {
+	command -v dash >/dev/null || skip "dash is not installed"
+	run dash "$CONQUE_ROOT/bin/conque" version
+	[ "$status" -eq 1 ]
+	[[ "$output" == *"conque needs Bash"* ]]
+	[[ "$output" != *"Bad substitution"* && "$output" != *"Illegal option"* ]]
 }

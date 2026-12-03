@@ -8,6 +8,32 @@
 
 conque_is_installed() { conque_has_backup; }
 
+# True when the Conque directory only holds what Conque puts there (or does
+# not exist). CONQUE_HOME or XDG_DATA_HOME may point anywhere: a directory with
+# anything else in it is never deleted.
+conque_home_is_ours() {
+	local home entry
+	home="$(conque_home)"
+	[[ -d "$home" ]] || return 0
+	while IFS= read -r entry; do
+		case "$entry" in
+		antidote | app | bin | state | tools | config.zsh | starship.toml | starship.toml.new) ;;
+		plugins | plugins.new | plugins.old | plugins*.txt | plugins*.zsh | plugins*.zsh.new | app.new) ;;
+		*) return 1 ;;
+		esac
+	done < <(find "$home" -mindepth 1 -maxdepth 1 -printf '%f\n')
+}
+
+# Removes the Conque directory, unless it holds files that are not Conque's.
+conque_remove_home() {
+	local home
+	home="$(conque_home)"
+	if ! conque_home_is_ours; then
+		conque_die "$(msg error.foreign_home "$home")"
+	fi
+	rm -rf "$home"
+}
+
 # End of the uninstall failure report: what is back in place, what is not, with
 # the commands to finish by hand in the right order, and where the backup is.
 conque_uninstall_error_tail() {
@@ -49,11 +75,10 @@ conque_uninstall_error_tail() {
 }
 
 conque_uninstall() {
-	local shell home
-	home="$(conque_home)"
+	local shell
 	if ! conque_is_installed; then
 		conque_info "$(msg step.nothing_to_uninstall)"
-		rm -rf "$home"
+		conque_remove_home
 		return 0
 	fi
 	CONQUE_RESTORED=()
@@ -73,7 +98,8 @@ conque_uninstall() {
 	conque_remove_font
 	CONQUE_FONT_REMOVED=1
 	conque_step remove_files
-	rm -rf "$home" "$(dirname "$(conque_log_file uninstall)")"
+	conque_remove_home
+	rm -rf "$(dirname "$(conque_log_file uninstall)")"
 	conque_untrap_errors
 	conque_info "$(msg step.uninstalled "${shell:-/bin/bash}")"
 }

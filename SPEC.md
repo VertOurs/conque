@@ -73,6 +73,7 @@ Conque falls back to `plain` and says so.
 
 1. Detects the distribution from `/etc/os-release` and installs missing base packages.
 2. On the first run only, backs up `~/.zshrc` and records the login shell.
+   Everywhere in this document, `~/.zshrc` means `$ZDOTDIR/.zshrc` when `ZDOTDIR` is set.
 3. Copies itself to `~/.local/share/conque/app`, downloads pinned and verified binaries into
    `~/.local/share/conque/bin`, clones antidote and the plugins at pinned commits.
 4. Generates static plugin files with antidote, so starting a shell never uses the network.

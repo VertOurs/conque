@@ -100,3 +100,24 @@ setup() {
 	[ "$(cat "$HOME/.zshrc")" = "mine" ]
 	grep -q SDKMAN_DIR "$HOME"/.zshrc.conque-saved.*
 }
+
+@test "a data directory with foreign files is never deleted" {
+	export CONQUE_HOME="$HOME/Documents"
+	mkdir -p "$CONQUE_HOME"
+	echo precious >"$CONQUE_HOME/thesis.txt"
+	run conque_uninstall
+	[ "$status" -eq 1 ]
+	[[ "$output" == *"holds files that are not from Conque"* ]]
+	[ "$(cat "$CONQUE_HOME/thesis.txt")" = "precious" ]
+}
+
+@test "an installed Conque is not removed from a directory shared with foreign files" {
+	echo "mine" >"$HOME/.zshrc"
+	conque_backup_once 2>/dev/null
+	echo precious >"$(conque_home)/notes.txt"
+	conque_set_login_shell() { :; }
+	run conque_uninstall
+	[ "$status" -ne 0 ]
+	[ "$(cat "$(conque_home)/notes.txt")" = "precious" ]
+	[ "$(cat "$HOME/.zshrc")" = "mine" ]
+}

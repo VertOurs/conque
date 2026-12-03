@@ -26,6 +26,14 @@ uses [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
+- With `ZDOTDIR` set (in `~/.zshenv` for example), Conque manages `$ZDOTDIR/.zshrc`, the file
+  zsh really reads. It used to write `~/.zshrc`, then fail with "zsh failed to start".
+- `conque uninstall` never deletes a data directory that holds anything else than Conque
+  files (a wrong `CONQUE_HOME` used to be removed whole).
+- `conque uninstall` without a terminal now needs `--yes`, like `install`: it used to
+  uninstall without any confirmation.
+- `sh bin/conque` (dash on Debian and Ubuntu) says that Conque needs Bash instead of failing
+  with "Bad substitution".
 - The first interactive install no longer cancels itself after the theme choice: the
   temporary gum was deleted when the theme menu ended (regression of 0.2.0). A gum that
   cannot run is now reported as an error instead of "cancelled".
