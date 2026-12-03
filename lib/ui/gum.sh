@@ -107,9 +107,13 @@ ui_choose_extensions() {
 	while IFS= read -r id; do
 		options+=("$id: $(msg "ext.$id")|$id")
 	done < <(conque_extension_ids)
-	while IFS= read -r id; do
+	# Preselected: the installed extensions on a rerun, else the default pack.
+	local -a current=()
+	mapfile -t current < <(conque_installed_extensions)
+	((${#current[@]})) || mapfile -t current < <(conque_pack_extensions "$CONQUE_DEFAULT_PACK")
+	for id in "${current[@]}"; do
 		selected+=("$id: $(msg "ext.$id")")
-	done < <(conque_pack_extensions "$CONQUE_DEFAULT_PACK")
+	done
 	local IFS=','
 	ui_gum choose --no-limit --header "$(msg ui.extensions_header)" \
 		--label-delimiter '|' --selected "${selected[*]}" "${options[@]}"
@@ -168,8 +172,15 @@ ui_interactive_plan() {
 	ui_gum_ensure
 	ui_gum style --bold --padding "1 2" --border rounded "$(msg ui.welcome)" || return $?
 	if [[ -z "$UI_PACK" && -z "$UI_EXTENSIONS" ]]; then
-		mode="$(ui_choose "$(msg ui.mode_header)" "$(msg ui.mode_pack)|pack" "$(msg ui.mode_custom)|custom")" || return $?
+		local -a modes=()
+		# On a rerun, the first choice keeps the installed extensions.
+		if [[ -n "$(conque_installed_extensions)" ]]; then
+			modes+=("$(msg ui.mode_keep)|keep")
+		fi
+		modes+=("$(msg ui.mode_pack)|pack" "$(msg ui.mode_custom)|custom")
+		mode="$(ui_choose "$(msg ui.mode_header)" "${modes[@]}")" || return $?
 		case "$mode" in
+		keep) ;;
 		custom)
 			extensions="$(ui_choose_extensions)" || return $?
 			[[ -n "$extensions" ]] || return 1

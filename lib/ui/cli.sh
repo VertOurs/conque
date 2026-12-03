@@ -132,8 +132,13 @@ ui_plan_extensions() {
 	local unknown
 	if [[ -n "$UI_EXTENSIONS" ]]; then
 		IFS=',' read -r -a ids <<<"$UI_EXTENSIONS"
+	elif [[ -n "$UI_PACK" ]]; then
+		mapfile -t ids < <(conque_pack_extensions "$UI_PACK")
 	else
-		mapfile -t ids < <(conque_pack_extensions "${UI_PACK:-$CONQUE_DEFAULT_PACK}")
+		# No choice given: a rerun keeps the installed extensions, like the
+		# theme; a first install takes the default pack.
+		mapfile -t ids < <(conque_installed_extensions)
+		((${#ids[@]})) || mapfile -t ids < <(conque_pack_extensions "$CONQUE_DEFAULT_PACK")
 	fi
 	if ! unknown="$(conque_resolve_extensions "${ids[@]}")"; then
 		conque_die "$(msg error.unknown_extension "$unknown")"

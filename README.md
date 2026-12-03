@@ -47,7 +47,8 @@ Without questions, for scripts:
 ./conque/bin/conque install --yes --extensions zsh-autosuggestions,fzf-tab --theme jetpack
 ```
 
-Running `conque install` again updates to the versions pinned in your copy of Conque.
+Running `conque install` again updates to the versions pinned in your copy of Conque. Without
+`--pack`, `--extensions` or `--theme`, it keeps the extensions and the theme you already have.
 
 If a step fails (a package mirror or GitHub unreachable, for example), Conque stops and says
 which step failed, with its exit code. The full output is in

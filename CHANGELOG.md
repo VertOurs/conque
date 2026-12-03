@@ -11,6 +11,13 @@ uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Changed
+
+- Running `conque install` again without `--pack` or `--extensions` keeps the installed
+  extensions, like it keeps the theme, instead of going back to the `essential` pack. The
+  interactive rerun offers "Keep my current extensions" first and preselects them in the
+  extension menu.
+
 ### Fixed
 
 - The first interactive install no longer cancels itself after the theme choice: the

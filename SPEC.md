@@ -29,8 +29,10 @@ back. It targets Linux users who want a good terminal without spending an evenin
 | `conque uninstall` | Restores the backed up files and the original login shell, removes Conque files. |
 | `conque version`, `conque --help` | Information. |
 
-Defaults: pack `essential`, theme `tokyo-night` (or the installed theme on a rerun). Running `install` again is safe and acts as an
-update; it never overwrites the first backup.
+Defaults: pack `essential` and theme `tokyo-night` on a first install. A rerun without
+`--pack` or `--extensions` keeps the installed extensions, and without `--theme` the installed
+theme. Running `install` again is safe and acts as an update; it never overwrites the first
+backup.
 
 ## Packs
 
