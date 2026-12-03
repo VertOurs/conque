@@ -26,6 +26,7 @@ declare -gA CONQUE_I18N_EN=(
 	["error.missing_value"]="option %s needs a value."
 	["error.needs_yes"]="no terminal available for questions: use --yes with --pack or --extensions and --theme."
 	["error.pack_and_extensions"]="use either --pack or --extensions, not both."
+	["error.gum_failed"]="gum could not run (%s): the menus are unavailable. Run the command again, or use --yes with --pack and --theme."
 	["step.detected"]="Detected %s (package manager: %s)."
 	["step.packages"]="Installing base packages: %s"
 	["step.backup"]="Previous configuration saved in %s."

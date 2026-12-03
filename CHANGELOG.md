@@ -11,6 +11,12 @@ uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Fixed
+
+- The first interactive install no longer cancels itself after the theme choice: the
+  temporary gum was deleted when the theme menu ended (regression of 0.2.0). A gum that
+  cannot run is now reported as an error instead of "cancelled".
+
 ## [0.2.0] - 2026-12-02
 
 ### Added

@@ -87,6 +87,8 @@ ui_default_theme() {
 # on exit (see ui_gum_cleanup).
 UI_STARSHIP=""
 UI_STARSHIP_DIR=""
+# shellcheck disable=SC2034 # read by ui_gum_cleanup, with the owner of the gum directory
+UI_STARSHIP_OWNER=""
 ui_starship_ensure() {
 	[[ -n "$UI_STARSHIP" ]] && return 0
 	if conque_binary_current starship "$(conque_bin_dir)"; then
@@ -94,6 +96,8 @@ ui_starship_ensure() {
 		return 0
 	fi
 	UI_STARSHIP_DIR="$(mktemp -d)"
+	# shellcheck disable=SC2034 # read by ui_gum_cleanup
+	UI_STARSHIP_OWNER="$BASHPID"
 	trap ui_gum_cleanup EXIT
 	conque_install_binary starship "$UI_STARSHIP_DIR"
 	UI_STARSHIP="$UI_STARSHIP_DIR/starship"
@@ -153,7 +157,11 @@ ui_install() {
 		ui_has_tty || conque_die "$(msg error.needs_yes)"
 		# Refuse unsupported systems before asking any question.
 		conque_preflight >/dev/null
-		if ! ui_interactive_plan; then
+		local status=0
+		ui_interactive_plan || status=$?
+		# gum could not run: an error already printed, not a cancellation.
+		((status != UI_GUM_BROKEN)) || conque_abort
+		if ((status)); then
 			conque_info "$(msg ui.cancelled)"
 			return 0
 		fi
@@ -181,7 +189,10 @@ ui_uninstall() {
 		esac
 	done
 	if ((! yes)) && conque_is_installed && ui_has_tty; then
-		if ! ui_interactive_uninstall_confirm; then
+		local status=0
+		ui_interactive_uninstall_confirm || status=$?
+		((status != UI_GUM_BROKEN)) || conque_abort
+		if ((status)); then
 			conque_info "$(msg ui.cancelled)"
 			return 0
 		fi

@@ -27,7 +27,8 @@ readonly CASES
 
 echo "--- preparing $PRETTY_NAME"
 case " $ID ${ID_LIKE:-} " in
-*" fedora "*) dnf install -y -q sudo shadow-utils >/dev/null ;;
+# util-linux-script provides script, the pseudo-terminal of interactive.sh.
+*" fedora "*) dnf install -y -q sudo shadow-utils util-linux-script >/dev/null ;;
 *" debian "* | *" ubuntu "*)
 	export DEBIAN_FRONTEND=noninteractive
 	apt-get update -qq >/dev/null
@@ -51,4 +52,6 @@ for case in $CASES; do
 	sudo -u "$TEST_USER" -H env LANG=C.UTF-8 \
 		bash /src/tests/distro/scenario.sh "${case%%:*}" "${case#*:}"
 done
+echo "--- scenario first interactive install (real gum in a pseudo-terminal)"
+sudo -u "$TEST_USER" -H env LANG=C.UTF-8 bash /src/tests/distro/interactive.sh
 echo "--- all scenarios passed"
