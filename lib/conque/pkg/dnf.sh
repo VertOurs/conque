@@ -14,5 +14,5 @@ conque_pkg_dnf_package() {
 }
 
 conque_pkg_dnf_install() {
-	conque_run_as_root dnf install -y --setopt=install_weak_deps=False "$@"
+	conque_run_pkg dnf install -y --setopt=install_weak_deps=False "$@"
 }

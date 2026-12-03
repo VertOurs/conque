@@ -21,6 +21,6 @@ conque_pkg_pacman_package() {
 }
 
 conque_pkg_pacman_install() {
-	conque_run_as_root pacman -S --needed --noconfirm "$@" ||
+	conque_run_pkg pacman -S --needed --noconfirm "$@" ||
 		conque_die "$(msg error.pacman_install "$*")"
 }
