@@ -35,10 +35,22 @@ bindkey -e
 # Plugins that only extend fpath, then completion, then the other plugins.
 [[ -n "${CONQUE_PLUGINS_PRE:-}" && -r "$CONQUE_PLUGINS_PRE" ]] && source "$CONQUE_PLUGINS_PRE"
 autoload -Uz compinit
+# compinit is most of the startup time. Its full run (scan of fpath for new
+# completions, security check) happens when the dump is missing, older than 24
+# hours, or older than the plugin list written by "conque install"; otherwise
+# the dump is loaded as it is (-C).
 () {
 	local dump="${XDG_CACHE_HOME:-$HOME/.cache}/zsh/zcompdump"
+	local -a fresh
 	[[ -d "${dump:h}" ]] || mkdir -p "${dump:h}"
-	compinit -d "$dump"
+	fresh=( $dump(N.mh-24) )
+	if (( ${#fresh} )) && [[ ! ${CONQUE_PLUGINS_PRE:-$dump} -nt $dump ]]; then
+		compinit -C -d "$dump"
+	else
+		compinit -d "$dump"
+		# compinit leaves an up-to-date dump untouched: mark this full run.
+		touch "$dump"
+	fi
 }
 [[ -n "${CONQUE_PLUGINS:-}" && -r "$CONQUE_PLUGINS" ]] && source "$CONQUE_PLUGINS"
 

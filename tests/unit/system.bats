@@ -314,3 +314,33 @@ privileges_setup() {
 	printf '#!/bin/sh\n[ "$1" = -v ]\n' >"$FAKE_BIN/sudo"
 	conque_root_available
 }
+
+@test "during a logged run the package manager output goes to the log only" {
+	CONQUE_LOG_FILE="$BATS_TEST_TMPDIR/install.log"
+	conque_run_as_root() { printf 'line %s\n' 1 2 3; }
+	run conque_run_pkg apt-get install zsh
+	[ "$status" -eq 0 ]
+	[ -z "$output" ]
+	[ "$(grep -c '^line' "$CONQUE_LOG_FILE")" -eq 3 ]
+}
+
+@test "a failed package manager command shows its last lines and keeps its status" {
+	CONQUE_LOG_FILE="$BATS_TEST_TMPDIR/install.log"
+	conque_run_as_root() {
+		seq 1 50
+		echo "E: Unable to locate package zsh" >&2
+		return 100
+	}
+	run conque_run_pkg apt-get install zsh
+	[ "$status" -eq 100 ]
+	[[ "$output" == *"E: Unable to locate package zsh"* ]]
+	[ "$(wc -l <<<"$output")" -le 20 ]
+	grep -qx 1 "$CONQUE_LOG_FILE"
+}
+
+@test "outside a logged run the package manager output stays on the terminal" {
+	unset CONQUE_LOG_FILE
+	conque_run_as_root() { echo "visible"; }
+	run conque_run_pkg dnf install zsh
+	[ "$output" = "visible" ]
+}

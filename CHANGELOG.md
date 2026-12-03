@@ -24,6 +24,11 @@ uses [Semantic Versioning](https://semver.org/).
   changed, the install completes and prints the `chsh` command to run.
 - Running Conque as root warns that the root account itself is being configured.
 
+- Faster shell startup: the completion dump is reused for 24 hours (or until the next
+  `conque install`) instead of being checked at every start.
+- The output of the package manager goes to the install log instead of the terminal; its
+  last lines are shown if it fails.
+
 ### Fixed
 
 - With `ZDOTDIR` set (in `~/.zshenv` for example), Conque manages `$ZDOTDIR/.zshrc`, the file

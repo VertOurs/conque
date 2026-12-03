@@ -16,7 +16,7 @@ conque_pkg_apt_package() {
 }
 
 conque_pkg_apt_install() {
-	conque_run_as_root env DEBIAN_FRONTEND=noninteractive apt-get update -q
-	conque_run_as_root env DEBIAN_FRONTEND=noninteractive \
+	conque_run_pkg env DEBIAN_FRONTEND=noninteractive apt-get update -q
+	conque_run_pkg env DEBIAN_FRONTEND=noninteractive \
 		apt-get install -y -q --no-install-recommends "$@"
 }

@@ -47,6 +47,26 @@ conque_missing_requirements() {
 	fi
 }
 
+# Runs a package manager command as root. During a logged run its output, often
+# hundreds of lines, goes to the log only; if the command fails, its last lines
+# are shown. Outside a logged run (packages needed before the menus) the output
+# stays on the terminal.
+conque_run_pkg() { # command...
+	local out status=0
+	if [[ -z "${CONQUE_LOG_FILE:-}" ]]; then
+		conque_run_as_root "$@"
+		return
+	fi
+	out="$(mktemp)"
+	conque_run_as_root "$@" >"$out" 2>&1 || status=$?
+	cat "$out" >>"$CONQUE_LOG_FILE"
+	if ((status)); then
+		tail -n 20 "$out" >&2
+	fi
+	rm -f "$out"
+	return "$status"
+}
+
 # Installs missing base packages with the given adapter.
 conque_ensure_requirements() { # adapter
 	local adapter="$1" name
