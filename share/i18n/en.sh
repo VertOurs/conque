@@ -120,6 +120,29 @@ Your bash configuration stays untouched."
 	["ui.gallery_font_hint"]="Theme previews. Squares instead of icons mean that your terminal does not use the JetBrainsMono Nerd Font yet."
 	["ui.keep_theme"]="Keep this theme?"
 	["ui.review_list"]="Review the list"
+	["plan.header"]="Dry run: this is what \"conque install\" would do. Nothing is installed or written."
+	["plan.system"]="System: %s (package manager: %s)."
+	["plan.packages_none"]="Base packages: nothing to install."
+	["plan.packages"]="Base packages to install: %s"
+	["plan.root_none"]="Root access: not needed."
+	["plan.root_needed"]="Root access: needed (sudo), for the base packages or to change the login shell."
+	["plan.root_is_root"]="Root access: running as root, so the root account itself (%s) would be configured."
+	["plan.backup"]="Backup: %s would be saved in %s."
+	["plan.backup_absent"]="Backup: there is no %s to save; uninstalling would remove the one Conque writes."
+	["plan.backup_kept"]="Backup: already taken in %s, left as it is."
+	["plan.binary"]="Tool: %s %s, downloaded from %s and verified by SHA-256."
+	["plan.binary_current"]="Tool: %s %s, already installed."
+	["plan.binary_removed"]="Tool: %s would be removed (no longer selected)."
+	["plan.plugin"]="Plugin: %s %s at commit %s."
+	["plan.theme"]="Theme: %s (Starship preset %s)."
+	["plan.font_none"]="Font: none needed by this theme."
+	["plan.font_current"]="Font: JetBrainsMono Nerd Font, already installed."
+	["plan.font"]="Font: JetBrainsMono Nerd Font %s, installed in %s."
+	["plan.files"]="Files written: %s and the content of %s."
+	["plan.zshrc_edited"]="Note: %s was changed since Conque wrote it; a dated copy would be kept next to it."
+	["plan.login_shell"]="Login shell: changed from %s to %s."
+	["plan.login_shell_kept"]="Login shell: already %s."
+	["plan.footer"]="To do it: run the same command without --dry-run."
 	["cli.usage"]="Usage: conque <command> [options]
 
 Commands:
@@ -134,5 +157,6 @@ Options for install:
                          pastel-powerline, jetpack, minimal or plain
   --preview-themes       show the theme previews, then quit without installing anything
   --yes                  do not ask anything, use the options above
+  --dry-run              show what the install would do, then quit without changing anything
   -h, --help             show this help"
 )

@@ -25,6 +25,7 @@ back. It targets Linux users who want a good terminal without spending an evenin
 | --- | --- |
 | `conque install` | Interactive (gum): pack or extension by extension, theme gallery and theme, summary, confirmation. |
 | `conque install --yes [--pack P \| --extensions a,b] [--theme T]` | Same core, no questions, no gum. |
+| `conque install --dry-run [same options]` | Prints what the install would do, one line per step, then quits. Asks nothing, needs no `--yes`, writes nothing (no log either), downloads nothing and never calls sudo. |
 | `conque --preview-themes` | Shows every theme with its real prompt, then quits. Installs and writes nothing. |
 | `conque uninstall` | Restores the backed up files and the original login shell, removes Conque files. |
 | `conque version`, `conque --help` | Information. |

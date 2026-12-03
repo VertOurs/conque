@@ -54,6 +54,13 @@ Without questions, for scripts:
 ./conque/bin/conque install --yes --extensions zsh-autosuggestions,fzf-tab --theme jetpack
 ```
 
+To see what an install would do without changing anything (packages, downloads with their
+versions, files written, login shell), add `--dry-run` to any of these commands:
+
+```sh
+./conque/bin/conque install --dry-run --pack comfort
+```
+
 Running `conque install` again updates to the versions pinned in your copy of Conque. Without
 `--pack`, `--extensions` or `--theme`, it keeps the extensions and the theme you already have.
 
@@ -200,8 +207,6 @@ users.users.<name>.shell = pkgs.zsh;
 - Distributions without an adapter (openSUSE, Solus, aerynOS, Alpine...): the installer
   stops before changing anything. Image-based Fedora variants (Silverblue, Kinoite) are
   untested.
-- A dry run: `conque install` shows a summary and asks before writing in interactive mode,
-  but there is no `--dry-run` option.
 - System updates: Conque installs missing base packages and never upgrades your system.
 - macOS and BSD.
 

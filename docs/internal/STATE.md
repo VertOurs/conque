@@ -49,7 +49,7 @@ Last update: 2026-12-03.
 - 0.3.0 was validated in containers only (real gum in a pseudo-terminal on the four
   distributions). The manual check on a real desktop (Fedora GNOME interactive install
   first) is still to do.
-- Not decided: `--dry-run`, Solus and aerynOS adapters, a system update helper (see "Not
+- Not decided: Solus and aerynOS adapters, a system update helper (see "Not
   supported" in the README and "Out of scope" in `ROADMAP.md`).
 - Maintenance: pinned version bumps (`share/binaries.tsv`,
   `share/extensions.tsv`, the Nix hashes) and bug fixes.

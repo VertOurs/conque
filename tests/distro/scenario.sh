@@ -160,6 +160,29 @@ check_preview_themes() { # conque_binary description
 	pass "--preview-themes shows every theme and writes nothing ($2)"
 }
 
+# --dry-run prints the plan and writes nothing, with every download refused.
+check_dry_run() { # description expected-line conque-args...
+	local description="$1" expected="$2" before after
+	shift 2
+	before="$(find "$HOME" -printf '%P %s %T@\n' 2>/dev/null | sort)"
+	https_proxy=http://127.0.0.1:9 HTTPS_PROXY=http://127.0.0.1:9 \
+		"$CONQUE" install --dry-run "$@" >/tmp/dry-run.log 2>&1 </dev/null || {
+			cat /tmp/dry-run.log
+			fail "--dry-run runs ($description)"
+		}
+	after="$(find "$HOME" -printf '%P %s %T@\n' 2>/dev/null | sort)"
+	[[ "$after" == "$before" ]] || {
+		diff <(echo "$before") <(echo "$after") || true
+		fail "--dry-run writes nothing in HOME ($description)"
+	}
+	grep -q '^Dry run:' /tmp/dry-run.log || fail "--dry-run prints the plan ($description)"
+	grep -q "$expected" /tmp/dry-run.log || {
+		cat /tmp/dry-run.log
+		fail "--dry-run says: $expected ($description)"
+	}
+	pass "--dry-run prints the plan and writes nothing ($description)"
+}
+
 # Setup: a personal ~/.zshrc and ~/.zshrc.local that Conque must preserve.
 printf '# my own zshrc\nalias hello=world\n' >"$HOME/.zshrc"
 printf 'export CONQUE_LOCAL_OK=1\n' >"$HOME/.zshrc.local"
@@ -168,6 +191,11 @@ cp "$HOME/.zshrc.local" /tmp/zshrc.local.orig
 touch "$HOME/.bashrc"
 cp "$HOME/.bashrc" /tmp/bashrc.orig
 original_shell="$(login_shell)"
+
+echo "-- dry run before the first install"
+check_dry_run "new system" "Backup: $HOME/.zshrc would be saved" "${INSTALL_ARGS[@]}" --theme "$THEME"
+[[ ! -e "$DATA" && ! -e "$HOME/.local/state/conque" ]] || fail "--dry-run installs nothing"
+[[ "$(login_shell)" == "$original_shell" ]] || fail "--dry-run keeps the login shell"
 
 echo "-- first install"
 "$CONQUE" install "${INSTALL_ARGS[@]}" --theme "$THEME" --yes
@@ -182,6 +210,13 @@ check_log_done
 check_installed
 same_file "$DATA/state/files/0" /tmp/zshrc.orig || fail "second run keeps the original backup"
 pass "second run keeps the original backup"
+
+echo "-- dry run on the install"
+check_dry_run "installed" "Tool: starship .*, already installed"
+grep -q '^Backup: already taken' /tmp/dry-run.log || fail "--dry-run sees the existing backup"
+grep -q '^Root access: not needed' /tmp/dry-run.log || fail "--dry-run needs no root access on an up-to-date install"
+grep -q "^Theme: $THEME " /tmp/dry-run.log || fail "--dry-run keeps the installed theme"
+pass "--dry-run describes the existing install"
 
 # Downloads and clones go through a proxy that refuses every connection.
 offline() { https_proxy=http://127.0.0.1:9 HTTPS_PROXY=http://127.0.0.1:9 "$@"; }
