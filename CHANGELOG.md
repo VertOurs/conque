@@ -11,28 +11,26 @@ uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-03
+
 ### Changed
 
 - Running `conque install` again without `--pack` or `--extensions` keeps the installed
   extensions, like it keeps the theme, instead of going back to the `essential` pack. The
   interactive rerun offers "Keep my current extensions" first and preselects them in the
   extension menu.
-
 - Root access is checked at the start of the install, before anything is downloaded or
   modified, and the sudo password is asked there. Without root access, missing base
   packages stop the install with nothing changed; when only the login shell cannot be
   changed, the install completes and prints the `chsh` command to run.
 - Running Conque as root warns that the root account itself is being configured.
-
 - Faster shell startup: the completion dump is reused for 24 hours (or until the next
   `conque install`) instead of being checked at every start.
 - The output of the package manager goes to the install log instead of the terminal; its
   last lines are shown if it fails.
-
 - Development: the first interactive install runs with the real gum in a pseudo-terminal
   on every distribution, a scenario runs in French, CI runs weekly and on an aarch64
   runner, shellcheck covers the test files, Dependabot watches the pinned actions.
-
 - Documentation: login shell on NixOS, what is not supported, what stays after an
   uninstall, the real list of files to touch for a new distribution or extension.
 
@@ -127,6 +125,7 @@ uses [Semantic Versioning](https://semver.org/).
 - A rerun needs no sudo when nothing is missing (`usermod` is found in `/usr/sbin` on Debian
   and Ubuntu).
 
-[Unreleased]: https://github.com/VertOurs/conque/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/VertOurs/conque/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/VertOurs/conque/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/VertOurs/conque/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/VertOurs/conque/releases/tag/v0.1.0
