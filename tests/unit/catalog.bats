@@ -95,7 +95,5 @@ setup() {
 	[ "$(conque_theme_canonical brackets)" = "minimal" ]
 	[ "$(conque_theme_canonical jetpack)" = "jetpack" ]
 	refute conque_theme_canonical neon
-	conque_theme_is_former icons
-	refute conque_theme_is_former minimal
 	refute conque_is_theme icons
 }

@@ -44,6 +44,7 @@ declare -gA CONQUE_I18N_FR=(
 	["warn.zshrc_edits"]="votre ~/.zshrc a été modifié depuis que Conque l'a écrit (souvent par l'installeur d'un autre outil). Une copie est gardée dans %s : déplacez les lignes utiles dans ~/.zshrc.local, que Conque ne modifie jamais."
 	["ui.welcome"]="Conque : un zsh complet, identique sur toutes les distributions."
 	["ui.bootstrap_confirm"]="Conque a d'abord besoin de curl, tar et gzip de votre distribution pour afficher ses menus. Installer les paquets de base maintenant ?"
+	["ui.plain_confirm_hint"]="[o/N]"
 	["ui.cancelled"]="annulé, rien n'a été modifié."
 	["ui.mode_header"]="Comment voulez-vous choisir vos extensions ?"
 	["ui.mode_keep"]="Garder mes extensions actuelles"

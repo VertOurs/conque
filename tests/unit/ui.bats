@@ -494,3 +494,21 @@ full_install_record() {
 	ui_uninstall --yes
 	[ -e "$BATS_TEST_TMPDIR/uninstalled" ]
 }
+
+@test "theme names are bold on a terminal only, never with NO_COLOR" {
+	run ui_show_theme plain
+	[[ "$output" != *$'\033[1m'* ]]
+	[[ "$output" == *"plain  No icons at all"* ]]
+}
+
+@test "the plain confirmation shows its hint in the interface language" {
+	run ui_plain_confirm "Install?" <<<"y"
+	[ "$status" -eq 0 ]
+	[[ "$output" == *"Install? [y/N]"* ]]
+	conque_i18n_load fr
+	run ui_plain_confirm "Installer ?" <<<"oui"
+	[ "$status" -eq 0 ]
+	[[ "$output" == *"[o/N]"* ]]
+	run ui_plain_confirm "Installer ?" <<<"non"
+	[ "$status" -eq 1 ]
+}

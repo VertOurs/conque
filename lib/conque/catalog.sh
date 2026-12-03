@@ -110,11 +110,6 @@ conque_theme_canonical() { # id
 		END { exit !found }'
 }
 
-# True for a former theme id that now maps to another theme.
-conque_theme_is_former() { # id
-	! conque_is_theme "$1" && conque_theme_canonical "$1" >/dev/null
-}
-
 conque_theme_needs_font() {
 	[[ "$(conque_table themes.tsv | awk -F'\t' -v id="$1" '$1 == id { print $3 }')" == "yes" ]]
 }
