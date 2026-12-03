@@ -39,6 +39,7 @@ declare -gA CONQUE_I18N_FR=(
 	["step.nothing_to_uninstall"]="Conque n'est pas installé : rien à restaurer."
 	["step.uninstalled"]="Conque est supprimé et la configuration précédente restaurée. Ouvrez un nouveau terminal, ou lancez « exec %s -l » pour quitter zsh dans celui-ci."
 	["warn.font_fallback"]="la police Nerd Font n'a pas pu être installée (détails dans %s) ; utilisation du thème plain sans icônes."
+	["warn.zshrc_edits"]="votre ~/.zshrc a été modifié depuis que Conque l'a écrit (souvent par l'installeur d'un autre outil). Une copie est gardée dans %s : déplacez les lignes utiles dans ~/.zshrc.local, que Conque ne modifie jamais."
 	["ui.welcome"]="Conque : un zsh complet, identique sur toutes les distributions."
 	["ui.bootstrap_confirm"]="Conque a d'abord besoin de curl, tar et gzip de votre distribution pour afficher ses menus. Installer les paquets de base maintenant ?"
 	["ui.cancelled"]="annulé, rien n'a été modifié."

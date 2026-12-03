@@ -127,6 +127,11 @@ command that failed after 3 seconds:
 - History shared between terminals, without duplicates; commands starting with a space are not saved.
 - `mkcd <dir>` creates a directory and enters it; `extract <archive>` unpacks tar, zip, 7z, rar, gz, bz2, xz and zst files.
 - `~/.zshrc.local` is loaded last if it exists. Put your own settings there: Conque never modifies it.
+- `~/.zshrc` itself belongs to Conque and is rewritten by every `conque install`. If something
+  changed it since (installers of other tools often append a line), Conque keeps a dated
+  copy `~/.zshrc.conque-saved.<date>` and tells you to move those lines to `~/.zshrc.local`.
+- A `~/.zshrc` that is a symbolic link is replaced by a regular file; the file it pointed to
+  is not modified, and `conque uninstall` puts the link back.
 - Starting a shell never uses the network.
 
 ## Uninstall

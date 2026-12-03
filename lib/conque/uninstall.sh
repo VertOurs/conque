@@ -61,6 +61,7 @@ conque_uninstall() {
 	CONQUE_FONT_REMOVED=0
 	conque_trap_errors uninstall
 	conque_step restore_files
+	conque_preserve_zshrc_edits
 	conque_restore_backup
 	conque_step restore_shell
 	shell="$(conque_original_shell)"
