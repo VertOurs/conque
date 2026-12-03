@@ -481,3 +481,15 @@ full_install_record() {
 	grep -q -- '--selected fzf: [^,]*,zoxide: [^,|]* fzf' "$CALLS" || grep -q -- '--selected fzf: .*,zoxide: ' "$CALLS"
 	! grep -q -- '--selected zsh-completions' "$CALLS"
 }
+
+@test "without a terminal and without --yes uninstall refuses" {
+	conque_is_installed() { return 0; }
+	conque_uninstall() { touch "$BATS_TEST_TMPDIR/uninstalled"; }
+	ui_has_tty() { return 1; }
+	run ui_uninstall
+	[ "$status" -eq 1 ]
+	[[ "$output" == *"uninstall --yes"* ]]
+	[ ! -e "$BATS_TEST_TMPDIR/uninstalled" ]
+	ui_uninstall --yes
+	[ -e "$BATS_TEST_TMPDIR/uninstalled" ]
+}

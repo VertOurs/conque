@@ -193,7 +193,9 @@ ui_uninstall() {
 		*) conque_die "$(msg error.unknown_option "$1")" ;;
 		esac
 	done
-	if ((! yes)) && conque_is_installed && ui_has_tty; then
+	if ((! yes)) && conque_is_installed; then
+		# Like install: nothing is removed without an answer or --yes.
+		ui_has_tty || conque_die "$(msg error.uninstall_needs_yes)"
 		local status=0
 		ui_interactive_uninstall_confirm || status=$?
 		((status != UI_GUM_BROKEN)) || conque_abort

@@ -25,6 +25,7 @@ declare -gA CONQUE_I18N_EN=(
 	["error.unknown_extension"]="unknown extension: %s."
 	["error.missing_value"]="option %s needs a value."
 	["error.needs_yes"]="no terminal available for questions: use --yes with --pack or --extensions and --theme."
+	["error.uninstall_needs_yes"]="no terminal available to confirm: use conque uninstall --yes."
 	["error.pack_and_extensions"]="use either --pack or --extensions, not both."
 	["error.gum_failed"]="gum could not run (%s): the menus are unavailable. Run the command again, or use --yes with --pack and --theme."
 	["step.detected"]="Detected %s (package manager: %s)."
@@ -121,7 +122,7 @@ Your bash configuration stays untouched."
 
 Commands:
   install      Install or update the zsh setup
-  uninstall    Restore the previous configuration
+  uninstall    Restore the previous configuration (--yes: without confirmation)
   version      Print the version
 
 Options for install:
