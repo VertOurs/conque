@@ -26,7 +26,10 @@ regenerates it, with the theme pictures below.
 ## Install
 
 Requirements: one of the distributions above on x86_64 or aarch64, and `sudo` for the
-packages Conque may need (zsh, git, curl, fontconfig).
+packages Conque may need (zsh, git, curl, fontconfig). Conque asks for the sudo password at the
+start, before it changes anything. Without sudo it still works when those packages are already
+installed: it then leaves your login shell alone and tells you the `chsh` command to run. Run
+it as yourself, not with `sudo`.
 
 ```sh
 git clone --depth 1 https://github.com/VertOurs/conque.git

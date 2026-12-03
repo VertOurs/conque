@@ -16,6 +16,34 @@ conque_preflight() {
 	conque_detect_adapter || conque_die "$(msg error.unsupported "$(conque_os_field PRETTY_NAME)")"
 }
 
+# Root access is needed for missing base packages and to change the login
+# shell. It is checked here, before anything is modified and before the
+# downloads, not at the last step. Missing packages without root access stop
+# the install; a login shell that cannot be changed does not: the install goes
+# on and ends with the command to run (CONQUE_KEEP_LOGIN_SHELL).
+conque_check_privileges() {
+	local missing zsh_path
+	CONQUE_KEEP_LOGIN_SHELL=0
+	if conque_is_root; then
+		# Often a mistake (sudo conque install): this configures root itself.
+		conque_warn "$(msg warn.root "$HOME")"
+		return 0
+	fi
+	missing="$(conque_missing_requirements)"
+	zsh_path="$(conque_zsh_path 2>/dev/null || true)"
+	if [[ -z "$missing" && -n "$zsh_path" && "$(conque_login_shell)" == "$zsh_path" ]]; then
+		return 0
+	fi
+	if conque_root_available; then
+		return 0
+	fi
+	if [[ -n "$missing" ]]; then
+		conque_die "$(msg error.need_root "${missing//$'\n'/ }")"
+	fi
+	conque_warn "$(msg warn.no_root_login_shell)"
+	CONQUE_KEEP_LOGIN_SHELL=1
+}
+
 # Copies the running Conque into its home so that `conque` keeps working
 # after the downloaded copy is deleted.
 conque_copy_app() {
@@ -179,12 +207,14 @@ conque_install_error_tail() {
 
 # Main install entry point. Arguments: theme, then extension ids (already resolved).
 conque_install() { # theme ids...
-	local theme="$1" adapter icons=0 zsh_path
+	local theme="$1" adapter icons=0 zsh_path manual_shell=0
 	shift
 	conque_trap_errors install
 	conque_step preflight
 	adapter="$(conque_preflight)"
 	conque_info "$(msg step.detected "$(conque_os_field PRETTY_NAME)" "$adapter")"
+	conque_step privileges
+	conque_check_privileges
 	conque_step packages
 	conque_ensure_requirements "$adapter"
 	conque_step backup
@@ -211,9 +241,16 @@ conque_install() { # theme ids...
 	zsh_path="$(conque_zsh_path)"
 	conque_zsh_loads "$zsh_path" || conque_die "$(msg error.zsh_check)"
 	conque_step login_shell
-	conque_set_login_shell "$zsh_path"
+	# The configuration is in place and works: a login shell that cannot be
+	# changed is not a failed install, the user gets the command to run.
+	if ((CONQUE_KEEP_LOGIN_SHELL)) || ! conque_set_login_shell "$zsh_path"; then
+		manual_shell=1
+	fi
 	conque_untrap_errors
 	conque_info "$(conque_done_message "$theme")"
+	if ((manual_shell)); then
+		conque_warn "$(msg warn.login_shell_manual "chsh -s $zsh_path")"
+	fi
 }
 
 # Final message. The font advice only makes sense for an icon theme whose

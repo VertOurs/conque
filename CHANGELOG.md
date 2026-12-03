@@ -18,6 +18,12 @@ uses [Semantic Versioning](https://semver.org/).
   interactive rerun offers "Keep my current extensions" first and preselects them in the
   extension menu.
 
+- Root access is checked at the start of the install, before anything is downloaded or
+  modified, and the sudo password is asked there. Without root access, missing base
+  packages stop the install with nothing changed; when only the login shell cannot be
+  changed, the install completes and prints the `chsh` command to run.
+- Running Conque as root warns that the root account itself is being configured.
+
 ### Fixed
 
 - The first interactive install no longer cancels itself after the theme choice: the

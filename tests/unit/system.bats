@@ -248,3 +248,69 @@ FAKE
 	PATH="$FAKE_BIN" run conque_missing_requirements
 	[ "$(echo "$output" | tr '\n' ' ')" = "usermod ca-certificates " ]
 }
+
+# Early root access check (conque_check_privileges).
+privileges_setup() {
+	conque_is_root() { return 1; }
+	conque_missing_requirements() { :; }
+	conque_zsh_path() { echo /usr/bin/zsh; }
+	conque_login_shell() { echo /bin/bash; }
+	conque_root_available() {
+		echo asked >>"$BATS_TEST_TMPDIR/asked"
+		return "${ROOT_STATUS:-0}"
+	}
+}
+
+@test "root access is not asked when nothing needs it" {
+	privileges_setup
+	conque_login_shell() { echo /usr/bin/zsh; }
+	run conque_check_privileges
+	[ "$status" -eq 0 ]
+	[ -z "$output" ]
+	[ ! -e "$BATS_TEST_TMPDIR/asked" ]
+}
+
+@test "root access is checked before the install when the login shell must change" {
+	privileges_setup
+	conque_check_privileges
+	[ -e "$BATS_TEST_TMPDIR/asked" ]
+	[ "$CONQUE_KEEP_LOGIN_SHELL" -eq 0 ]
+}
+
+@test "without root access the login shell is kept and the install goes on" {
+	privileges_setup
+	ROOT_STATUS=1
+	conque_check_privileges 2>"$BATS_TEST_TMPDIR/err"
+	[ "$CONQUE_KEEP_LOGIN_SHELL" -eq 1 ]
+	grep -q 'your login shell will not be changed' "$BATS_TEST_TMPDIR/err"
+}
+
+@test "missing packages without root access stop before anything changes" {
+	privileges_setup
+	conque_missing_requirements() { printf 'zsh\ngit\n'; }
+	ROOT_STATUS=1
+	run conque_check_privileges
+	[ "$status" -eq 1 ]
+	[[ "$output" == *"missing base packages (zsh git)"* ]]
+	[[ "$output" == *"Nothing was changed"* ]]
+}
+
+@test "running as root warns that the root account is configured" {
+	privileges_setup
+	conque_is_root() { return 0; }
+	run conque_check_privileges
+	[ "$status" -eq 0 ]
+	[[ "$output" == *"running as root"* ]]
+	[ ! -e "$BATS_TEST_TMPDIR/asked" ]
+}
+
+@test "sudo that refuses the account means no root access" {
+	conque_is_root() { return 1; }
+	provide sudo
+	PATH="$FAKE_BIN:$PATH"
+	printf '#!/bin/sh\nexit 1\n' >"$FAKE_BIN/sudo"
+	run conque_root_available
+	[ "$status" -ne 0 ]
+	printf '#!/bin/sh\n[ "$1" = -v ]\n' >"$FAKE_BIN/sudo"
+	conque_root_available
+}
