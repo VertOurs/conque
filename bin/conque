@@ -4,6 +4,14 @@
 #
 # Conque entry point: loads the core and the interface, then dispatches.
 
+# Started with sh (dash on Debian and Ubuntu), this file would fail on its
+# first Bash construct with an obscure message: say what to do instead. This
+# test is the only part that must stay POSIX sh.
+if [ -z "${BASH_VERSION:-}" ]; then
+	echo "conque needs Bash: run ./bin/conque or 'bash bin/conque', not 'sh bin/conque'." >&2
+	exit 1
+fi
+
 set -Eeuo pipefail
 
 CONQUE_ROOT="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")/.." && pwd)"

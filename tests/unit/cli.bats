@@ -83,3 +83,11 @@ setup() {
 	[ "$status" -eq 0 ]
 	[[ "$output" == *"not installed"* ]]
 }
+
+@test "started with a POSIX sh, conque asks for Bash instead of failing on syntax" {
+	command -v dash >/dev/null || skip "dash is not installed"
+	run dash "$CONQUE_ROOT/bin/conque" version
+	[ "$status" -eq 1 ]
+	[[ "$output" == *"conque needs Bash"* ]]
+	[[ "$output" != *"Bad substitution"* && "$output" != *"Illegal option"* ]]
+}

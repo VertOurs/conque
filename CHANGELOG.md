@@ -26,6 +26,8 @@ uses [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
+- `sh bin/conque` (dash on Debian and Ubuntu) says that Conque needs Bash instead of failing
+  with "Bad substitution".
 - The first interactive install no longer cancels itself after the theme choice: the
   temporary gum was deleted when the theme menu ended (regression of 0.2.0). A gum that
   cannot run is now reported as an error instead of "cancelled".
