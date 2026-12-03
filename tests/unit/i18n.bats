@@ -38,6 +38,7 @@ setup() {
 	source "$CONQUE_ROOT/share/i18n/en.sh"
 	source "$CONQUE_ROOT/share/i18n/fr.sh"
 	en="$(printf '%s\n' "${!CONQUE_I18N_EN[@]}" | sort)"
+	# shellcheck disable=SC2153 # assigned by share/i18n/fr.sh
 	fr="$(printf '%s\n' "${!CONQUE_I18N_FR[@]}" | sort)"
 	[ "$en" = "$fr" ]
 }

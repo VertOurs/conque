@@ -42,7 +42,11 @@ repo_files() {
 }
 
 shell_files() {
-	repo_files | grep -E '\.sh$|^bin/conque$|^scripts/pre-commit$' || true
+	repo_files | grep -E '\.sh$|\.bash$|^bin/conque$|^scripts/pre-commit$' || true
+}
+
+bats_files() {
+	repo_files | grep -E '\.bats$' || true
 }
 
 check_shellcheck() {
@@ -50,6 +54,12 @@ check_shellcheck() {
 	local -a files
 	mapfile -t files < <(shell_files)
 	shellcheck --external-sources --source-path=SCRIPTDIR "${files[@]}" || fail shellcheck
+	# Test files, without the checks that bats idioms always trigger: stubs
+	# defined for the code under test (SC2329), zsh or awk code in single
+	# quotes (SC2016), variables set by `run` or in setup (SC2030, SC2031) and
+	# files sourced by `load` (SC1091).
+	mapfile -t files < <(bats_files)
+	shellcheck --exclude=SC2329,SC2016,SC2030,SC2031,SC1091 "${files[@]}" || fail "shellcheck (tests)"
 }
 
 check_shfmt() {
@@ -57,7 +67,7 @@ check_shfmt() {
 	local -a files
 	mapfile -t files < <(
 		shell_files
-		repo_files | grep -E '\.bats$' || true
+		bats_files
 	)
 	shfmt --diff "${files[@]}" || fail shfmt
 }

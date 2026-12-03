@@ -7,6 +7,11 @@ on:
   pull_request:
   push:
     branches: [main]
+  # Weekly: a rolling distribution, a removed download or a changed image can
+  # break the install without any commit here.
+  schedule:
+    - cron: "17 5 * * 1"
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -47,6 +52,20 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Run container tests
         run: scripts/test-distros.sh "${{ matrix.distro }}"
+
+  # aarch64 downloads are pinned like the x86_64 ones: run them for real. The
+  # full pack uses every pinned binary. Runner label from the runner-images
+  # README (ubuntu-24.04-arm, checked 2026-12-03).
+  distros-arm:
+    name: containers (debian, aarch64)
+    needs: check
+    runs-on: ubuntu-24.04-arm
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Run container tests
+        env:
+          CONQUE_TEST_CASES: "full:tokyo-night"
+        run: scripts/test-distros.sh debian
 
   nix:
     name: nix flake check

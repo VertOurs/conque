@@ -51,7 +51,7 @@ DRIVER
 	grep -q "antidote: clone failed" "$log"
 	grep -qF "Command: zsh -fc" "$log"
 	grep -qF "conque $BATS_TEST_TMPDIR/home/.local/share/conque/antidote $BATS_TEST_TMPDIR/home/.local/share/conque/plugins.txt" "$log"
-	! grep -qE 'Command:.*\$(home|list|stage)' "$log"
+	refute grep -qE 'Command:.*\$(home|list|stage)' "$log"
 	# The trace used to find the command is removed with the rest only on success.
 	[ -e "$BATS_TEST_TMPDIR/home/.local/state/conque/install.trace" ]
 	[ "$(cat "$BATS_TEST_TMPDIR/home/.local/share/conque/state/files/0")" = "mine" ]

@@ -20,7 +20,7 @@ setup() {
 @test "zsh-abbr is offered only one by one, never in a pack" {
 	[ "$(conque_extension_field zsh-abbr pack)" = "individual" ]
 	for pack in essential comfort full; do
-		! conque_pack_extensions "$pack" | grep -qx zsh-abbr
+		[ -z "$(conque_pack_extensions "$pack" | grep -x zsh-abbr || true)" ]
 	done
 	run conque_resolve_extensions zsh-abbr
 	[ "$output" = "zsh-abbr" ]
@@ -29,7 +29,7 @@ setup() {
 @test "unknown pack is rejected" {
 	run conque_pack_extensions huge
 	[ "$status" -eq 1 ]
-	! conque_is_pack huge
+	refute conque_is_pack huge
 }
 
 @test "dependencies are added and load order is kept" {
@@ -71,8 +71,8 @@ setup() {
 	[ "$(conque_theme_preset minimal)" = "nerd-font-symbols" ]
 	[ "$(conque_theme_preset plain)" = "plain-text-symbols" ]
 	conque_theme_needs_font tokyo-night
-	! conque_theme_needs_font plain
-	! conque_is_theme neon
+	refute conque_theme_needs_font plain
+	refute conque_is_theme neon
 	[ "$CONQUE_DEFAULT_THEME" = "tokyo-night" ]
 }
 
@@ -94,8 +94,8 @@ setup() {
 	[ "$(conque_theme_canonical icons)" = "minimal" ]
 	[ "$(conque_theme_canonical brackets)" = "minimal" ]
 	[ "$(conque_theme_canonical jetpack)" = "jetpack" ]
-	! conque_theme_canonical neon
+	refute conque_theme_canonical neon
 	conque_theme_is_former icons
-	! conque_theme_is_former minimal
-	! conque_is_theme icons
+	refute conque_theme_is_former minimal
+	refute conque_is_theme icons
 }

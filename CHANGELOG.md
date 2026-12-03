@@ -29,6 +29,10 @@ uses [Semantic Versioning](https://semver.org/).
 - The output of the package manager goes to the install log instead of the terminal; its
   last lines are shown if it fails.
 
+- Development: the first interactive install runs with the real gum in a pseudo-terminal
+  on every distribution, a scenario runs in French, CI runs weekly and on an aarch64
+  runner, shellcheck covers the test files, Dependabot watches the pinned actions.
+
 ### Fixed
 
 - With `ZDOTDIR` set (in `~/.zshenv` for example), Conque manages `$ZDOTDIR/.zshrc`, the file

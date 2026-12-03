@@ -28,3 +28,12 @@ load_core() {
 }
 
 fixture() { printf '%s/tests/fixtures/%s\n' "$CONQUE_ROOT" "$1"; }
+
+# Asserts that a command fails. A bare `! command` line never fails a bats test
+# unless it is the last line (set -e ignores a negated command).
+refute() {
+	if "$@"; then
+		echo "expected to fail: $*" >&2
+		return 1
+	fi
+}

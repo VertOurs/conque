@@ -45,6 +45,7 @@ FAKE
 
 @test "the right prompt is aligned on the last line at the terminal width" {
 	run conque_theme_preview minimal "$STARSHIP" 60
+	# shellcheck disable=SC2001 # a regular expression, not a glob pattern
 	last="$(sed 's/\x1b\[[0-9;]*m//g' <<<"${lines[-1]}")"
 	[ "${#last}" -eq 60 ]
 	[[ "$last" == ">"*"took 4s 1" ]]
@@ -75,7 +76,8 @@ FAKE
 	GIT_DIR="$outer/.git" GIT_INDEX_FILE="$outer/.git/index" GIT_WORK_TREE="$outer" \
 		run conque_theme_preview plain "$STARSHIP" 80
 	[ "$status" -eq 0 ]
+	# shellcheck disable=SC2001 # a regular expression, not a glob pattern
 	[[ "$(sed 's/\x1b\[[0-9;]*m//g' <<<"$output")" == *"my-project on main"* ]]
 	[ -z "$(git -C "$outer" ls-files)" ]
-	! git -C "$outer" rev-parse -q --verify HEAD
+	refute git -C "$outer" rev-parse -q --verify HEAD
 }
