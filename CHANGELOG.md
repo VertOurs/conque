@@ -16,6 +16,12 @@ uses [Semantic Versioning](https://semver.org/).
 - The first interactive install no longer cancels itself after the theme choice: the
   temporary gum was deleted when the theme menu ended (regression of 0.2.0). A gum that
   cannot run is now reported as an error instead of "cancelled".
+- A `~/.zshrc` that is a symbolic link (dotfiles kept elsewhere) is no longer written
+  through: Conque replaces the link, the file it points to is left alone, and
+  `conque uninstall` puts the link back.
+- Lines added to `~/.zshrc` after the install (by the installer of another tool, for
+  example) are no longer lost silently: before an update or an uninstall replaces the
+  file, Conque keeps a dated copy `~/.zshrc.conque-saved.<date>` and says so.
 
 ## [0.2.0] - 2026-12-02
 

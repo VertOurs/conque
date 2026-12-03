@@ -223,3 +223,65 @@ TOML
 	grep -qxF '$status$character"""' "$file"
 	! grep -q '^right_format' "$file"
 }
+
+@test "a symlinked zshrc is replaced, its target is left alone" {
+	mkdir -p "$HOME/dotfiles"
+	echo "precious" >"$HOME/dotfiles/zshrc"
+	for target in dotfiles/zshrc "$HOME/dotfiles/zshrc"; do
+		ln -sfn "$target" "$HOME/.zshrc"
+		conque_render_zshrc
+		[ ! -L "$HOME/.zshrc" ]
+		grep -q 'Managed by Conque' "$HOME/.zshrc"
+		[ "$(cat "$HOME/dotfiles/zshrc")" = "precious" ]
+	done
+}
+
+@test "a broken zshrc symlink is replaced without creating its target" {
+	ln -s missing/zshrc "$HOME/.zshrc"
+	conque_render_zshrc
+	grep -q 'Managed by Conque' "$HOME/.zshrc"
+	[ ! -e "$HOME/missing" ]
+}
+
+@test "an unchanged zshrc is rewritten without a copy or a warning" {
+	mkdir -p "$(conque_state_dir)"
+	conque_render_zshrc
+	touch "$(conque_state_dir)/install.tsv"
+	run conque_render_zshrc
+	[ "$status" -eq 0 ]
+	[ -z "$output" ]
+	[ -z "$(find "$HOME" -name '.zshrc.conque-saved.*')" ]
+}
+
+@test "lines added to zshrc after the install are kept in a copy, with a warning" {
+	mkdir -p "$(conque_state_dir)"
+	conque_render_zshrc
+	touch "$(conque_state_dir)/install.tsv"
+	echo 'export NVM_DIR="$HOME/.nvm"' >>"$HOME/.zshrc"
+	run conque_render_zshrc
+	[ "$status" -eq 0 ]
+	[[ "$output" == *"zshrc.conque-saved."* ]]
+	[[ "$output" == *".zshrc.local"* ]]
+	grep -q NVM_DIR "$HOME"/.zshrc.conque-saved.*
+	! grep -q NVM_DIR "$HOME/.zshrc"
+}
+
+@test "an install made before the digest was recorded compares with the loader" {
+	mkdir -p "$(conque_state_dir)"
+	conque_render_zshrc
+	touch "$(conque_state_dir)/install.tsv"
+	rm "$(conque_zshrc_digest_file)"
+	run conque_render_zshrc
+	[ -z "$output" ]
+	rm "$(conque_zshrc_digest_file)"
+	echo "# added" >>"$HOME/.zshrc"
+	run conque_render_zshrc
+	[[ "$output" == *"zshrc.conque-saved."* ]]
+}
+
+@test "the first install keeps no copy: the backup has the original file" {
+	echo "mine" >"$HOME/.zshrc"
+	run conque_render_zshrc
+	[ -z "$output" ]
+	[ -z "$(find "$HOME" -name '.zshrc.conque-saved.*')" ]
+}

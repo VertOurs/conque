@@ -72,3 +72,31 @@ setup() {
 	[ ! -e "$(conque_home)" ]
 	[ ! -e "$(conque_font_dir)" ]
 }
+
+@test "a symlinked zshrc and its target are back as they were after uninstall" {
+	mkdir -p "$HOME/dotfiles"
+	echo "precious" >"$HOME/dotfiles/zshrc"
+	ln -s dotfiles/zshrc "$HOME/.zshrc"
+	conque_backup_once 2>/dev/null
+	conque_render_zshrc
+	[ "$(cat "$HOME/dotfiles/zshrc")" = "precious" ]
+	conque_set_login_shell() { :; }
+	run conque_uninstall
+	[ "$status" -eq 0 ]
+	[ "$(readlink "$HOME/.zshrc")" = "dotfiles/zshrc" ]
+	[ "$(cat "$HOME/.zshrc")" = "precious" ]
+}
+
+@test "uninstall keeps a copy of a zshrc changed after the install" {
+	echo "mine" >"$HOME/.zshrc"
+	conque_backup_once 2>/dev/null
+	conque_render_zshrc
+	touch "$(conque_state_dir)/install.tsv"
+	echo "export SDKMAN_DIR=x" >>"$HOME/.zshrc"
+	conque_set_login_shell() { :; }
+	run conque_uninstall
+	[ "$status" -eq 0 ]
+	[[ "$output" == *"zshrc.conque-saved."* ]]
+	[ "$(cat "$HOME/.zshrc")" = "mine" ]
+	grep -q SDKMAN_DIR "$HOME"/.zshrc.conque-saved.*
+}

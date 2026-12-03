@@ -76,7 +76,10 @@ Conque falls back to `plain` and says so.
 4. Generates static plugin files with antidote, so starting a shell never uses the network.
 5. Installs JetBrainsMono Nerd Font in `~/.local/share/fonts/conque` when the theme needs it.
 6. Writes the Starship config and `~/.zshrc` (a short file that loads Conque, then
-   `~/.zshrc.local` if present; Conque never writes `~/.zshrc.local`).
+   `~/.zshrc.local` if present; Conque never writes `~/.zshrc.local`). The file is moved
+   into place, never written through a symbolic link. On a rerun or an uninstall, a
+   `~/.zshrc` changed since Conque wrote it is first copied to
+   `~/.zshrc.conque-saved.<date>`, with a warning.
 7. Checks that `zsh -i` starts, then sets zsh as the login shell. Bash files are not touched.
 
 ## Included shell settings

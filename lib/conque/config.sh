@@ -52,21 +52,65 @@ ZSH
 	} >"$home/config.zsh"
 }
 
-# Writes ~/.zshrc: a short loader, personal settings belong in ~/.zshrc.local.
-conque_render_zshrc() {
+# Prints the content of ~/.zshrc: a short loader, personal settings belong in
+# ~/.zshrc.local.
+conque_zshrc_content() {
 	local config
 	config="$(conque_home)/config.zsh"
-	{
-		printf '# Managed by Conque. "conque uninstall" restores your previous file.\n'
-		printf '# Put personal settings in ~/.zshrc.local: Conque loads it and never modifies it.\n'
-		printf 'if [[ -r %q ]]; then\n' "$config"
-		printf '\tsource %q\n' "$config"
-		cat <<'ZSH'
+	printf '# Managed by Conque. "conque uninstall" restores your previous file.\n'
+	printf '# Put personal settings in ~/.zshrc.local: Conque loads it and never modifies it.\n'
+	printf 'if [[ -r %q ]]; then\n' "$config"
+	printf '\tsource %q\n' "$config"
+	cat <<'ZSH'
 elif [[ -r "$HOME/.zshrc.local" ]]; then
 	source "$HOME/.zshrc.local"
 fi
 ZSH
-	} >"$(conque_zshrc_path)"
+}
+
+# Digest of the ~/.zshrc Conque wrote last, to tell later whether someone
+# (often the installer of another tool) changed the file since.
+conque_zshrc_digest_file() { printf '%s/zshrc.sha256\n' "$(conque_state_dir)"; }
+
+conque_digest() { sha256sum | cut -d' ' -f1; }
+
+# True when ~/.zshrc is no longer the file Conque wrote. An install made before
+# the digest was recorded is compared with the current loader.
+conque_zshrc_was_edited() {
+	local zshrc expected
+	zshrc="$(conque_zshrc_path)"
+	[[ -f "$zshrc" ]] || return 1
+	expected="$(cat "$(conque_zshrc_digest_file)" 2>/dev/null || true)"
+	[[ -n "$expected" ]] || expected="$(conque_zshrc_content | conque_digest)"
+	[[ "$(conque_digest <"$zshrc")" != "$expected" ]]
+}
+
+# Before Conque replaces or removes its ~/.zshrc: when the file was changed
+# since Conque wrote it, keeps a dated copy next to it and says so. Only for an
+# existing install; the first install is covered by the backup.
+conque_preserve_zshrc_edits() {
+	local zshrc copy
+	zshrc="$(conque_zshrc_path)"
+	[[ -f "$(conque_state_dir)/install.tsv" ]] || return 0
+	conque_zshrc_was_edited || return 0
+	copy="$zshrc.conque-saved.$(date +%Y%m%d-%H%M%S)"
+	cp -pL -- "$zshrc" "$copy"
+	conque_warn "$(msg warn.zshrc_edits "$copy")"
+}
+
+# Writes ~/.zshrc. The file is written aside and moved into place: when
+# ~/.zshrc is a symbolic link (dotfiles kept elsewhere), this replaces the
+# link and leaves its target alone, so that the backup of the link restores
+# the original setup. A redirection would write through the link.
+conque_render_zshrc() {
+	local zshrc
+	zshrc="$(conque_zshrc_path)"
+	conque_preserve_zshrc_edits
+	rm -f -- "$zshrc.conque-new"
+	conque_zshrc_content >"$zshrc.conque-new"
+	mv -f -- "$zshrc.conque-new" "$zshrc"
+	mkdir -p "$(conque_state_dir)"
+	conque_digest <"$zshrc" >"$(conque_zshrc_digest_file)"
 }
 
 # Enables the status module (exit code) in a Starship config, keeping the preset.
