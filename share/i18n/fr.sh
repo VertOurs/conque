@@ -26,6 +26,7 @@ declare -gA CONQUE_I18N_FR=(
 	["error.missing_value"]="l'option %s attend une valeur."
 	["error.needs_yes"]="aucun terminal pour poser les questions : utilisez --yes avec --pack ou --extensions et --theme."
 	["error.uninstall_needs_yes"]="aucun terminal pour confirmer : utilisez conque uninstall --yes."
+	["error.foreign_home"]="%s contient des fichiers qui ne viennent pas de Conque : il n'a pas été supprimé. Vérifiez CONQUE_HOME et XDG_DATA_HOME, ou supprimez-y les fichiers de Conque à la main."
 	["error.pack_and_extensions"]="utilisez --pack ou --extensions, pas les deux."
 	["error.gum_failed"]="gum n'a pas pu démarrer (%s) : les menus sont indisponibles. Relancez la commande, ou utilisez --yes avec --pack et --theme."
 	["step.detected"]="Système détecté : %s (gestionnaire de paquets : %s)."

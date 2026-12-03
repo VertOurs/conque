@@ -26,6 +26,8 @@ uses [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
+- `conque uninstall` never deletes a data directory that holds anything else than Conque
+  files (a wrong `CONQUE_HOME` used to be removed whole).
 - `conque uninstall` without a terminal now needs `--yes`, like `install`: it used to
   uninstall without any confirmation.
 - `sh bin/conque` (dash on Debian and Ubuntu) says that Conque needs Bash instead of failing

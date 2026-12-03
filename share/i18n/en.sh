@@ -26,6 +26,7 @@ declare -gA CONQUE_I18N_EN=(
 	["error.missing_value"]="option %s needs a value."
 	["error.needs_yes"]="no terminal available for questions: use --yes with --pack or --extensions and --theme."
 	["error.uninstall_needs_yes"]="no terminal available to confirm: use conque uninstall --yes."
+	["error.foreign_home"]="%s holds files that are not from Conque: it was not deleted. Check CONQUE_HOME and XDG_DATA_HOME, or remove the Conque files in it by hand."
 	["error.pack_and_extensions"]="use either --pack or --extensions, not both."
 	["error.gum_failed"]="gum could not run (%s): the menus are unavailable. Run the command again, or use --yes with --pack and --theme."
 	["step.detected"]="Detected %s (package manager: %s)."
