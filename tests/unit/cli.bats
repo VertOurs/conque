@@ -7,7 +7,7 @@ setup() {
 	export HOME="$BATS_TEST_TMPDIR/home"
 	mkdir -p "$HOME"
 	export LANG=C
-	unset LC_ALL LC_MESSAGES
+	unset LC_ALL LC_MESSAGES ZDOTDIR
 }
 
 @test "version prints the version" {

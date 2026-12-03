@@ -285,3 +285,32 @@ TOML
 	[ -z "$output" ]
 	[ -z "$(find "$HOME" -name '.zshrc.conque-saved.*')" ]
 }
+
+# A fake zsh that answers the ZDOTDIR question like a zsh reading ~/.zshenv.
+fake_zsh_with_zdotdir() { # directory
+	mkdir -p "$BATS_TEST_TMPDIR/zbin"
+	printf '#!/bin/sh\necho "%s"\n' "$1" >"$BATS_TEST_TMPDIR/zbin/zsh"
+	chmod +x "$BATS_TEST_TMPDIR/zbin/zsh"
+	PATH="$BATS_TEST_TMPDIR/zbin:$PATH"
+}
+
+@test "with ZDOTDIR the managed zshrc is the one zsh reads" {
+	mkdir -p "$HOME/.config/zsh"
+	fake_zsh_with_zdotdir "$HOME/.config/zsh"
+	[ "$(conque_zshrc_path)" = "$HOME/.config/zsh/.zshrc" ]
+	conque_render_zshrc
+	grep -q 'Managed by Conque' "$HOME/.config/zsh/.zshrc"
+	[ ! -e "$HOME/.zshrc" ]
+}
+
+@test "a ZDOTDIR that is not an existing absolute directory falls back to HOME" {
+	for answer in "" relative/dir "$HOME/missing"; do
+		fake_zsh_with_zdotdir "$answer"
+		[ "$(conque_zshrc_path)" = "$HOME/.zshrc" ]
+	done
+}
+
+@test "without zsh the managed zshrc is in HOME" {
+	PATH="$BATS_TEST_TMPDIR/empty" run conque_zshrc_path
+	[ "$output" = "$HOME/.zshrc" ]
+}

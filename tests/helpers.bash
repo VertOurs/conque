@@ -11,6 +11,8 @@ load_core() {
 	export HOME="$BATS_TEST_TMPDIR/home"
 	export XDG_DATA_HOME="$HOME/.local/share"
 	unset XDG_CONFIG_HOME XDG_CACHE_HOME CONQUE_HOME LC_ALL LC_MESSAGES
+	# A ZDOTDIR of the developer must never send a test to their real zsh files.
+	unset ZDOTDIR
 	# Run from a git hook (pre-commit), git exports these: temporary
 	# repositories in the tests must not use the index of this repository.
 	unset GIT_DIR GIT_INDEX_FILE GIT_WORK_TREE GIT_PREFIX GIT_OBJECT_DIRECTORY
