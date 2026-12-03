@@ -44,13 +44,18 @@ Last update: 2026-12-03.
 - Tests: real gum in a pseudo-terminal and a French run on every distribution, negated
   assertions made effective, weekly CI, aarch64 runner.
 
+## 0.4.0 (2026-12-03, pull requests #16 to #18, tag `v0.4.0`)
+
+- `conque install --dry-run`: the plan of an install from a read-only core module
+  (`lib/conque/plan.sh`, ADR 0006).
+- `maj`: system update function in `share/zsh/maj.zsh` (ADR 0007), run with the real
+  package managers in the four container images.
+- Manual check: interactive install on a real Fedora GNOME desktop by the maintainer on
+  2026-12-03, reported fine.
+
 ## Next
 
-- 0.3.0 was validated in containers only (real gum in a pseudo-terminal on the four
-  distributions). The manual check on a real desktop (Fedora GNOME interactive install
-  first) is still to do.
-- Unreleased on `main` or in review: `install --dry-run` (ADR 0006) and the `maj` system
-  update function (ADR 0007).
+- `maj` on a real NixOS (see "Known gaps").
 - Not decided: Solus and aerynOS adapters (see "Out of scope" in `ROADMAP.md`).
 - Maintenance: pinned version bumps (`share/binaries.tsv`,
   `share/extensions.tsv`, the Nix hashes) and bug fixes.
