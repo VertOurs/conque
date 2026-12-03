@@ -31,5 +31,25 @@ machine while developing.
 
 ## Adding a distribution
 
-Add `lib/conque/pkg/<manager>.sh` (see `dnf.sh`), a container image in
-`scripts/test-distros.sh` and a detection test. The core does not change.
+The core does not change, but several files do:
+
+1. `lib/conque/pkg/<manager>.sh`: the adapter (see `dnf.sh`), with package names checked on
+   the distribution itself.
+2. `tests/fixtures/os-release/<id>` and a detection test in `tests/unit/os.bats`.
+3. `scripts/test-distros.sh` (container image) and `tests/distro/run.sh` (how to install
+   sudo there).
+4. `.github/workflows/ci.yml`: the distribution in the matrix.
+5. `README.md` and `SPEC.md`: the list of supported systems.
+
+## Adding an extension
+
+1. `share/extensions.tsv`: one line; for a binary, two lines in `share/binaries.tsv`
+   (x86_64 and aarch64) with the digests from the release page.
+2. `share/i18n/en.sh` and `share/i18n/fr.sh`: its `ext.<id>` description, without commas.
+3. `nix/plugin-hashes.nix` for a plugin.
+4. `share/zsh/zshrc.zsh` if it needs wiring (aliases, key bindings), guarded like the others.
+5. The expected lists in `tests/distro/scenario.sh` and `nix/checks.nix`, and the tables in
+   `README.md` and `SPEC.md`.
+
+Packs are named in `lib/conque/catalog.sh`, `lib/ui/gum.sh`, `nix/catalog.nix` and the
+message catalogs: a new pack touches all of them.

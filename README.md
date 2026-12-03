@@ -5,6 +5,10 @@ SPDX-License-Identifier: GPL-3.0-or-later
 
 # Conque
 
+[![CI](https://github.com/VertOurs/conque/actions/workflows/ci.yml/badge.svg)](https://github.com/VertOurs/conque/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/VertOurs/conque)](https://github.com/VertOurs/conque/releases)
+[![License: GPL-3.0-or-later](https://img.shields.io/badge/license-GPL--3.0--or--later-blue)](LICENSE)
+
 One command for a complete zsh, the same on every Linux distribution: chosen extensions,
 a Starship prompt, a Nerd Font for icons, and a clean way back.
 
@@ -151,6 +155,9 @@ the backup and `~/.local/state/conque/uninstall.log` so you can finish by hand. 
 and git are kept, since other programs may use them. Your history file and `~/.zshrc.local`
 are kept.
 
+A few caches stay behind, harmless and safe to delete: `~/.cache/zsh/zcompdump` (completion
+cache), `~/.local/share/zoxide` (the directories zoxide learned) and the fontconfig cache.
+
 ## NixOS and Home Manager
 
 On NixOS, use the flake instead of the installer (which refuses to run there):
@@ -179,6 +186,24 @@ On NixOS, use the flake instead of the installer (which refuses to run there):
 
 The module loads the same zsh configuration and the same plugin commits as the installer;
 command line tools come from nixpkgs. To uninstall, set `enable = false`.
+
+Home Manager cannot change your login shell. To make zsh the login shell, add this to your
+NixOS configuration (not to Home Manager):
+
+```nix
+programs.zsh.enable = true;
+users.users.<name>.shell = pkgs.zsh;
+```
+
+## Not supported
+
+- Distributions without an adapter (openSUSE, Solus, aerynOS, Alpine...): the installer
+  stops before changing anything. Image-based Fedora variants (Silverblue, Kinoite) are
+  untested.
+- A dry run: `conque install` shows a summary and asks before writing in interactive mode,
+  but there is no `--dry-run` option.
+- System updates: Conque installs missing base packages and never upgrades your system.
+- macOS and BSD.
 
 ## How it works
 

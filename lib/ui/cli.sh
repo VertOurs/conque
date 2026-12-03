@@ -111,7 +111,12 @@ ui_term_width() {
 
 # One theme: its name, its sentence and its real prompt.
 ui_show_theme() { # theme
-	printf '\n\033[1m%s\033[0m  %s\n' "$1" "$(msg "theme.$1")"
+	# Bold name on a terminal only, and never with NO_COLOR (https://no-color.org).
+	if [[ -t 1 && -z "${NO_COLOR:-}" ]]; then
+		printf '\n\033[1m%s\033[0m  %s\n' "$1" "$(msg "theme.$1")"
+	else
+		printf '\n%s  %s\n' "$1" "$(msg "theme.$1")"
+	fi
 	conque_theme_preview "$1" "$UI_STARSHIP" "$(ui_term_width)"
 }
 

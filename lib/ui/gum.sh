@@ -30,8 +30,9 @@ ui_gum_cleanup() {
 # Asks a yes/no question without gum, for steps that happen before gum exists.
 ui_plain_confirm() { # message
 	local answer
-	printf '%s [y/N] ' "$1" >&2
+	printf '%s %s ' "$1" "$(msg ui.plain_confirm_hint)" >&2
 	read -r answer || return 1
+	# y, yes, o, oui: both languages are accepted whatever the locale.
 	[[ "$answer" =~ ^[YyOo] ]]
 }
 

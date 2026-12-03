@@ -34,7 +34,7 @@ nix/                    Home Manager module, catalog reader, plugin hashes, flak
 tests/
   unit/                 bats tests of the core and the interface (fake HOME, fake gum)
   architecture/         layering rule: the core never calls gum
-  distro/               end-to-end scenario run in containers
+  distro/               end-to-end scenarios run in containers (--yes cycle, French, real gum in a pty)
   fixtures/os-release/  os-release samples for detection tests
 scripts/                check.sh, setup-dev.sh, test-distros.sh, pre-commit
 ```
@@ -82,9 +82,12 @@ in the core. `tests/architecture/` enforces this.
 
 ## Extension points
 
-- A distribution: one adapter file in `lib/conque/pkg/` (ADR 0002).
+- A distribution: one adapter file in `lib/conque/pkg/` (ADR 0002), plus its fixture, test
+  image and documentation.
 - An extension: one line in `share/extensions.tsv`, its description in both catalogs, its
   Nix hash, and its integration (if any) in `zshrc.zsh`.
 - A theme: one line in `share/themes.tsv` and its description in both catalogs.
+
+`CONTRIBUTING.md` lists every file to touch for each of them.
 
 Decisions and their reasons are in `docs/adr/`.
