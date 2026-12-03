@@ -14,8 +14,10 @@ SPDX-License-Identifier: GPL-3.0-or-later
 - v0.3.0 released on 2026-12-03 (tag `v0.3.0`, GitHub release, pull requests #6 to #14):
   the fixes of the 2026-12-02 audit (interactive first install, `~/.zshrc` safety, rerun
   keeps the selection, early root check).
-- Next step: manual check on a real desktop (not done for 0.3.0, containers only), then
-  maintenance.
+- 0.4.0 (2026-12-03, tag `v0.4.0`, pull requests #16 to #18): `conque install --dry-run`
+  and the `maj` system update function. Manual install on a real Fedora GNOME desktop
+  done by the maintainer.
+- Next step: `maj` on a real NixOS, then maintenance.
 - Details: `docs/internal/STATE.md`.
 
 ## v1
